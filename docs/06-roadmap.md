@@ -20,10 +20,12 @@ UIST adalah prototype untuk demo tugas dan portofolio. Yang terlihat saat demo d
 ## Keputusan yang sudah diambil
 
 - `DATABASE_URL` memakai session pooler Supabase (lihat [03-tech-stack.md](03-tech-stack.md)).
+- Driver PostgreSQL untuk Drizzle adalah `postgres` (postgres.js).
 - Stok induk boleh negatif, angka yang didorong ke marketplace minimal 0.
 - Perubahan stok memakai `SELECT ... FOR UPDATE` atau `UPDATE` atomik di dalam transaksi, tanpa kolom `version`.
 - Batas riwayat paket hanya menyembunyikan data di tampilan.
 - API butuh hosting yang prosesnya terus menyala, bukan serverless.
+- Fase 6 memakai versi plugin skill impeccable (`impeccable:impeccable`). Salinan skill pribadi di `~/.claude/skills/impeccable` dihapus di awal Fase 6, bukan sebelumnya.
 
 ## Setelah prototype
 
@@ -48,6 +50,6 @@ Ditunda supaya prototype tidak over-engineered. Urutan di bawah tidak mengikat.
 - Daftar halaman dan alur layar (dibahas sebelum fase 6)
 - Isi daftar referensi di `docs/07-design-references.md`
 - Penyedia hosting backend dan frontend
-- Driver PostgreSQL untuk Drizzle (Fase 1) dan cara backend memverifikasi JWT Supabase (Fase 2)
+- Cara backend memverifikasi JWT Supabase (Fase 2)
 - Perilaku saat downgrade paket (produk yang melebihi kuota baru dihentikan sinkronisasinya atau tetap jalan)
 - Format notifikasi WhatsApp (setelah prototype)

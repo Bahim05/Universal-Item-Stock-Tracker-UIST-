@@ -1,6 +1,8 @@
 # 05. Database
 
-PostgreSQL di Supabase. Semua PK memakai UUID. Semua tabel punya `created_at`, dan tabel yang bisa diubah punya `updated_at`.
+PostgreSQL di Supabase. Semua PK memakai UUID. Semua tabel punya `created_at`, dan tabel yang bisa diubah punya `updated_at` (`stock_movements` tidak, karena ledger hanya ditambah).
+
+Sumber kebenaran struktur tabel adalah `apps/api/src/db/schema.ts`. File SQL di `apps/api/src/db/migrations/` dibuat dari skema itu dengan `pnpm db:generate` dan diterapkan dengan `pnpm db:migrate`. `pnpm db:seed` mengisi paket dan akun demo, dan aman dijalankan berulang kali.
 
 Semua tabel milik pengguna punya kolom `user_id` supaya repository bisa menyaring langsung tanpa join.
 
@@ -16,6 +18,8 @@ Semua tabel milik pengguna punya kolom `user_id` supaya repository bisa menyarin
 | plan_id | uuid FK plans | Paket aktif. Default paket `free`. Upgrade simulasi mengganti kolom ini |
 
 Tabel `subscriptions` (riwayat langganan, tanggal mulai dan berakhir) ditunda sampai ada pembayaran asli.
+
+Menghapus akun di Supabase Auth ikut menghapus profil dan, lewat `ON DELETE CASCADE`, semua data pengguna itu. Profil pengguna baru dibuat oleh backend saat pengguna pertama kali memanggil API (Fase 2), bukan oleh trigger database, supaya logika bisnis tetap di Hono. Akibatnya ada jeda singkat di mana akun sudah ada tetapi profilnya belum. Profil akun demo dibuat oleh seed.
 
 ### plans
 
@@ -112,10 +116,9 @@ Unique (user_id, marketplace): satu toko per marketplace per pengguna.
 | event_type | enum | order_created, order_cancelled |
 | payload | jsonb | |
 | status | enum | received, processed, failed |
-| received_at | timestamptz | |
 | processed_at | timestamptz null | |
 
-Unique (connection_id, external_event_id): kunci idempotency.
+Unique (connection_id, external_event_id): kunci idempotency. `created_at` sekaligus menjadi waktu event diterima, jadi tidak ada kolom `received_at` terpisah.
 
 ### sync_logs
 

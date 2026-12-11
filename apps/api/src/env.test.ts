@@ -13,6 +13,11 @@ describe('parseEnv', () => {
     expect(parseEnv(validEnv).PORT).toBe(3000);
   });
 
+  it('membuang path dari SUPABASE_URL, misalnya /rest/v1/', () => {
+    const env = parseEnv({ ...validEnv, SUPABASE_URL: 'https://contoh.supabase.co/rest/v1/' });
+    expect(env.SUPABASE_URL).toBe('https://contoh.supabase.co');
+  });
+
   it('menolak env yang kosong dengan pesan yang menyebut nama variabel', () => {
     expect(() => parseEnv({})).toThrow(/SUPABASE_URL/);
   });

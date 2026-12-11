@@ -13,7 +13,8 @@
 | Menjalankan TS saat development | tsx (devDependency) | Menjalankan file `.ts` langsung dan restart otomatis saat file berubah. Dipilih daripada fitur TypeScript bawaan Node karena fitur bawaan mewajibkan ekstensi `.ts` di setiap import dan tidak mendukung `enum` |
 | Validasi | Zod | Aturan validasi ditulis sekali di `packages/shared`, dipakai frontend dan backend. Juga dipakai untuk memvalidasi environment variable |
 | Database | PostgreSQL di Supabase | Database relasional untuk data stok yang harus konsisten |
-| Akses database | Drizzle ORM | Sintaks mirip SQL, migration tercatat sebagai file |
+| Akses database | Drizzle ORM + drizzle-kit (devDependency) | Sintaks mirip SQL. drizzle-kit membuat file SQL migration dari skema TypeScript dan menerapkannya ke database, jadi setiap perubahan skema tercatat di git |
+| Driver PostgreSQL | postgres (postgres.js) | Penghubung Node ke PostgreSQL yang direkomendasikan Drizzle dan Supabase, bisa dipakai lewat session pooler |
 | Autentikasi | Supabase Auth | Login di frontend, backend memverifikasi token (JWT) |
 | Testing | Vitest | Satu tool test untuk frontend dan backend |
 | Lint dan format | Biome | Satu tool untuk lint dan format |

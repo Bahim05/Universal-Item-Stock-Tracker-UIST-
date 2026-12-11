@@ -6,7 +6,9 @@ import { z } from 'zod';
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   WEB_ORIGIN: z.url(),
-  SUPABASE_URL: z.url(),
+  // Hanya ambil bagian dasar alamat. Dashboard Supabase kadang menampilkan
+  // alamat Data API yang berakhiran /rest/v1/, dan path itu tidak dipakai di sini.
+  SUPABASE_URL: z.url().transform((value) => new URL(value).origin),
   SUPABASE_SECRET_KEY: z.string().min(1),
   DATABASE_URL: z.string().startsWith('postgresql://'),
 });
