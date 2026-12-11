@@ -1,0 +1,53 @@
+# 06. Roadmap
+
+Setiap fase diselesaikan dan dites sebelum lanjut ke fase berikutnya.
+
+UIST adalah prototype untuk demo tugas dan portofolio. Yang terlihat saat demo dibuat dengan benar, pengaman untuk skala besar ditunda ke bagian "Setelah prototype". Kalau ragu antara versi sederhana dan versi lengkap, pilih yang sederhana dan catat apa yang dikorbankan.
+
+| Fase | Isi | Hasil yang bisa dicek |
+|---|---|---|
+| 0. Fondasi | Monorepo pnpm, TypeScript, Biome, Vitest, project Supabase, environment variable | `pnpm dev` menjalankan web dan api kosong |
+| 1. Database | Skema Drizzle, migration, RLS aktif di semua tabel, seed plans dan akun demo | Tabel muncul di Supabase, seed bisa dijalankan ulang |
+| 2. Backend inti | Middleware auth, modul products, categories, inventory (ledger) | Test: stok dan ledger selalu konsisten |
+| 3. Marketplace | Interface adapter, simulator, koneksi toko, listing, pemetaan produk. Tanpa pengecekan kuota | Bisa menghubungkan toko simulator dan menautkan produk |
+| 4. Sinkronisasi | Webhook masuk, idempotency lewat unique constraint, dorong stok langsung dari service, sync_logs, endpoint coba lagi | Test: event ganda tidak mengurangi stok dua kali |
+| 5. Billing | Paket di profil, pengecekan kuota (termasuk saat menautkan produk dari Fase 3), upgrade simulasi | Test: paket Gratis menolak produk tertaut ke-11 |
+| 6. Desain UI | Buka referensi di `docs/07-design-references.md` dengan browser, ekstrak font, layout, warna, jarak, dan animasi, gabungkan jadi arah visual dan design token UIST, lalu buat komponen dasar dengan skill impeccable | Catatan ekstraksi di `docs/references/`, halaman contoh dengan design token final |
+| 7. Frontend | Semua halaman, PWA, data diambil ulang setelah aksi | Alur utama bisa diklik dari awal sampai akhir |
+| 8. Demo mode | Tombol simulasi pesanan, data seed yang meyakinkan dengan gambar contoh | Skenario demo presentasi berjalan mulus |
+| 9. Rilis | Deploy, README portofolio, screenshot | App bisa dibuka lewat tautan |
+
+## Keputusan yang sudah diambil
+
+- `DATABASE_URL` memakai session pooler Supabase (lihat [03-tech-stack.md](03-tech-stack.md)).
+- Stok induk boleh negatif, angka yang didorong ke marketplace minimal 0.
+- Perubahan stok memakai `SELECT ... FOR UPDATE` atau `UPDATE` atomik di dalam transaksi, tanpa kolom `version`.
+- Batas riwayat paket hanya menyembunyikan data di tampilan.
+- API butuh hosting yang prosesnya terus menyala, bukan serverless.
+
+## Setelah prototype
+
+Ditunda supaya prototype tidak over-engineered. Urutan di bawah tidak mengikat.
+
+| Fitur | Penggantinya di prototype |
+|---|---|
+| Antrean job pg-boss | Sinkronisasi dijalankan langsung di service |
+| Retry otomatis dengan jeda bertambah | Status `failed` di `sync_logs` dan tombol "Coba lagi" |
+| Dead letter queue (status `dead`) | Tidak ada, log `failed` tetap terlihat |
+| Rekonsiliasi berkala | Tidak ada |
+| Supabase Realtime (dan policy RLS `SELECT`) | Frontend mengambil ulang data setelah aksi |
+| Enkripsi token marketplace | Token tiruan dari simulator disimpan apa adanya |
+| Verifikasi signature webhook (`verifyWebhook`, HMAC) | Tidak ada, webhook hanya datang dari simulator |
+| Unggah foto produk ke Supabase Storage | Seed memakai gambar contoh |
+| Tabel `subscriptions` (riwayat langganan) | Kolom `plan_id` di `profiles` |
+| Test untuk lapisan lain | Test hanya untuk logika perubahan stok dan kuota |
+| FR-14 sampai FR-18 di [02-requirements.md](02-requirements.md) | Tidak ada |
+
+## Belum diputuskan
+
+- Daftar halaman dan alur layar (dibahas sebelum fase 6)
+- Isi daftar referensi di `docs/07-design-references.md`
+- Penyedia hosting backend dan frontend
+- Driver PostgreSQL untuk Drizzle (Fase 1) dan cara backend memverifikasi JWT Supabase (Fase 2)
+- Perilaku saat downgrade paket (produk yang melebihi kuota baru dihentikan sinkronisasinya atau tetap jalan)
+- Format notifikasi WhatsApp (setelah prototype)
