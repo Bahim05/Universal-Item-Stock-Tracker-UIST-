@@ -1,0 +1,32 @@
+# Dependency
+node_modules/
+
+# Hasil build dan test
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment variable. Hanya .env.example yang boleh masuk git.
+.env
+.env.*
+!.env.example
+
+# Log
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# File OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# Pengaturan lokal Claude Code
+.claude/settings.local.json

@@ -1,0 +1,7 @@
+# Simpan semua file teks dengan akhir baris LF, sama dengan default Biome,
+# walaupun Git di Windows memakai core.autocrlf=true.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
