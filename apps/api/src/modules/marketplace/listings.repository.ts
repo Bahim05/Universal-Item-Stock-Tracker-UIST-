@@ -1,5 +1,5 @@
 import { and, asc, eq } from 'drizzle-orm';
-import type { Db } from '../../db/client';
+import type { Db, Tx } from '../../db/client';
 import { listings, marketplaceConnections } from '../../db/schema';
 
 // Listing yang sudah ada di satu toko, untuk menandai barang yang sudah
@@ -38,8 +38,8 @@ export function listByProduct(db: Db, userId: string, productId: string) {
     .orderBy(asc(marketplaceConnections.marketplace));
 }
 
-export async function insertListing(db: Db, values: Omit<typeof listings.$inferInsert, 'id'>) {
-  const [row] = await db.insert(listings).values(values).returning();
+export async function insertListing(tx: Tx, values: Omit<typeof listings.$inferInsert, 'id'>) {
+  const [row] = await tx.insert(listings).values(values).returning();
   if (!row) {
     throw new Error('Insert listings tidak mengembalikan baris');
   }

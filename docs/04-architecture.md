@@ -48,7 +48,7 @@ Environment variable dipisah per app. Semua variabel berawalan `VITE_` dimasukka
 
 Route tidak boleh memanggil repository secara langsung.
 
-Service melempar `AppError` (400, 404, 409) dengan pesan berbahasa Indonesia. Error handler mengubahnya menjadi `{ "error": "..." }`. Error validasi Zod dibalas 400 beserta daftar field yang salah, dan error lain dibalas 500.
+Service melempar `AppError` (400, 403, 404, 409) dengan pesan berbahasa Indonesia. Error handler mengubahnya menjadi `{ "error": "..." }`. Kuota paket yang habis dibalas 403 dengan `{ "error": "...", "code": "QUOTA_EXCEEDED" }`, supaya frontend bisa menampilkan tombol upgrade tanpa membaca isi pesan. Error validasi Zod dibalas 400 beserta daftar field yang salah, dan error lain dibalas 500.
 
 Fungsi yang harus berjalan di dalam transaksi, seperti `applyStockChange` di service inventory, meminta parameter bertipe `Tx` (objek transaksi Drizzle), sehingga tidak bisa dipanggil di luar transaksi.
 
@@ -59,19 +59,22 @@ Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token S
 | Method dan path | Fungsi |
 |---|---|
 | `GET /api/me`, `PATCH /api/me` | Profil dan paket aktif, ubah nama dan nama usaha |
+| `GET /api/billing` | Paket aktif dan pemakaiannya: `{ plan, usage: { linkedProducts, connections } }`. Batasnya dibaca dari `plan` (null = tak terbatas) |
+| `GET /api/billing/plans` | Semua paket, urut harga |
+| `POST /api/billing/plan` | Ganti paket `{ planCode }` (simulasi, tanpa pembayaran). Upgrade dan downgrade selalu berhasil. Balasannya sama dengan `GET /api/billing` |
 | `GET /api/categories`, `POST /api/categories` | Daftar dan tambah kategori |
 | `PATCH /api/categories/:id`, `DELETE /api/categories/:id` | Ubah dan hapus kategori. Produknya tidak ikut terhapus |
 | `GET /api/products?search=&categoryId=` | Daftar produk, cari berdasarkan nama atau SKU |
 | `GET /api/products/:id`, `POST /api/products` | Detail dan tambah produk. Stok awal dicatat di ledger sebagai `adjustment` |
 | `PATCH /api/products/:id`, `DELETE /api/products/:id` | Ubah data produk (tanpa stok) dan hapus produk |
 | `POST /api/products/:id/stock` | Stok masuk atau keluar dengan catatan. Stok baru langsung didorong ke semua listing produk itu |
-| `GET /api/products/:id/movements` | Riwayat stok, 100 terbaru |
+| `GET /api/products/:id/movements` | Riwayat stok, 100 terbaru, hanya dalam `history_days` paket pengguna. Data yang lebih lama tidak dihapus |
 | `GET /api/connections` | Toko yang terhubung, tanpa token |
-| `POST /api/connections/:marketplace/authorize` | Alamat halaman izin marketplace. 409 kalau marketplace itu sudah terhubung |
-| `POST /api/connections/:marketplace/callback` | Menukar kode izin `{ code }` dengan token, lalu menyimpan koneksi |
+| `POST /api/connections/:marketplace/authorize` | Alamat halaman izin marketplace. 409 kalau marketplace itu sudah terhubung, 403 kalau jumlah toko sudah mencapai `max_connections` |
+| `POST /api/connections/:marketplace/callback` | Menukar kode izin `{ code }` dengan token, lalu menyimpan koneksi. Batas toko dicek ulang sebelum kode ditukar |
 | `DELETE /api/connections/:id` | Memutus toko. Listing toko itu ikut terhapus, riwayat stok tetap ada |
 | `GET /api/connections/:id/items` | Barang di toko, ditandai `linkedProductId` dan `suggestedProductId` (SKU sama persis) |
-| `GET /api/products/:id/listings`, `POST /api/products/:id/listings` | Listing milik produk, dan menautkan barang toko ke produk. Saat ditautkan, stok di marketplace langsung diganti stok UIST, dan balasannya sudah berstatus `synced` atau `failed` |
+| `GET /api/products/:id/listings`, `POST /api/products/:id/listings` | Listing milik produk, dan menautkan barang toko ke produk. Saat ditautkan, stok di marketplace langsung diganti stok UIST, dan balasannya sudah berstatus `synced` atau `failed`. Produk yang belum tertaut ditolak 403 kalau kuota `max_linked_products` habis |
 | `DELETE /api/listings/:id` | Melepas tautan listing |
 | `POST /api/listings/:id/retry` | Tombol "Coba lagi": mendorong stok terbaru ke listing berstatus `failed`. Listing dengan status lain dibalas 409. Balasannya `{ id, syncStatus, lastPushedStock, lastError }`, tetap 200 walaupun gagal lagi |
 | `POST /api/simulator/:marketplace/authorize` | Milik marketplace tiruan: penjual menekan "Izinkan", balasannya alamat callback berisi kode |
@@ -87,7 +90,7 @@ Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token S
 | inventory | Ledger stok, update manual, riwayat |
 | marketplace | Koneksi toko, listing, pemetaan produk |
 | sync | Webhook masuk, dorong stok ke marketplace, log, coba lagi. `push.service.ts` tidak mengimpor inventory supaya inventory bisa memanggilnya tanpa import melingkar |
-| billing | Paket, pengecekan kuota, upgrade simulasi |
+| billing | Paket, pengecekan kuota, upgrade simulasi. Service lain memanggil `assertCanLinkProduct`, `assertCanConnect`, dan `getHistoryDays` |
 | demo | Endpoint simulasi pesanan, hanya aktif di demo mode |
 
 ## Adapter marketplace

@@ -170,8 +170,11 @@ Unique `(owner_user_id, marketplace)`: satu toko tiruan per pengguna per marketp
 
 - Perubahan stok selalu: insert `stock_movements` + update `products.stock_on_hand`, dalam satu transaksi. Baris produk dikunci dengan `SELECT ... FOR UPDATE`, atau diubah dengan `UPDATE ... SET stock_on_hand = stock_on_hand + delta RETURNING stock_on_hand` supaya dua perubahan bersamaan tidak saling menimpa.
 - Stok induk boleh negatif. Angka yang didorong ke marketplace adalah `max(stock_on_hand, 0)`.
-- Jumlah produk tertaut = jumlah produk dengan minimal satu baris di `listings`. Dibandingkan dengan `plans.max_linked_products` sebelum tautan baru dibuat.
-- Batas riwayat (`history_days`) hanya menyaring tampilan. Data `stock_movements` tidak dihapus, jadi riwayat lengkap kembali terlihat setelah upgrade.
+- Jumlah produk tertaut = jumlah produk dengan minimal satu baris di `listings`. Dibandingkan dengan `plans.max_linked_products` sebelum tautan baru dibuat. Produk yang sudah punya listing di toko lain tidak menambah hitungan.
+  - Pengecekan dan insert listing berjalan dalam satu transaksi yang lebih dulu mengunci baris `profiles` pengguna (`SELECT ... FOR UPDATE`). Dua tautan bersamaan jadi berjalan bergantian, sehingga tidak bisa sama-sama lolos saat kuota tinggal satu.
+- Jumlah toko dibandingkan dengan `plans.max_connections` sebelum halaman izin dibuka dan sebelum kode izin ditukar, tanpa kunci baris.
+- Batas riwayat (`history_days`) hanya menyaring tampilan (`created_at >= now() - history_days hari`, dengan jam database). Data `stock_movements` tidak dihapus, jadi riwayat lengkap kembali terlihat setelah upgrade.
+- Downgrade tidak mengubah data: listing dan koneksi yang melebihi batas paket baru tetap ada dan tetap disinkronkan.
 - Satu SKU = satu varian.
 
 ## Keamanan dan RLS

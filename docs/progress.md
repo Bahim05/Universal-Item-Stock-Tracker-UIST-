@@ -13,9 +13,15 @@ Keputusan besar tetap dicatat di dokumen yang relevan (`docs/02` sampai `docs/06
 | 1. Database | `24b031b` feat: tambah skema database, migration, dan seed | 9 tabel dengan RLS aktif, migration `0000_init`, seed paket dan akun demo yang bisa dijalankan ulang |
 | 2. Backend inti | `53e67b6` feat: tambah middleware auth, modul produk, kategori, dan inventory | Verifikasi JWT lewat JWKS, profil otomatis, CRUD kategori dan produk, stok masuk/keluar dengan ledger, riwayat stok |
 | 3. Marketplace | `ca6bfd9` feat: tambah adapter marketplace, simulator, koneksi toko, dan listing | Interface adapter, simulator Shopee dan Tokopedia dengan tabel `sim_*`, alur hubungkan toko bergaya OAuth, daftar barang toko dengan saran SKU, tautkan dan lepas listing |
-| 4. Sinkronisasi | feat: tambah sinkronisasi stok lewat webhook, push ke marketplace, dan ulang push yang gagal | `updateStock` dan `parseWebhook` di adapter, endpoint `/webhooks/:marketplace` dengan idempotency, pesanan dan pembatalan mengubah stok lalu didorong ke toko lain, stok manual dan listing baru ikut didorong, `sync_logs`, endpoint coba lagi, simulasi pesanan masuk |
+| 4. Sinkronisasi | `82b1c0e` feat: tambah sinkronisasi stok lewat webhook, push ke marketplace, dan ulang push yang gagal | `updateStock` dan `parseWebhook` di adapter, endpoint `/webhooks/:marketplace` dengan idempotency, pesanan dan pembatalan mengubah stok lalu didorong ke toko lain, stok manual dan listing baru ikut didorong, `sync_logs`, endpoint coba lagi, simulasi pesanan masuk |
+| 5. Billing | feat: tambah kuota paket, batas riwayat stok, dan ganti paket simulasi | Modul `billing`, kuota produk tertaut dan jumlah toko (403 `QUOTA_EXCEEDED`), filter `history_days` di riwayat stok, `GET /api/billing`, `GET /api/billing/plans`, `POST /api/billing/plan` |
 
-Pengecekan terakhir (Fase 4): `pnpm lint`, `pnpm typecheck`, dan 37 test lolos, termasuk 10 test sinkronisasi yang memakai database Supabase.
+Pengecekan terakhir (Fase 5): `pnpm lint`, `pnpm typecheck`, dan 48 test lolos, termasuk 11 test billing (7 memakai database Supabase).
+- Test dijalankan dua kali berturut-turut dan lolos keduanya.
+- Test "dua tautan bersamaan" dicek dengan mematikan kunci baris profil sementara. Tanpa kunci, test itu gagal 3 dari 3 kali, jadi test benar-benar menjaga kunci tersebut.
+- Belum ada uji coba lewat HTTP dengan token login asli. Route billing hanya meneruskan ke service yang sudah dites.
+
+Pengecekan Fase 4: `pnpm lint`, `pnpm typecheck`, dan 37 test lolos, termasuk 10 test sinkronisasi yang memakai database Supabase.
 - Test dijalankan dua kali berturut-turut. Sesudahnya tidak ada pengguna uji, `sim_shops`, koneksi, `inbound_events`, atau `sync_logs` tersisa, dan profil demo tetap ada.
 - Migration `0002_connection_shop_unique` sudah diterapkan ke Supabase.
 - Uji coba sekali lewat HTTP dengan token login asli (pengguna uji sementara, `app` dijalankan di proses skrip):
@@ -29,6 +35,16 @@ Pengecekan Fase 3: 27 test lolos, termasuk 9 test marketplace yang memakai datab
 - Uji coba sekali lewat HTTP dengan token login asli (pengguna uji sementara): alur authorize, izin simulator, dan callback; kode salah dan kode dipakai ulang; TikTok Shop (400); daftar 12 barang Shopee dengan saran untuk `KAOS-HTM-M`; tautkan, tautkan ulang (409), daftar listing produk, lepas tautan, dan putus toko. Semuanya sesuai.
 
 Pengecekan Fase 2: 18 test lolos dan uji coba manual endpoint produk, kategori, dan stok sesuai.
+
+## Keputusan kecil selama Fase 5
+
+- **Fungsi `hasRoom(used, max)` menjadi satu-satunya tempat aturan batas.** Artinya "masih boleh menambah satu lagi", dan `null` berarti tak terbatas. Nama ini dipilih menggantikan `isWithinLimit` di rencana, karena pemakaian yang sama dengan batas berarti sudah penuh.
+- **Kunci baris dipasang di `profiles`, bukan di `listings`.** Yang perlu diantrekan adalah semua tautan milik satu pengguna, dan baris profil adalah satu-satunya baris yang pasti ada untuk setiap pengguna.
+- **Pengecekan kuota dilewati untuk produk yang sudah punya listing**, sebelum paket dibaca. Menautkan produk lama ke toko lain tidak pernah ditolak kuota.
+- **Batas toko dicek dua kali**, saat halaman izin dibuka dan sebelum kode ditukar, karena paket bisa diganti di antara kedua langkah itu.
+- **Bentuk paket yang dikirim API ditulis sebagai tipe `Plan` di `packages/shared`**, dan repository memilih kolomnya satu per satu, jadi `created_at` dan `updated_at` paket tidak ikut terkirim.
+- **`POST /api/billing/plan` dipakai untuk upgrade dan downgrade.** Mengganti ke paket yang sama tidak dianggap error.
+- **Test batas toko menyisipkan koneksi TikTok dan Lazada palsu langsung ke database**, karena simulator hanya punya dua marketplace dan paket Gratis membolehkan dua toko.
 
 ## Keputusan kecil selama Fase 4
 
@@ -91,7 +107,7 @@ Belum tercatat di dokumen lain.
   - Kalau akun sudah ada, password-nya disamakan dengan `DEMO_USER_PASSWORD`.
   - Kalau belum ada, akun dibuat dengan `email_confirm: true`.
 - **Paket di-upsert berdasarkan `code`.** Seed boleh dijalankan berkali-kali.
-- **Paket Pro diberi fitur email = true.** docs/01 tidak menyebut email untuk Pro. Aku menganggap paket yang lebih tinggi mencakup fitur paket di bawahnya. Cek ulang saat Fase 5.
+- **Paket Pro diberi fitur email = true.** docs/01 tidak menyebut email untuk Pro. Paket yang lebih tinggi dianggap mencakup fitur paket di bawahnya. Disetujui di Fase 5 dan dicatat di docs/06.
 - **NOTICE soal nama constraint terpotong dibiarkan.** PostgreSQL memotong nama constraint unik `listings` ke 63 karakter. Tidak berpengaruh pada perilaku.
 
 ## Belum diputuskan
@@ -99,18 +115,18 @@ Belum tercatat di dokumen lain.
 - **Daftar halaman dan alur layar.** Dibahas sebelum Fase 6.
 - **Isi daftar referensi di `docs/07-design-references.md`.**
 - **Penyedia hosting backend dan frontend.** Backend harus proses yang terus menyala.
-- **Perilaku saat downgrade paket.**
 - **Format notifikasi WhatsApp.** Setelah prototype.
 
 ## Catatan untuk sesi berikutnya
 
-- **Isi hash commit Fase 4 di tabel di atas**, lalu mulai Fase 5 (Billing).
-  - Susun rencana tertulis dan minta persetujuan sebelum menulis kode.
-- **Pegangan untuk Fase 5:**
-  - Tempat pengecekan kuota sudah ditandai komentar di `linkListing` (`listings.service.ts`), sebelum insert. Push pertama dijalankan setelah insert, jadi listing yang ditolak kuota tidak pernah didorong.
-  - Paket Pro diberi fitur email = true di seed; cek ulang dengan docs/01.
-  - Filter `history_days` untuk riwayat stok ditandai komentar di `listMovements` (`inventory.service.ts`).
-- **Pegangan untuk Fase 7:** layar tautkan produk wajib memberi tahu bahwa stok di marketplace akan diganti stok UIST (dicatat di docs/06). Status sinkronisasi per listing ada di `GET /api/products/:id/listings`. Endpoint daftar `sync_logs` belum ada dan dibuat kalau dashboard membutuhkannya.
+- **Isi hash commit Fase 5 di tabel di atas**, lalu mulai Fase 6 (Desain UI).
+  - Sebelum Fase 6, putuskan dulu daftar halaman dan alur layar, dan isi `docs/07-design-references.md`.
+  - Di awal Fase 6, hapus skill pribadi `~/.claude/skills/impeccable`.
+- **Pegangan untuk Fase 7:** layar tautkan produk wajib memberi tahu bahwa stok di marketplace akan diganti stok UIST (dicatat di docs/06).
+  - Error 403 dengan `code: "QUOTA_EXCEEDED"` (konstanta `QUOTA_EXCEEDED` di `@uist/shared`) menampilkan tombol upgrade.
+  - Tombol ganti paket diberi label simulasi tanpa pembayaran.
+  - Semua tampilan riwayat stok, termasuk aktivitas terbaru di dashboard, memakai endpoint yang menerapkan `history_days`.
+  - Status sinkronisasi per listing ada di `GET /api/products/:id/listings`. Endpoint daftar `sync_logs` belum ada dan dibuat kalau dashboard membutuhkannya.
 - **Pegangan umum:**
   - Route baru dipasang di `apps/api/src/app.ts` di bawah `/api`, jadi otomatis wajib login.
   - Test yang butuh database memakai `dbTestEnv` dan `createTestUsers` di `apps/api/src/test/`.
@@ -118,4 +134,3 @@ Belum tercatat di dokumen lain.
 - **`apps/api/.env` sudah terisi dan bekerja.** Isinya: `DATABASE_URL` lewat session pooler (`aws-1-ap-southeast-1`, port 5432), `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, dan `DEMO_USER_*`.
 - **`apps/web/.env` belum dibuat.** Baru dibutuhkan saat frontend memanggil Supabase Auth.
 - **Belum ada remote GitHub dan belum pernah push.**
-- **Di awal Fase 6, hapus skill pribadi `~/.claude/skills/impeccable`.** Setelah itu yang dipakai hanya versi plugin.

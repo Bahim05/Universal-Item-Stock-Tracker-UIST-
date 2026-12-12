@@ -5,7 +5,10 @@ import { AppError } from '../lib/errors';
 
 export const errorHandler: ErrorHandler = (err, c) => {
   if (err instanceof AppError) {
-    return c.json({ error: err.message }, err.status);
+    return c.json(
+      err.code ? { error: err.message, code: err.code } : { error: err.message },
+      err.status,
+    );
   }
   if (err instanceof ZodError) {
     return c.json(

@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, sql } from 'drizzle-orm';
 import type { Db, Tx } from '../../db/client';
 import { products, stockMovements } from '../../db/schema';
 
@@ -31,13 +31,32 @@ export async function productExists(db: Db, userId: string, productId: string) {
   return row !== undefined;
 }
 
-export function listMovements(db: Db, userId: string, productId: string, limit: number) {
+// historyDays null berarti riwayat penuh. Batas waktunya dihitung dengan
+// jam database, sama dengan created_at, supaya tidak terpengaruh selisih
+// jam server.
+export function listMovements(
+  db: Db,
+  userId: string,
+  productId: string,
+  options: { limit: number; historyDays: number | null },
+) {
   return db
     .select()
     .from(stockMovements)
-    .where(and(eq(stockMovements.productId, productId), eq(stockMovements.userId, userId)))
+    .where(
+      and(
+        eq(stockMovements.productId, productId),
+        eq(stockMovements.userId, userId),
+        options.historyDays === null
+          ? undefined
+          : gte(
+              stockMovements.createdAt,
+              sql`now() - make_interval(days => ${options.historyDays})`,
+            ),
+      ),
+    )
     .orderBy(desc(stockMovements.createdAt))
-    .limit(limit);
+    .limit(options.limit);
 }
 
 // Total delta stok yang sudah dicatat untuk satu pesanan dari satu toko:

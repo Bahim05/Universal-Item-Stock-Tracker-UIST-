@@ -106,3 +106,16 @@ export type Marketplace = z.infer<typeof marketplaceSchema>;
 export type ConnectionCallbackInput = z.infer<typeof connectionCallbackSchema>;
 export type LinkListingInput = z.infer<typeof linkListingSchema>;
 export type SimulateOrderInput = z.infer<typeof simulateOrderSchema>;
+
+// --- Billing ---
+
+export const PLAN_CODES = ['free', 'starter', 'basic', 'pro'] as const;
+
+// Ganti paket simulasi, tanpa pembayaran. Dipakai untuk upgrade maupun
+// downgrade.
+export const changePlanSchema = z.object({
+  planCode: z.enum(PLAN_CODES, { error: 'Paket tidak dikenal' }),
+});
+
+export type PlanCode = (typeof PLAN_CODES)[number];
+export type ChangePlanInput = z.infer<typeof changePlanSchema>;

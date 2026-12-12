@@ -39,6 +39,11 @@ UIST adalah prototype untuk demo tugas dan portofolio. Yang terlihat saat demo d
 - Menautkan listing langsung mengganti stok di marketplace dengan stok UIST.
 - **Untuk Fase 7:** layar tautkan produk wajib memberi tahu pengguna, sebelum menautkan, bahwa stok barang itu di marketplace akan diganti dengan stok UIST.
 - Simulator menolak pesanan yang melebihi stok tokonya (409), dan belum bisa membatalkan pesanan.
+- Downgrade paket selalu diizinkan. Produk tertaut dan toko yang sudah ada tetap disinkronkan walaupun melebihi batas paket baru. Tautan dan toko baru ditolak sampai pemakaian turun di bawah batas (lihat celahnya di "Setelah prototype").
+- Kuota habis dibalas 403 dengan `code: "QUOTA_EXCEEDED"`.
+- Paket yang lebih tinggi mencakup fitur paket di bawahnya, jadi paket Pro tetap punya notifikasi email walaupun docs/01 tidak menyebutnya.
+- **Untuk Fase 7:** tombol ganti paket diberi label bahwa ini simulasi tanpa pembayaran.
+- **Untuk Fase 7:** semua tampilan riwayat stok, termasuk aktivitas terbaru di dashboard, wajib memakai endpoint yang sudah menerapkan batas `history_days`. Saat ini hanya `GET /api/products/:id/movements`. Endpoint baru untuk aktivitas dashboard harus memakai `getHistoryDays` yang sama.
 - Fase 6 memakai versi plugin skill impeccable (`impeccable:impeccable`). Salinan skill pribadi di `~/.claude/skills/impeccable` dihapus di awal Fase 6, bukan sebelumnya.
 
 ## Setelah prototype
@@ -57,6 +62,7 @@ Ditunda supaya prototype tidak over-engineered. Urutan di bawah tidak mengikat.
 | Parameter `state` OAuth saat menghubungkan toko: dibuat di `getAuthUrl`, disimpan untuk pengguna dan marketplace itu, dicek sekali pakai di callback. **Wajib sebelum adapter Shopee asli dipakai**, untuk mencegah connection CSRF (kode izin orang lain dikirim ke callback pengguna) | Tidak ada. Kedua langkah wajib login UIST, kode izin acak, sekali pakai, dan hangus dalam 5 menit, dan tokonya hanya toko simulator |
 | Unggah foto produk ke Supabase Storage | Seed memakai gambar contoh |
 | Tabel `subscriptions` (riwayat langganan) | Kolom `plan_id` di `profiles` |
+| Menutup celah downgrade: upgrade, menautkan banyak produk, lalu downgrade tetap menyinkronkan semuanya. Misalnya dengan menolak downgrade selama pemakaian melebihi batas paket tujuan | Tidak ada. Upgrade masih simulasi, jadi celah ini tidak merugikan siapa pun |
 | Test untuk lapisan lain | Test hanya untuk logika perubahan stok dan kuota |
 | FR-14 sampai FR-18 di [02-requirements.md](02-requirements.md) | Tidak ada |
 
@@ -65,5 +71,4 @@ Ditunda supaya prototype tidak over-engineered. Urutan di bawah tidak mengikat.
 - Daftar halaman dan alur layar (dibahas sebelum fase 6)
 - Isi daftar referensi di `docs/07-design-references.md`
 - Penyedia hosting backend dan frontend
-- Perilaku saat downgrade paket (produk yang melebihi kuota baru dihentikan sinkronisasinya atau tetap jalan)
 - Format notifikasi WhatsApp (setelah prototype)

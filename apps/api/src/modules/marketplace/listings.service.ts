@@ -4,6 +4,7 @@ import type { Db } from '../../db/client';
 import { violatedUniqueConstraint } from '../../db/errors';
 import { LISTING_PRODUCT_CONNECTION_UNIQUE } from '../../db/schema';
 import { conflict, notFound } from '../../lib/errors';
+import { assertCanLinkProduct } from '../billing/billing.service';
 import { findProductsBySkus, getProduct } from '../products/products.service';
 import { pushListing } from '../sync/push.service';
 import { getConnectionWithCredentials } from './connections.service';
@@ -80,19 +81,24 @@ export async function linkListing(
   );
   if (!item) throw notFound('Barang tidak ditemukan di toko');
 
-  // Fase 5: cek kuota produk tertaut paket pengguna di sini, sebelum insert.
-
   let listing: Awaited<ReturnType<typeof repo.insertListing>>;
   try {
-    // Status pending sampai push pertama di bawah selesai.
-    listing = await repo.insertListing(db, {
-      userId,
-      productId,
-      connectionId: connection.id,
-      externalItemId: item.externalItemId,
-      externalVariantId: item.externalVariantId,
-      externalImageUrl: item.imageUrl,
-      syncStatus: 'pending',
+    // Kuota dicek dan listing disisipkan dalam satu transaksi, supaya dua
+    // tautan bersamaan tidak sama-sama lolos saat kuota tinggal satu.
+    // Listing yang ditolak kuota tidak pernah dibuat, jadi juga tidak
+    // pernah didorong ke marketplace.
+    listing = await db.transaction(async (tx) => {
+      await assertCanLinkProduct(tx, userId, productId);
+      // Status pending sampai push pertama di bawah selesai.
+      return repo.insertListing(tx, {
+        userId,
+        productId,
+        connectionId: connection.id,
+        externalItemId: item.externalItemId,
+        externalVariantId: item.externalVariantId,
+        externalImageUrl: item.imageUrl,
+        syncStatus: 'pending',
+      });
     });
   } catch (err) {
     const constraint = violatedUniqueConstraint(err);

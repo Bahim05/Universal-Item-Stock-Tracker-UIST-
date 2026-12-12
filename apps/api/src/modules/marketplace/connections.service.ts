@@ -4,6 +4,7 @@ import type { Db } from '../../db/client';
 import { violatedUniqueConstraint } from '../../db/errors';
 import { CONNECTION_SHOP_UNIQUE } from '../../db/schema';
 import { conflict, notFound } from '../../lib/errors';
+import { assertCanConnect } from '../billing/billing.service';
 import * as repo from './connections.repository';
 
 const alreadyConnected = (marketplace: Marketplace) =>
@@ -28,6 +29,7 @@ export async function getAuthUrl(
   if (await repo.connectionExists(db, userId, marketplace)) {
     throw alreadyConnected(marketplace);
   }
+  await assertCanConnect(db, userId);
   return { url: adapter.getAuthUrl() };
 }
 
@@ -46,6 +48,8 @@ export async function connectWithCode(
   if (await repo.connectionExists(db, userId, marketplace)) {
     throw alreadyConnected(marketplace);
   }
+  // Dicek ulang: paket bisa saja diganti setelah halaman izin dibuka.
+  await assertCanConnect(db, userId);
   const shop = await adapter.exchangeCode(code);
   try {
     return await repo.insertConnection(db, {

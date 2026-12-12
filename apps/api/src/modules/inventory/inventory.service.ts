@@ -3,6 +3,7 @@ import type { AdapterResolver } from '../../adapters/marketplace.adapter';
 import type { Db, Tx } from '../../db/client';
 import type { stockMovements } from '../../db/schema';
 import { notFound } from '../../lib/errors';
+import { getHistoryDays } from '../billing/billing.service';
 import { pushProductStock } from '../sync/push.service';
 import * as repo from './inventory.repository';
 
@@ -87,10 +88,12 @@ export async function returnableOrderQuantity(
   return Math.max(-total, 0);
 }
 
-// Batas riwayat per paket (history_days) ditambahkan di Fase 5.
 export async function listMovements(db: Db, userId: string, productId: string) {
   if (!(await repo.productExists(db, userId, productId))) {
     throw notFound('Produk tidak ditemukan');
   }
-  return repo.listMovements(db, userId, productId, 100);
+  // Batas riwayat paket hanya menyaring respons. Data lama tetap ada di
+  // database, jadi terlihat lagi setelah upgrade.
+  const historyDays = await getHistoryDays(db, userId);
+  return repo.listMovements(db, userId, productId, { limit: 100, historyDays });
 }
