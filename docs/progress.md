@@ -14,12 +14,24 @@ Keputusan besar tetap dicatat di dokumen yang relevan (`docs/02` sampai `docs/06
 | 2. Backend inti | `53e67b6` feat: tambah middleware auth, modul produk, kategori, dan inventory | Verifikasi JWT lewat JWKS, profil otomatis, CRUD kategori dan produk, stok masuk/keluar dengan ledger, riwayat stok |
 | 3. Marketplace | `ca6bfd9` feat: tambah adapter marketplace, simulator, koneksi toko, dan listing | Interface adapter, simulator Shopee dan Tokopedia dengan tabel `sim_*`, alur hubungkan toko bergaya OAuth, daftar barang toko dengan saran SKU, tautkan dan lepas listing |
 | 4. Sinkronisasi | `82b1c0e` feat: tambah sinkronisasi stok lewat webhook, push ke marketplace, dan ulang push yang gagal | `updateStock` dan `parseWebhook` di adapter, endpoint `/webhooks/:marketplace` dengan idempotency, pesanan dan pembatalan mengubah stok lalu didorong ke toko lain, stok manual dan listing baru ikut didorong, `sync_logs`, endpoint coba lagi, simulasi pesanan masuk |
-| 5. Billing | feat: tambah kuota paket, batas riwayat stok, dan ganti paket simulasi | Modul `billing`, kuota produk tertaut dan jumlah toko (403 `QUOTA_EXCEEDED`), filter `history_days` di riwayat stok, `GET /api/billing`, `GET /api/billing/plans`, `POST /api/billing/plan` |
+| 5. Billing | `c654454` feat: tambah kuota paket, batas riwayat stok, dan ganti paket simulasi | Modul `billing`, kuota produk tertaut dan jumlah toko (403 `QUOTA_EXCEEDED`), filter `history_days` di riwayat stok, `GET /api/billing`, `GET /api/billing/plans`, `POST /api/billing/plan` |
+| 6. Desain UI | (diisi setelah commit) | Catatan ekstraksi referensi di `docs/references/`, keputusan arah visual di docs/07, design token Tailwind v4 di `apps/web/src/styles`, komponen dasar di `apps/web/src/components`, halaman Produk contoh dengan data palsu |
 
-Pengecekan terakhir (Fase 5): `pnpm lint`, `pnpm typecheck`, dan 48 test lolos, termasuk 11 test billing (7 memakai database Supabase).
+Pengecekan terakhir (Fase 6): `pnpm lint`, `pnpm typecheck`, 48 test, dan `pnpm --filter @uist/web build` lolos. Detector impeccable tidak menemukan masalah.
+- Halaman Produk contoh dicek di browser pada lebar 1440 px, 800 px, dan 375 px: tabel menjadi daftar kartu di HP, sidebar menjadi menu bawah, panel samping menjadi bottom sheet, dan tabel digulir ke samping di 800 px.
+- Alur yang dicoba: form kosong menampilkan pesan error dari skema Zod bersama, tambah produk menaikkan Total produk lewat NumberFlow dengan sorotan limau di baris baru dan notifikasi, ubah batas stok menipis menaikkan kartu Stok menipis.
+- Fokus keyboard terlihat di semua area (limau di atas hijau tua).
+- Yang belum dicek di browser: tampilan dengan reduce motion aktif. Aturannya ada di CSS (`index.css`) dan NumberFlow.
+
+Pengecekan Fase 5: `pnpm lint`, `pnpm typecheck`, dan 48 test lolos, termasuk 11 test billing (7 memakai database Supabase).
 - Test dijalankan dua kali berturut-turut dan lolos keduanya.
 - Test "dua tautan bersamaan" dicek dengan mematikan kunci baris profil sementara. Tanpa kunci, test itu gagal 3 dari 3 kali, jadi test benar-benar menjaga kunci tersebut.
-- Belum ada uji coba lewat HTTP dengan token login asli. Route billing hanya meneruskan ke service yang sudah dites.
+- Uji coba sekali lewat HTTP dengan token login asli (pengguna uji sementara, `app` dijalankan di proses skrip):
+  - `GET /api/billing` membalas paket Gratis dengan pemakaian 0, tanpa `createdAt`. Tanpa token dibalas 401.
+  - `GET /api/billing/plans` urut free, starter, basic, pro. `POST /api/billing/plan` dengan kode salah dibalas 400 beserta `fields`.
+  - Hubungkan Shopee simulator, tautkan 10 produk, lalu produk ke-11 dibalas 403 `{ error, code: "QUOTA_EXCEEDED" }`.
+  - Upgrade ke Starter, produk ke-11 berhasil. Downgrade ke Gratis berhasil dengan pemakaian 11, dan produk baru ditolak 403.
+  - Riwayat stok terbaca. Sesudahnya tidak ada pengguna uji, `sim_shops`, atau koneksi tersisa, dan profil demo tetap ada.
 
 Pengecekan Fase 4: `pnpm lint`, `pnpm typecheck`, dan 37 test lolos, termasuk 10 test sinkronisasi yang memakai database Supabase.
 - Test dijalankan dua kali berturut-turut. Sesudahnya tidak ada pengguna uji, `sim_shops`, koneksi, `inbound_events`, atau `sync_logs` tersisa, dan profil demo tetap ada.
@@ -35,6 +47,23 @@ Pengecekan Fase 3: 27 test lolos, termasuk 9 test marketplace yang memakai datab
 - Uji coba sekali lewat HTTP dengan token login asli (pengguna uji sementara): alur authorize, izin simulator, dan callback; kode salah dan kode dipakai ulang; TikTok Shop (400); daftar 12 barang Shopee dengan saran untuk `KAOS-HTM-M`; tautkan, tautkan ulang (409), daftar listing produk, lepas tautan, dan putus toko. Semuanya sesuai.
 
 Pengecekan Fase 2: 18 test lolos dan uji coba manual endpoint produk, kategori, dan stok sesuai.
+
+## Keputusan kecil selama Fase 6
+
+- **Catatan produk untuk skill impeccable ada di `docs/09-product-context.md`, bukan `PRODUCT.md` di root**, supaya root repo tetap rapi. Skill tidak membacanya otomatis, jadi di awal sesi desain file ini dibaca manual.
+- **Salinan pribadi skill impeccable (v4.13.2) sudah dihapus.** Yang dipakai versi plugin v4.8.0. Ada versi v4.13.8 (`npx impeccable update`), belum dipasang.
+- **Palet bawaan Tailwind dimatikan** (`--color-*: initial` di `tokens.css`). Kelas seperti `bg-blue-500` tidak menghasilkan apa-apa, jadi komponen hanya bisa memakai warna UIST.
+- **Font diimpor subset Latin saja** (`@fontsource/poppins/latin-400.css` dan seterusnya). Subset Devanagari dan lainnya tidak ikut ter-build.
+- **Biome dikonfigurasi membaca sintaks Tailwind** (`css.parser.tailwindDirectives`), karena `@theme` dan `@custom-variant` bukan CSS standar.
+- **Durasi NumberFlow 600 ms memakai kurva pegas bawaannya**, dibaca dari `NumberFlowElement.defaultProps`, bukan disalin.
+- **Panel samping dan bottom sheet satu komponen (`Sheet`) dengan `<dialog>` bawaan browser.** Bentuknya dipilih CSS lewat breakpoint `md` (768 px). Fokus terkunci, tombol Esc, dan latar yang tidak bisa diklik diurus browser.
+- **Tabel dan daftar kartu sama-sama ada di halaman, CSS yang memilih** (`ResponsiveTable`). Tidak ada kode JavaScript yang membaca lebar layar.
+- **Tipe `SyncStatus` dan `SYNC_STATUSES` ditambahkan ke `packages/shared`.** Nilainya sama dengan enum `listing_sync_status` di database. Skema database tidak diubah.
+- **Halaman Produk contoh memakai data palsu di `features/products/sample-products.ts`** dan jeda simpan palsu 600 ms. Keduanya dihapus di Fase 7.
+- **Tautan menu belum berpindah halaman.** Router dipasang di Fase 7.
+- **Status toko tertaut berupa ikon dan teks berwarna tanpa latar** (`SyncStatusLabel`), revisi pemilik proyek setelah melihat halaman contoh. Pil berwarna tidak dipakai.
+- **Logo dari file pemilik proyek, dipindah dari root ke `apps/web/public/logo-uist.png`.** Simbolnya digambar ulang sebagai SVG di `components/Logo.tsx` supaya bagian gelapnya bisa menjadi putih di atas sidebar hijau tua. Warna logo (`#02321F`, limau `#ACD43B`) dipakai apa adanya dan sedikit berbeda dari token `green-900` dan `lime-400`. Tulisan "UIST" memakai Poppins 600.
+- **Di HP ada bar atas berisi logo**, karena sidebar tidak tampil.
 
 ## Keputusan kecil selama Fase 5
 
@@ -112,16 +141,16 @@ Belum tercatat di dokumen lain.
 
 ## Belum diputuskan
 
-- **Daftar halaman dan alur layar.** Dibahas sebelum Fase 6.
-- **Isi daftar referensi di `docs/07-design-references.md`.**
+- **Label `//` di atas judul seksi landing page.** Video referensi memakainya, tapi skill impeccable melarang label di atas judul (eyebrow). Diputuskan saat landing page dibangun di Fase 7.
 - **Penyedia hosting backend dan frontend.** Backend harus proses yang terus menyala.
 - **Format notifikasi WhatsApp.** Setelah prototype.
 
 ## Catatan untuk sesi berikutnya
 
-- **Isi hash commit Fase 5 di tabel di atas**, lalu mulai Fase 6 (Desain UI).
-  - Sebelum Fase 6, putuskan dulu daftar halaman dan alur layar, dan isi `docs/07-design-references.md`.
-  - Di awal Fase 6, hapus skill pribadi `~/.claude/skills/impeccable`.
+- **Mulai Fase 7 (Frontend).** Fase ini banyak halaman, jadi pecah per kelompok halaman di awal sesi.
+  - Pakai komponen di `apps/web/src/components` dan token di `apps/web/src/styles/tokens.css`. Hapus `sample-products.ts` dan jeda simpan palsu di halaman Produk.
+  - Landing page mengikuti urutan seksi di `docs/08-screens.md` dan aturan animasi di docs/07, termasuk seksi muncul sekali 500 ms.
+  - Di awal sesi desain, baca `docs/09-product-context.md` dan `docs/references/` karena skill impeccable tidak menemukannya sendiri.
 - **Pegangan untuk Fase 7:** layar tautkan produk wajib memberi tahu bahwa stok di marketplace akan diganti stok UIST (dicatat di docs/06).
   - Error 403 dengan `code: "QUOTA_EXCEEDED"` (konstanta `QUOTA_EXCEEDED` di `@uist/shared`) menampilkan tombol upgrade.
   - Tombol ganti paket diberi label simulasi tanpa pembayaran.

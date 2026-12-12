@@ -33,4 +33,6 @@ Web berjalan di http://localhost:5173 dan API di http://localhost:3000. Perintah
 | [docs/05-database.md](docs/05-database.md) | Skema database |
 | [docs/06-roadmap.md](docs/06-roadmap.md) | Urutan pengerjaan dan keputusan yang belum diambil |
 | [docs/07-design-references.md](docs/07-design-references.md) | Daftar referensi desain |
+| [docs/08-screens.md](docs/08-screens.md) | Daftar layar dan isinya |
+| [docs/09-product-context.md](docs/09-product-context.md) | Konteks produk untuk keputusan desain |
 | [CLAUDE.md](CLAUDE.md) | Aturan kerja untuk Claude Code |

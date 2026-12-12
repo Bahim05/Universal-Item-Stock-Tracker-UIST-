@@ -1,12 +1,22 @@
-import { APP_NAME } from '@uist/shared';
+import { useState } from 'react';
+import { AppShell } from './components/AppShell';
+import { ToastProvider } from './components/Toast';
+import { ProductsPage } from './features/products/ProductsPage';
 
-// Halaman sementara Fase 0, hanya untuk membuktikan web berjalan dan bisa
-// memakai kode dari packages/shared. Diganti saat Fase 7.
+// Halaman contoh Fase 6: kerangka app dan halaman Produk dengan data palsu.
+// Router, login, dan data dari API dipasang di Fase 7.
 export function App() {
+  const [addRequest, setAddRequest] = useState(0);
+
   return (
-    <main>
-      <h1>{APP_NAME}</h1>
-      <p>Universal Item Stock Tracker</p>
-    </main>
+    <ToastProvider>
+      <AppShell
+        activeHref="/produk"
+        plan={{ name: 'Gratis', linkedProducts: 6, maxLinkedProducts: 10 }}
+        primaryAction={{ label: 'Tambah produk', onClick: () => setAddRequest((n) => n + 1) }}
+      >
+        <ProductsPage addRequest={addRequest} />
+      </AppShell>
+    </ToastProvider>
   );
 }

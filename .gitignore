@@ -30,3 +30,6 @@ desktop.ini
 
 # Pengaturan lokal Claude Code
 .claude/settings.local.json
+
+# Referensi desain milik orang lain, hanya untuk dipakai lokal
+docs/references/Referensi UI/

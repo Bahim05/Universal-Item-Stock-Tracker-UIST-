@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "@fontsource/poppins/latin-400.css";
+@import "@fontsource/poppins/latin-500.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/outfit/latin-500.css";
+@import "@fontsource/outfit/latin-600.css";
+@import "./tokens.css";
+
+/* Varian Tailwind untuk gaya yang hanya berlaku saat reduce motion mati.
+   Contoh: motion-ok:active:scale-[0.97]. */
+@custom-variant motion-ok (@media (prefers-reduced-motion: no-preference));
+
+@layer base {
+  html {
+    background-color: var(--color-ivory-50);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  /* Bagian browser yang tidak kita gambar tetap mengikuti palet. */
+  ::selection {
+    background-color: var(--color-lime-400);
+    color: var(--color-green-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-green-700);
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    caret-color: var(--color-green-700);
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  * {
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+}
+
+/*
+ * Reduce motion: gerakan posisi dan skala dimatikan. Animasi masuk dan
+ * keluar diganti pudar singkat supaya perubahan keadaan tetap terlihat.
+ * Durasi 150 ms tetap cukup untuk menandai perubahan tanpa gerakan.
+ */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes panel-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .animate-panel-in,
+  .animate-panel-out,
+  .animate-sheet-in,
+  .animate-sheet-out,
+  .animate-toast-in,
+  .animate-toast-out {
+    animation-duration: 150ms;
+  }
+}

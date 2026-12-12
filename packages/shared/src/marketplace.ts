@@ -8,6 +8,10 @@ export const MARKETPLACE_LABELS: Record<Marketplace, string> = {
   lazada: 'Lazada',
 };
 
+// Status sinkron listing, sama dengan enum listing_sync_status di database.
+export const SYNC_STATUSES = ['synced', 'pending', 'failed'] as const;
+export type SyncStatus = (typeof SYNC_STATUSES)[number];
+
 // Barang di toko marketplace, dalam bentuk yang sama untuk semua
 // marketplace. Satu objek = satu varian (aturan "satu SKU = satu varian").
 export type ExternalItem = {

@@ -44,7 +44,8 @@ UIST adalah prototype untuk demo tugas dan portofolio. Yang terlihat saat demo d
 - Paket yang lebih tinggi mencakup fitur paket di bawahnya, jadi paket Pro tetap punya notifikasi email walaupun docs/01 tidak menyebutnya.
 - **Untuk Fase 7:** tombol ganti paket diberi label bahwa ini simulasi tanpa pembayaran.
 - **Untuk Fase 7:** semua tampilan riwayat stok, termasuk aktivitas terbaru di dashboard, wajib memakai endpoint yang sudah menerapkan batas `history_days`. Saat ini hanya `GET /api/products/:id/movements`. Endpoint baru untuk aktivitas dashboard harus memakai `getHistoryDays` yang sama.
-- Fase 6 memakai versi plugin skill impeccable (`impeccable:impeccable`). Salinan skill pribadi di `~/.claude/skills/impeccable` dihapus di awal Fase 6, bukan sebelumnya.
+- Fase 6 memakai versi plugin skill impeccable (`impeccable:impeccable`). Salinan skill pribadi di `~/.claude/skills/impeccable` sudah dihapus di awal Fase 6.
+- Landing page dan app mengikuti gambar di `docs/references/Referensi UI/` dan video `LandingPage.mp4`. Wise dan pin Pinterest tidak dipakai (lihat [07-design-references.md](07-design-references.md)).
 
 ## Setelah prototype
 
@@ -68,7 +69,5 @@ Ditunda supaya prototype tidak over-engineered. Urutan di bawah tidak mengikat.
 
 ## Belum diputuskan
 
-- Daftar halaman dan alur layar (dibahas sebelum fase 6)
-- Isi daftar referensi di `docs/07-design-references.md`
 - Penyedia hosting backend dan frontend
 - Format notifikasi WhatsApp (setelah prototype)

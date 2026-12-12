@@ -9,6 +9,9 @@
 | Data di frontend | TanStack Query | Mengurus fetch, cache, dan status loading dari API. Data diambil ulang setelah setiap aksi |
 | Routing frontend | React Router | Standar dan banyak dokumentasinya |
 | Styling | Tailwind CSS dengan design token sendiri | Tidak memakai tampilan bawaan library komponen supaya UI tidak terlihat generik |
+| Ikon | lucide-react | Ikon gratis (ISC) dengan bentuk konsisten. Hanya ikon yang diimpor yang ikut ter-build |
+| Font | @fontsource/poppins, @fontsource/outfit | File font ikut ter-bundle, jadi tetap jalan saat PWA offline dan tanpa request ke Google |
+| Animasi angka | @number-flow/react | Digit stok berputar ke angka baru, menghormati reduce motion |
 | Backend | Node.js + Hono + @hono/node-server | Framework ringan dan eksplisit, dibuat untuk TypeScript. `@hono/node-server` adalah adapter resmi supaya Hono berjalan di Node |
 | Menjalankan TS saat development | tsx (devDependency) | Menjalankan file `.ts` langsung dan restart otomatis saat file berubah. Dipilih daripada fitur TypeScript bawaan Node karena fitur bawaan mewajibkan ekstensi `.ts` di setiap import dan tidak mendukung `enum` |
 | Validasi | Zod | Aturan validasi ditulis sekali di `packages/shared`, dipakai frontend dan backend. Juga dipakai untuk memvalidasi environment variable |

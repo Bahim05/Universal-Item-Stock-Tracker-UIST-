@@ -1,29 +1,197 @@
 # 07. Referensi Desain
 
-Daftar situs dan app yang dijadikan referensi. Claude Code membuka tiap URL, mengekstrak bagian yang disebut, lalu menyimpan catatannya di `docs/references/`.
-
 Referensi dipakai untuk belajar, bukan disalin. Nilai dari beberapa referensi digabung menjadi desain UIST sendiri.
 
-## Cara mengisi
+## Arah visual yang sudah disepakati
 
-- **URL**: alamat halaman yang spesifik, bukan hanya beranda.
-- **Login**: ya atau tidak.
-- **Yang diambil**: bagian yang disukai, misalnya font judul, cara tabel menampilkan status, animasi panel samping.
-- **Untuk layar UIST**: layar mana yang akan memakai referensi ini.
+- **Karakter "buku stok"**: tenang, rapi, dan bisa dipercaya, seperti buku catatan stok yang tertata. Bukan dashboard startup yang ramai.
+- **Warna utama hijau tua**, mengikuti mockup di PPT 2. **Hijau limau hanya sebagai aksen kecil**: tombol utama, sorotan angka yang baru berubah, dan label paket unggulan.
+- **Sumber gaya (keputusan Fase 6):** landing page dan layar di dalam app sama-sama mengikuti gambar di folder `Referensi UI/` dan video `LandingPage.mp4` untuk tata letak, tipografi, jarak, radius, dan animasi dasar. Warnanya diganti palet UIST. Wise dan pin Pinterest tidak dipakai.
+- **Angka stok adalah elemen utama**: besar, rata kanan di tabel, dan memakai angka tabular (lebar tiap digit sama).
+- **Desktop dulu**, lalu setiap layar disesuaikan dan dicek di lebar HP (375 px) sebelum dianggap selesai. App ini PWA dan pengguna UMKM sering memakai HP.
+- Pola yang berubah bentuk di HP:
+  - Sidebar menjadi menu bawah (bottom nav) berlabel.
+  - Tabel produk menjadi daftar kartu.
+  - Panel samping (form) menjadi bottom sheet atau layar penuh.
 
-## Daftar
+## Arah animasi
+
+Animasi hanya sebagai umpan balik kecil, bukan pertunjukan. Target pengguna UMKM ingin cepat, jadi tidak ada animasi panjang atau dekoratif.
+
+| Momen | Animasi |
+|---|---|
+| Angka stok berubah | Digit berputar ke angka baru (lihat NumberFlow) |
+| Layar atau panel baru muncul | Pudar dan geser singkat, sekitar 200 ms, cepat di awal lalu melambat |
+| Baris baru di Riwayat Stok | Sorotan tipis hijau limau yang hilang dalam sekitar 1 detik |
+| Tombol ditekan | Sedikit mengecil sesaat |
+
+Semua animasi wajib menghormati pengaturan reduce motion. Landing page punya aturan animasi sendiri yang sedikit lebih hidup, lihat bagian Landing page di bawah.
+
+## Font
+
+**Poppins** (Google Fonts, lisensi OFL) untuk landing page dan app. Dipilih pemilik proyek di Fase 6 karena paling dekat dengan font sans-serif di video `LandingPage.mp4`.
+
+Kandidat lama dicoret: ~~Fraunces + IBM Plex Sans + IBM Plex Mono~~, ~~Instrument Serif + Geist + Geist Mono~~. Judul serif tidak cocok dengan referensi landing page yang dipilih.
+
+**Outfit** (Google Fonts, OFL) khusus untuk angka stok dan angka ringkasan, dengan `tabular-nums`. Poppins dari Google Fonts tidak punya angka tabular, dan Outfit paling mirip bentuknya (lihat [references/font-angka.md](references/font-angka.md)). Kedua font dipasang lewat paket `@fontsource`, jadi file font ikut ter-bundle dan tetap jalan saat PWA offline.
+
+## Referensi dari situs (bisa dibuka dan diekstrak)
 
 | No | Nama | URL | Login | Yang diambil | Untuk layar UIST |
 |---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
+| 1 | ~~Wise~~ | https://wise.com/id/ | Tidak | Tidak dipakai (keputusan Fase 6) | - |
+| 2 | ~~Landing page keuangan (Pinterest)~~ | https://id.pinterest.com/pin/894175701048674446/ | Tidak | Tidak dipakai (keputusan Fase 6) | - |
+| 3 | NumberFlow | https://number-flow.barvian.me/ | Tidak | Animasi digit berputar, angka tabular, durasi dan easing | Angka stok di Dasbor, Produk, Detail Produk |
+| 4 | GitHub Actions (contoh repo publik) | https://github.com/vercel/next.js/actions | Tidak | Ikon status berhasil, gagal, berjalan yang kecil dan jelas | Badge status sinkron |
+| 5 | Linear Integrations | https://linear.app/integrations | Tidak | Kartu integrasi layanan pihak ketiga | Halaman Marketplace (kartu Shopee dan Tokopedia) |
 
-## Hasil yang diharapkan dari fase 6
+Referensi nomor 3 sampai 5 hanya dipakai untuk komponen yang disebut di kolom terakhir, karena komponen itu tidak ada di video maupun gambar folder. Kalau URL nomor 4 atau 5 tidak bisa dibuka atau isinya tidak relevan, cari padanan publik yang setara dan catat penggantinya.
 
-- Font utama dan font angka (berlisensi bebas)
-- Skala ukuran teks
-- Palet warna, termasuk warna status (berhasil, gagal, menunggu, stok menipis)
-- Skala jarak dan radius
-- Aturan animasi: durasi dan easing untuk hover, panel, notifikasi, dan perubahan angka stok
-- Catatan referensi mana yang memengaruhi keputusan apa
+## Referensi gambar (folder `docs/references/Referensi UI/`)
+
+Sebagian besar gambar ini adalah konsep desain dengan warna yang tidak sesuai arah UIST (ungu, oranye, biru, tema gelap). **Ambil struktur dan polanya saja, abaikan warnanya**, kecuali disebut lain.
+
+### Navigasi
+- `Nav Bar/NavBarDesktop(1).jpg`: **paling sesuai palet.** Sidebar hijau tua (versi gelap) dengan tombol Upgrade hijau limau di bagian bawah. Ada juga versi terang.
+- `Nav Bar/NavBarDesktop.png`: sidebar yang bisa diciutkan menjadi ikon saja.
+- `Nav Bar/NavBarDesktop(2).jpg`, `(3).jpg`, `(4).jpg`: pengelompokan menu dengan label seksi. Abaikan foto latar.
+- `Nav Bar/NavBarPhone(2).jpg`: menu bawah dengan ikon dan label. Pilih versi berlabel, karena lebih mudah dipahami pengguna UMKM.
+- `Nav Bar/NavBarPhone.png`: tombol tengah menonjol berwarna limau. Bisa dipakai untuk aksi "Tambah produk".
+- `Nav Bar/NavBarPhone(1).png`: menu pil gelap. Tidak dipakai.
+
+### Dasbor
+- `Dashboard/DektopDashboard.jpg`: grid kartu ringkasan, satu kartu disorot dengan latar gelap. Acuan utama.
+- `Dashboard/DektopDashboard(1).jpg`: angka besar dengan perubahan kecil di sampingnya. Abaikan tema gelap.
+- `Dashboard/PhoneDashboard.jpg`: susunan kartu ringkasan di HP. Abaikan warna oranye dan grafik.
+- `Dashboard/PhoneDashboard(1).png`: hanya tombol segmen (pilihan rentang waktu). Abaikan sisanya.
+
+### Produk (tabel)
+- `Inventory List/InventoryList(4).jpg`: tabel bersih dengan thumbnail dan aksi ikon di kanan. Acuan utama tabel.
+- `Inventory List/InventoryList(3).jpg`: kartu statistik di atas tabel dan status berbentuk pil.
+- `Inventory List/InventoryList.jpg`: ringkasan statistik di atas daftar produk dan kolom stok per baris.
+
+### Form tambah produk
+- `Add Product/DesktopAddProduct.jpg`: pengelompokan field per seksi. UIST memakai panel samping, jadi ambil pengelompokannya saja, bukan tata letak satu halaman penuh.
+- `Add Product/DesktopAddProduct (1).jpg`: struktur seksi form. Abaikan oranye.
+- `Add Product/PhoneAddProduct.jpg`: form satu kolom berseksi untuk HP.
+
+### Riwayat Stok
+- `Transaction History/DesktopTransactionHistory(1).jpg`: acuan utama. Daftar transaksi dengan status berbentuk pil, format Rupiah, ringkasan di sisi kanan.
+- `Transaction History/DesktopTransactionHistory.jpg`: filter dan kolom yang padat.
+- `Transaction History/PhoneTransactionHistory.jpg`: daftar di HP dengan angka plus atau minus berwarna di kanan.
+
+### Paket
+- `Pricing Plans/DesktopPricing.jpg`: **sesuai palet.** Kartu paket unggulan gelap dengan tombol limau. UIST punya empat paket.
+- `Pricing Plans/MobilePricing.png`: paket sebagai pilihan radio. Cocok untuk HP.
+
+### Masuk dan daftar
+- `Sign Log in/DesktopSignIn.jpg`: dua sisi, visual hangat di kiri dan form di kanan, tombol hijau. Ganti foto dengan visual produk UIST.
+
+### Tampilan kosong
+- `TampilanKosong/DesktopEmptyState.jpg`: ilustrasi kecil, satu kalimat penjelasan, dan dua tombol aksi.
+
+### Landing page
+- `LandingPage/LandingPage.mp4`: **acuan utama tata letak landing page.** Pemilik proyek ingin landing page UIST dibuat sangat mirip dengan susunan dan nuansa video ini: urutan seksi, komposisi tiap seksi, pita teks berjalan, kartu, dan langkah "cara kerja" bernomor.
+- Yang **wajib diganti**:
+  - Warna biru diganti palet UIST (hijau tua, hijau limau sebagai aksen, latar putih gading).
+  - Semua teks dan gambar diganti dengan konteks UIST: masalah oversell, sinkronisasi stok antarmarketplace, tangkapan layar app UIST, dan empat paket harga.
+- Penyesuaian seksi:
+  - Seksi layanan menjadi fitur utama UIST.
+  - Seksi portofolio atau "featured works" menjadi galeri tangkapan layar app UIST (Dasbor, Produk, Riwayat Stok, Marketplace).
+  - Pita teks berjalan berisi nama fitur atau marketplace, misalnya "Sinkron stok, Shopee, Tokopedia, Riwayat stok".
+  - Seksi tim dan penghargaan dihapus.
+  - Formulir kontak diganti tombol "Coba gratis" dan FAQ.
+- **Dilarang mengarang data:** jangan menulis testimoni palsu, jumlah pengguna, atau statistik yang belum ada (seperti "2000+ klien"). Testimoni hanya boleh dari hasil survei atau wawancara sungguhan dengan izin, dan kalau belum ada, seksi testimoni dihapus. Angka di landing page hanya boleh fakta produk, misalnya jumlah paket atau marketplace yang didukung.
+- Animasi landing page lebih hidup daripada di dalam app, tapi tetap tipis:
+  - Efek hover pada tombol, kartu fitur, dan tangkapan layar: sedikit terangkat, bayangan menebal, atau warna bergeser.
+  - Setiap seksi boleh muncul dengan pudar dan geser singkat **satu kali** saat pertama kali terlihat, lalu diam. Tidak ada animasi yang menumpuk atau berulang setiap kali halaman digulir, dan tidak ada efek parallax berat.
+  - Pita teks berjalan bergerak pelan dan berhenti saat diarahkan kursor.
+  - Tetap menghormati reduce motion.
+- Tipografi, jarak, radius, dan animasi landing page mengikuti video. Hanya warna (biru diganti hijau tua dan hijau limau) serta isinya yang diganti.
+
+## Yang belum ada referensinya
+
+Versi HP untuk tampilan kosong, masuk/daftar, dan landing page tidak punya referensi khusus. Turunkan dari versi desktop: satu kolom, elemen ditumpuk, tombol selebar layar.
+
+## Keputusan arah visual (Fase 6, disetujui pemilik proyek)
+
+Nilai di bawah menjadi design token di `apps/web/src/styles/tokens.css`. Catatan ekstraksi dan alasannya ada di [docs/references/](references/README.md).
+
+### Palet
+
+Peran warna di video dipetakan ke UIST: navy menjadi hijau tua (dari sidebar `NavBarDesktop(1)`), biru isian menjadi limau, biru teks menjadi hijau sedang.
+
+| Token | Nilai | Dipakai untuk |
+|---|---|---|
+| `green-950` | `#08221A` | Footer, bar paling bawah |
+| `green-900` | `#0E2E23` | Sidebar, seksi gelap landing, kartu paket unggulan |
+| `green-800` | `#164034` | Item aktif dan hover di atas hijau tua |
+| `green-700` | `#1F6B4A` | Kata aksen di judul, tautan, cincin fokus |
+| `green-100` | `#E3EFE7` | Latar lingkaran ikon, hover tipis |
+| `lime-400` | `#C6F24E` | Tombol utama, pita berjalan, label paket unggulan |
+| `lime-500` | `#B4E33A` | Hover tombol limau |
+| `lime-100` | `#F1FAD6` | Sorotan baris baru |
+| `ink-900` | `#0F1F19` | Teks utama |
+| `ink-600` | `#4A524C` | Teks sekunder |
+| `ink-500` | `#656C66` | Teks redup |
+| `line` | `#E4E1D7` | Garis pemisah |
+| `line-strong` | `#868D86` | Garis input (kontras 3,4:1) |
+| `ivory-50` | `#FAF8F2` | Latar halaman app, seksi selang-seling landing |
+| `paper` | `#FFFFFF` | Kartu, tabel, panel |
+
+Warna status (teks / latar), masing-masing dengan ikon berbentuk berbeda (pola GitHub Actions):
+
+| Status | Warna | Ikon |
+|---|---|---|
+| Tersinkron | `#1E7B3E` / `#E7F4EA` | Lingkaran dengan centang |
+| Gagal sinkron | `#B42318` / `#FDECEA` | Lingkaran dengan silang |
+| Menunggu | `#2F5A86` / `#E8F0F8` | Lingkaran berputar |
+| Stok menipis | `#8A5A00` / `#FFF3D6` | Segitiga peringatan |
+| Stok habis atau minus | Warna gagal, angka tebal | Lingkaran dengan garis minus |
+
+Semua pasangan teks dan latar lolos WCAG AA (paling rendah 4,68:1).
+
+### Skala teks
+
+App, ukuran tetap: `caption` 13/18, `small` 14/20, `body` 16/24, `title` 18/26 (600), `heading` 24/32 (600), `stat` 32/36 (Outfit 600).
+
+Landing, mengecil di HP: `eyebrow` 16/24, `lead` 18/30, `card-title` 20/28 (600), `h2` 32 sampai 48 px (tinggi baris 1,2, 600), `h1` 40 sampai 60 px (tinggi baris 1,15, 600), `marquee` 22 sampai 28 px (600).
+
+### Jarak, radius, bayangan
+
+- Skala jarak 4 px: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 120.
+- App: sidebar 256 px, jarak tepi isi 32 px (HP 16 px), isi kartu 20–24 px, baris tabel 64 px.
+- Landing: lebar isi 1200 px, jarak per seksi 120 px (HP 72 px), jarak antarkartu 32 px, pita berjalan 80 px.
+- Radius: 8 px (kotak centang, thumbnail, tombol ikon), 12 px (input, item FAQ, gambar galeri), 16 px (kartu, tabel), 24 px (bottom sheet, kartu daftar di HP), pil penuh (tombol, badge, chip).
+- Bayangan kartu sangat tipis (`0 1px 2px` dan `0 8px 24px`, 6%). Panel, bottom sheet, dan notifikasi `0 16px 48px`, 16%.
+
+### Animasi
+
+Easing: masuk `cubic-bezier(0.16, 1, 0.3, 1)`, keluar `cubic-bezier(0.7, 0, 0.84, 0)`, umum `cubic-bezier(0.2, 0, 0, 1)`. Keluar selalu lebih cepat dari masuk.
+
+| Momen | Animasi |
+|---|---|
+| Tombol ditekan | Skala 0,97, 100 ms |
+| Hover dan fokus | Warna 150 ms |
+| Panel samping | Geser 24 px dan pudar, masuk 240 ms, keluar 180 ms |
+| Bottom sheet di HP | Naik dari bawah, masuk 280 ms, keluar 200 ms, latar gelap pudar 200 ms |
+| Notifikasi | Naik 12 px dan pudar 240 ms, keluar 160 ms, tutup sendiri setelah 5 detik |
+| Baris baru di Riwayat Stok | Latar `lime-100` memudar selama 1000 ms |
+| Angka stok berubah | `@number-flow/react`, digit berputar 600 ms dengan kurva pegas bawaannya |
+| Landing: hover tombol | Warna bergeser dan naik 1 px, 150 ms |
+| Landing: hover kartu fitur | Naik 4 px, bayangan menebal, garis bawah limau 3 px, 200 ms |
+| Landing: hover galeri | Gambar membesar 2% di dalam bingkai, tombol panah limau, 300 ms |
+| Landing: pita berjalan | Pita limau, satu putaran 40 detik, berhenti saat diarahkan kursor |
+| Landing: FAQ | Buka-tutup 240 ms, item terbuka berlatar hijau tua |
+| Landing: seksi muncul | Pudar dan geser naik 16 px, 500 ms, easing masuk. Hanya sekali saat pertama terlihat, tidak berulang saat digulir naik-turun, tanpa animasi bertingkat per elemen. Video tidak punya animasi ini, ditambahkan atas keputusan pemilik proyek |
+
+Reduce motion: gerakan posisi dan skala dimatikan, perubahan warna dan pudar yang membawa arti tetap 150 ms, angka stok langsung berganti, pita berjalan berhenti, dan animasi seksi muncul di landing mati total (seksi langsung tampil).
+
+### Pola komponen
+
+- Sidebar: `NavBarDesktop(1)` versi gelap, item aktif `green-800`, paket aktif dan tombol Upgrade limau di bawah.
+- Menu bawah HP: berlabel (variasi 5 di `NavBarPhone(2)`), tombol "Tambah produk" pil limau di tengah (`NavBarPhone.png`), item kelima "Lainnya".
+- Tabel produk: `InventoryList(4)`. Di HP menjadi kartu seperti `PhoneTransactionHistory`.
+- Status sinkron: ikon 16 px dan teks berwarna tanpa latar (revisi setelah halaman contoh Fase 6, mengikuti referensi daftar produk yang memakai "✓ Published").
+- Kartu marketplace: pola Linear.
+- Ikon: `lucide-react`.

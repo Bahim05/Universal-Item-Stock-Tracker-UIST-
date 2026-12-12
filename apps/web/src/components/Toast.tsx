@@ -1,0 +1,112 @@
+import { CircleCheck, CircleX, type LucideIcon, X } from 'lucide-react';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import { cx } from '../lib/cx';
+
+type ToastTone = 'success' | 'error';
+
+type ToastItem = {
+  id: number;
+  tone: ToastTone;
+  message: string;
+  leaving: boolean;
+};
+
+type ShowToast = (tone: ToastTone, message: string) => void;
+
+const ToastContext = createContext<ShowToast | null>(null);
+
+// Notifikasi tertutup sendiri setelah 5 detik. Cukup untuk membaca satu
+// kalimat pendek tanpa menumpuk di layar.
+const AUTO_CLOSE_MS = 5000;
+
+const toneStyles: Record<ToastTone, { icon: LucideIcon; iconClass: string }> = {
+  success: { icon: CircleCheck, iconClass: 'text-lime-400' },
+  error: { icon: CircleX, iconClass: 'text-danger-on-dark' },
+};
+
+let nextId = 1;
+
+/*
+ * Penyedia notifikasi. Komponen di dalamnya memanggil useToast() untuk
+ * menampilkan pesan, tanpa perlu tahu di mana notifikasi digambar.
+ * Istilahnya "context" di React: nilai yang bisa dibaca semua komponen di
+ * bawah penyedia tanpa dioper lewat prop satu per satu.
+ */
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  const dismiss = useCallback((id: number) => {
+    setToasts((list) => list.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
+  }, []);
+
+  const remove = useCallback((id: number) => {
+    setToasts((list) => list.filter((t) => t.id !== id));
+  }, []);
+
+  const show = useCallback<ShowToast>((tone, message) => {
+    setToasts((list) => [...list, { id: nextId++, tone, message, leaving: false }]);
+  }, []);
+
+  return (
+    <ToastContext value={show}>
+      {children}
+      {/* role="status" membuat pembaca layar membacakan pesan baru tanpa
+          memindahkan fokus. Di HP notifikasi berada di atas menu bawah. */}
+      <div
+        role="status"
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 md:inset-x-auto md:right-6 md:bottom-6 md:items-end"
+      >
+        {toasts.map((toast) => (
+          <ToastView key={toast.id} toast={toast} onDismiss={dismiss} onRemoved={remove} />
+        ))}
+      </div>
+    </ToastContext>
+  );
+}
+
+type ToastViewProps = {
+  toast: ToastItem;
+  onDismiss: (id: number) => void;
+  onRemoved: (id: number) => void;
+};
+
+function ToastView({ toast, onDismiss, onRemoved }: ToastViewProps) {
+  const { icon: Icon, iconClass } = toneStyles[toast.tone];
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => onDismiss(toast.id), AUTO_CLOSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [toast.id, onDismiss]);
+
+  return (
+    <div
+      onAnimationEnd={(event) => {
+        if (toast.leaving && event.target === event.currentTarget) onRemoved(toast.id);
+      }}
+      className={cx(
+        'pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-lg bg-green-900 [&_:focus-visible]:outline-lime-400 py-3 pr-2 pl-4 text-small text-white shadow-overlay',
+        toast.leaving ? 'animate-toast-out' : 'animate-toast-in',
+      )}
+    >
+      <Icon size={20} aria-hidden className={cx('shrink-0', iconClass)} />
+      <p className="flex-1">{toast.message}</p>
+      <button
+        type="button"
+        aria-label="Tutup notifikasi"
+        onClick={() => onDismiss(toast.id)}
+        className="flex size-9 shrink-0 items-center justify-center rounded-full text-ink-on-dark transition-colors duration-150 hover:bg-green-800 hover:text-white"
+      >
+        <X size={16} aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+export function useToast(): ShowToast {
+  const show = useContext(ToastContext);
+  if (!show) {
+    throw new Error('useToast harus dipakai di dalam <ToastProvider>');
+  }
+  return show;
+}

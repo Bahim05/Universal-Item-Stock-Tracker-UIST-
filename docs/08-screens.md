@@ -1,0 +1,78 @@
+# 08. Daftar Layar
+
+Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "barang").
+
+## Tanpa login
+1. **Landing Page** (`/`), layar publik pertama. Arahan lengkap di bagian "Landing page" di [07-design-references.md](07-design-references.md). Dibangun di Fase 7.
+   Urutan seksi mengikuti video `LandingPage.mp4`:
+   1. Header: logo, tautan ke seksi (Fitur, Cara kerja, Paket, FAQ), tombol "Masuk" dan "Coba gratis".
+   2. Pembuka berlatar hijau tua: judul besar soal stok yang sama di semua marketplace, satu kalimat penjelasan, tombol "Coba gratis" dan "Lihat cara kerja", tangkapan layar app UIST.
+   3. Pita teks berjalan berisi nama fitur dan marketplace, misalnya "Sinkron stok, Shopee, Tokopedia, Riwayat stok".
+   4. Masalah (pengganti seksi "About"): stok yang diperbarui manual menyebabkan oversell, pembatalan, dan penalti dari marketplace. Di samping teks ada kolase tangkapan layar app. Angka di bawahnya hanya fakta produk, misalnya "2 marketplace", "4 paket", "mulai Rp0".
+   5. Fitur utama (pengganti seksi "Services") dalam kartu: sinkronisasi stok otomatis, stok masuk dan keluar, riwayat stok, status sinkron dengan tombol coba lagi.
+   6. Cara kerja dalam langkah bernomor: daftar, hubungkan toko, tautkan produk, stok tersinkron saat pesanan masuk.
+   7. Kenapa UIST (pengganti seksi "Why choose us", latar hijau tua): fokus pada satu pekerjaan, tampilan sederhana untuk seller mikro, harga terjangkau, bisa dipakai di HP. Tanpa klaim yang belum terbukti.
+   8. Galeri tangkapan layar app (pengganti "Featured works"): Dasbor, Produk, Riwayat Stok, Marketplace.
+   9. Empat kartu paket (Gratis, Starter, Basic, Pro) sesuai [01-product.md](01-product.md). Paket unggulan memakai kartu gelap dengan tombol limau.
+   10. FAQ dalam bentuk daftar yang bisa dibuka-tutup, dengan kartu "Coba gratis" di sampingnya.
+   11. Penutup berlatar hijau tua dengan tombol "Coba gratis", lalu footer (navigasi, kontak tim, keterangan proyek PKM-K).
+
+   Seksi di video yang dihapus: penghargaan, formulir kontak, testimoni, tim, pita angka statistik ("150+", "2000+"), blog, dan langganan newsletter. Blog dan newsletter dihapus karena belum ada isinya.
+
+   - Tanpa testimoni, jumlah pengguna, atau statistik karangan. Angka hanya fakta produk, seperti jumlah paket dan marketplace yang didukung
+   - Di HP: satu kolom, elemen ditumpuk, tombol selebar layar, tautan header pindah ke menu
+2. **Masuk**
+3. **Daftar**
+4. **Lupa password**
+
+## Di dalam app (menu samping)
+
+### Dasbor
+- Total produk, jumlah stok menipis, jumlah listing yang gagal sinkron
+- Daftar listing yang gagal sinkron, dengan tombol "Coba lagi"
+- Aktivitas stok terbaru (mengikuti batas history_days paket)
+- Tombol cepat "Simulasikan pesanan"
+
+### Produk
+- Tabel: SKU, nama, kategori, stok, ikon toko yang sudah tertaut
+- Pencarian dan filter kategori
+- Menu kecil "Kelola kategori" di dropdown filter (ubah nama, hapus)
+- Tombol "Tambah produk"
+
+### Detail Produk
+- Info produk dan stok saat ini, tombol Stok Masuk dan Stok Keluar
+- Listing tertaut per toko beserta status sinkron, tombol "Coba lagi" kalau gagal
+- Riwayat stok produk ini
+- Tombol "Tautkan ke marketplace"
+
+### Form tambah dan ubah produk
+- Panel samping, bukan halaman sendiri
+- Kategori: pilih yang sudah ada atau ketik nama baru
+
+### Riwayat Stok
+- Semua perubahan stok dari semua produk: waktu, produk, jenis perubahan, sumber (manual atau marketplace), jumlah, stok sesudahnya
+- Filter produk, jenis perubahan, dan tanggal
+- Mengikuti batas history_days paket
+- Butuh endpoint baru di Fase 7
+
+### Marketplace
+- Kartu Shopee dan Tokopedia: tombol Hubungkan atau Putuskan
+- Daftar barang di tiap toko, dengan saran pencocokan SKU dan tombol Tautkan
+- Peringatan saat menautkan: stok di marketplace akan diganti dengan stok UIST
+- Tombol "Simulasikan pesanan" per barang (untuk demo)
+
+### Halaman izin simulator
+- Meniru layar izin Shopee atau Tokopedia, lalu kembali ke app
+
+### Paket
+- Paket aktif dan kuota terpakai
+- Empat kartu paket
+- Tombol upgrade berlabel "Simulasi upgrade, belum ada pembayaran"
+
+### Akun
+- Nama, nama usaha, tombol keluar
+
+## Keputusan
+- Monitoring sinkronisasi tidak punya halaman sendiri, digabung ke Dasbor dan Detail Produk.
+- Kategori tidak punya halaman sendiri, dikelola dari form produk dan filter.
+- Riwayat Stok punya halaman sendiri karena menjadi bukti utama sinkronisasi saat demo.
