@@ -34,3 +34,53 @@ export type ShopItem = ExternalItem & {
   // Hanya saran, tidak ditautkan otomatis.
   suggestedProductId: string | null;
 };
+
+// Toko yang terhubung, seperti dikirim GET /api/connections (tanpa token).
+export type Connection = {
+  id: string;
+  marketplace: Marketplace;
+  shopName: string;
+  externalShopId: string;
+  status: 'connected' | 'expired' | 'disconnected';
+  connectedAt: string;
+};
+
+// Listing milik satu produk, seperti dikirim GET /api/products/:id/listings.
+// lastPushedStock adalah angka terakhir yang dikirim UIST ke toko itu, bukan
+// stok toko saat ini: toko asal pesanan mengurangi stoknya sendiri dan tidak
+// didorong ulang.
+export type ProductListing = {
+  id: string;
+  productId: string;
+  connectionId: string;
+  marketplace: Marketplace;
+  shopName: string;
+  externalItemId: string;
+  externalVariantId: string | null;
+  externalImageUrl: string | null;
+  lastPushedStock: number | null;
+  syncStatus: SyncStatus;
+  lastError: string | null;
+  createdAt: string;
+};
+
+// Balasan POST /api/listings/:id/retry.
+export type RetryResult = {
+  id: string;
+  syncStatus: SyncStatus;
+  lastPushedStock: number | null;
+  lastError: string | null;
+};
+
+// Balasan POST /api/simulator/:marketplace/orders. `webhook.body` adalah
+// balasan endpoint webhook UIST: processed (stok diubah) atau duplicate.
+export type SimulatedOrderResult = {
+  orderRef: string;
+  webhook: {
+    status: number;
+    body:
+      | { status: 'processed'; changedProducts: number; unlinkedItems: number }
+      | { status: 'duplicate' }
+      | { error: string };
+  };
+};

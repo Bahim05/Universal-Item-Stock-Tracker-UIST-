@@ -1,10 +1,13 @@
 import { z } from 'zod';
 import { authAdmin as callAuthAdmin } from './auth-admin';
 import { createDb } from './client';
+import { seedDemoData } from './demo-data';
 import { plans, profiles } from './schema';
 
 // Seed aman dijalankan berulang kali: paket di-upsert berdasarkan `code`,
-// akun demo dicari dulu sebelum dibuat, dan profilnya di-upsert.
+// akun demo dicari dulu sebelum dibuat, dan profilnya di-upsert. Data akun
+// demo (produk, toko, riwayat) dikosongkan lalu dibuat ulang setiap kali,
+// supaya demo selalu mulai dari keadaan yang sama (lihat demo-data.ts).
 
 const seedEnvSchema = z.object({
   DATABASE_URL: z.string().startsWith('postgresql://'),
@@ -14,6 +17,8 @@ const seedEnvSchema = z.object({
   SUPABASE_SECRET_KEY: z.string().min(1),
   DEMO_USER_EMAIL: z.email(),
   DEMO_USER_PASSWORD: z.string().min(8),
+  // Hanya dipakai simulator untuk menyusun alamat callback izin toko.
+  WEB_ORIGIN: z.url().default('http://localhost:5173'),
 });
 
 // Nilai paket dari docs/01-product.md. null berarti tak terbatas atau penuh.
@@ -138,6 +143,13 @@ async function main() {
       .values(demoProfile)
       .onConflictDoUpdate({ target: profiles.id, set: demoProfile });
     console.log('Akun demo dan profilnya siap (paket Gratis).');
+
+    const demo = await seedDemoData(db, demoUserId, env.WEB_ORIGIN);
+    console.log(
+      `Data demo: ${demo.categories} kategori, ${demo.products} produk, ` +
+        `${demo.linkedProducts} produk tertaut ke Shopee dan Tokopedia simulator, ` +
+        `${demo.historySteps} perubahan stok.`,
+    );
   } finally {
     await close();
   }

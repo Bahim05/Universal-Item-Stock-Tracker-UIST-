@@ -26,3 +26,11 @@ export type BillingSummary = {
     connections: number;
   };
 };
+
+// Profil pengguna seperti yang dikirim GET /api/me.
+export type Me = {
+  id: string;
+  fullName: string;
+  businessName: string;
+  plan: Plan;
+};

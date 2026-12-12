@@ -1,4 +1,10 @@
-import type { ProductCreateInput, ProductListQuery, ProductUpdateInput } from '@uist/shared';
+import type {
+  Marketplace,
+  ProductCreateInput,
+  ProductListQuery,
+  ProductUpdateInput,
+  SyncStatus,
+} from '@uist/shared';
 import type { Db } from '../../db/client';
 import { isUniqueViolation } from '../../db/errors';
 import { conflict, notFound } from '../../lib/errors';
@@ -8,8 +14,22 @@ import * as repo from './products.repository';
 
 const DUPLICATE_SKU = 'SKU sudah dipakai produk lain';
 
-export function listProducts(db: Db, userId: string, query: ProductListQuery) {
-  return repo.listProducts(db, userId, query);
+// Daftar produk beserta toko tempat tiap produk tertaut, untuk kolom
+// "Toko tertaut" di halaman Produk.
+export async function listProducts(db: Db, userId: string, query: ProductListQuery) {
+  const rows = await repo.listProducts(db, userId, query);
+  const summaries = await repo.listListingSummaries(
+    db,
+    userId,
+    rows.map((p) => p.id),
+  );
+  const byProduct = new Map<string, { marketplace: Marketplace; syncStatus: SyncStatus }[]>();
+  for (const { productId, marketplace, syncStatus } of summaries) {
+    const list = byProduct.get(productId) ?? [];
+    list.push({ marketplace, syncStatus });
+    byProduct.set(productId, list);
+  }
+  return rows.map((product) => ({ ...product, listings: byProduct.get(product.id) ?? [] }));
 }
 
 export async function getProduct(db: Db, userId: string, productId: string) {

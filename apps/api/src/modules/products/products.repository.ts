@@ -1,6 +1,6 @@
 import { and, asc, eq, ilike, inArray, or, type SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../../db/client';
-import { products } from '../../db/schema';
+import { listings, marketplaceConnections, products } from '../../db/schema';
 
 type ProductFilters = { search?: string; categoryId?: string };
 
@@ -23,6 +23,23 @@ export function listProducts(db: Db, userId: string, filters: ProductFilters) {
     .from(products)
     .where(and(...conditions))
     .orderBy(asc(products.name));
+}
+
+// Ringkasan listing (marketplace dan status sinkron) untuk daftar produk.
+// Diambil dalam satu query untuk semua produk yang tampil, bukan satu query
+// per produk.
+export function listListingSummaries(db: Db, userId: string, productIds: string[]) {
+  if (productIds.length === 0) return Promise.resolve([]);
+  return db
+    .select({
+      productId: listings.productId,
+      marketplace: marketplaceConnections.marketplace,
+      syncStatus: listings.syncStatus,
+    })
+    .from(listings)
+    .innerJoin(marketplaceConnections, eq(marketplaceConnections.id, listings.connectionId))
+    .where(and(eq(listings.userId, userId), inArray(listings.productId, productIds)))
+    .orderBy(asc(marketplaceConnections.marketplace));
 }
 
 export function findProductsBySkus(db: Db, userId: string, skus: string[]) {

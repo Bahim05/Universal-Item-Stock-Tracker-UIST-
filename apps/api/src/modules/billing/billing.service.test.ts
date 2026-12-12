@@ -14,7 +14,7 @@ import { errorHandler } from '../../middleware/error-handler';
 import { dbTestEnv } from '../../test/test-env';
 import { createTestUsers, type TestUser } from '../../test/test-users';
 import { ensureProfile } from '../auth/auth.service';
-import { adjustStock, listMovements } from '../inventory/inventory.service';
+import { adjustStock, listAllMovements, listMovements } from '../inventory/inventory.service';
 import * as connections from '../marketplace/connections.service';
 import * as listings from '../marketplace/listings.service';
 import { createProduct } from '../products/products.service';
@@ -207,10 +207,15 @@ describe.skipIf(!dbTestEnv)('kuota paket', () => {
 
     const visibleOnFree = (await listMovements(db, owner.id, productId)).map((m) => m.id);
     expect(visibleOnFree).toEqual([recent.id]);
+    // Riwayat Stok semua produk memakai batas yang sama.
+    const allOnFree = (await listAllMovements(db, owner.id, { productId })).map((m) => m.id);
+    expect(allOnFree).toEqual([recent.id]);
 
     await billing.changePlan(db, owner.id, { planCode: 'basic' });
     const visibleOnBasic = (await listMovements(db, owner.id, productId)).map((m) => m.id);
     expect(visibleOnBasic).toEqual([recent.id, old.id]);
+    const allOnBasic = (await listAllMovements(db, owner.id, { productId })).map((m) => m.id);
+    expect(allOnBasic).toEqual([recent.id, old.id]);
 
     await billing.changePlan(db, owner.id, { planCode: 'free' });
   });

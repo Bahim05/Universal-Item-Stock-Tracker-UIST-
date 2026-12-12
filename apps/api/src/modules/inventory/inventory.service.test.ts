@@ -10,7 +10,7 @@ import { dbTestEnv } from '../../test/test-env';
 import { createTestUsers, type TestUser } from '../../test/test-users';
 import { ensureProfile, getProfile } from '../auth/auth.service';
 import { createProduct } from '../products/products.service';
-import { adjustStock, applyStockChange } from './inventory.service';
+import { adjustStock, applyStockChange, listAllMovements } from './inventory.service';
 
 // Test ini memakai database Supabase sungguhan, karena yang dibuktikan
 // adalah perilaku transaksi dan penguncian baris di PostgreSQL. Data dibuat
@@ -174,5 +174,31 @@ describe.skipIf(!dbTestEnv)('inventory dengan database Supabase', () => {
     await expect(attempt).rejects.toMatchObject({ status: 404 });
     expect(await readStock(product.id)).toBe(8);
     expect(await readMovements(product.id)).toHaveLength(1);
+  });
+
+  it('Riwayat Stok semua produk hanya berisi milik pengguna sendiri dan bisa disaring', async () => {
+    const product = await newProduct(4);
+    const stockIn = await adjustStock(db, adapters, owner.id, product.id, {
+      type: 'in',
+      quantity: 6,
+      note: 'Restok',
+    });
+
+    const all = await listAllMovements(db, owner.id, { productId: product.id });
+    expect(all.map((m) => m.reason)).toEqual(['manual_in', 'adjustment']);
+    expect(all[0]).toMatchObject({ productSku: product.sku, marketplace: null, balanceAfter: 10 });
+
+    const onlyIn = await listAllMovements(db, owner.id, {
+      reason: 'manual_in',
+      productId: product.id,
+    });
+    expect(onlyIn.map((m) => m.id)).toEqual([stockIn.id]);
+
+    // Tanggal di masa depan tidak punya riwayat.
+    const future = await listAllMovements(db, owner.id, { from: '2999-01-01' });
+    expect(future).toEqual([]);
+
+    const strangerView = await listAllMovements(db, stranger.id, { productId: product.id });
+    expect(strangerView).toEqual([]);
   });
 });

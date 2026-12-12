@@ -1,6 +1,7 @@
-import { and, desc, eq, gte, inArray, sql } from 'drizzle-orm';
+import type { StockMovementReason } from '@uist/shared';
+import { and, desc, eq, gte, inArray, lt, type SQL, sql } from 'drizzle-orm';
 import type { Db, Tx } from '../../db/client';
-import { products, stockMovements } from '../../db/schema';
+import { marketplaceConnections, products, stockMovements } from '../../db/schema';
 
 // Menambah delta ke stok dalam satu UPDATE. PostgreSQL mengunci baris
 // produk selama transaksi berjalan, jadi dua perubahan bersamaan dijalankan
@@ -47,14 +48,67 @@ export function listMovements(
       and(
         eq(stockMovements.productId, productId),
         eq(stockMovements.userId, userId),
-        options.historyDays === null
-          ? undefined
-          : gte(
-              stockMovements.createdAt,
-              sql`now() - make_interval(days => ${options.historyDays})`,
-            ),
+        withinHistory(options.historyDays),
       ),
     )
+    .orderBy(desc(stockMovements.createdAt))
+    .limit(options.limit);
+}
+
+// Batas waktu riwayat paket. historyDays null berarti riwayat penuh.
+const withinHistory = (historyDays: number | null) =>
+  historyDays === null
+    ? undefined
+    : gte(stockMovements.createdAt, sql`now() - make_interval(days => ${historyDays})`);
+
+// Tanggal filter dibaca sebagai hari di zona WIB, karena penjual UIST
+// berada di Indonesia. "to" mencakup hari itu sampai pukul 23.59.
+const startOfDay = (date: string) => sql`(${date}::date)::timestamp AT TIME ZONE 'Asia/Jakarta'`;
+const startOfNextDay = (date: string) =>
+  sql`(${date}::date + 1)::timestamp AT TIME ZONE 'Asia/Jakarta'`;
+
+// Riwayat stok semua produk untuk halaman Riwayat Stok, lengkap dengan nama
+// produk dan marketplace sumbernya (null untuk perubahan manual).
+export function listAllMovements(
+  db: Db,
+  userId: string,
+  options: {
+    limit: number;
+    historyDays: number | null;
+    productId?: string;
+    reason?: StockMovementReason;
+    from?: string;
+    to?: string;
+  },
+) {
+  const conditions: (SQL | undefined)[] = [
+    eq(stockMovements.userId, userId),
+    withinHistory(options.historyDays),
+  ];
+  if (options.productId) conditions.push(eq(stockMovements.productId, options.productId));
+  if (options.reason) conditions.push(eq(stockMovements.reason, options.reason));
+  if (options.from) conditions.push(gte(stockMovements.createdAt, startOfDay(options.from)));
+  if (options.to) conditions.push(lt(stockMovements.createdAt, startOfNextDay(options.to)));
+
+  return db
+    .select({
+      id: stockMovements.id,
+      productId: stockMovements.productId,
+      delta: stockMovements.delta,
+      reason: stockMovements.reason,
+      connectionId: stockMovements.connectionId,
+      reference: stockMovements.reference,
+      balanceAfter: stockMovements.balanceAfter,
+      createdBy: stockMovements.createdBy,
+      createdAt: stockMovements.createdAt,
+      productName: products.name,
+      productSku: products.sku,
+      marketplace: marketplaceConnections.marketplace,
+    })
+    .from(stockMovements)
+    .innerJoin(products, eq(products.id, stockMovements.productId))
+    .leftJoin(marketplaceConnections, eq(marketplaceConnections.id, stockMovements.connectionId))
+    .where(and(...conditions))
     .orderBy(desc(stockMovements.createdAt))
     .limit(options.limit);
 }

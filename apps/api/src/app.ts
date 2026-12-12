@@ -9,7 +9,7 @@ import { type AppEnv, type AuthOptions, createAuthMiddleware } from './middlewar
 import { errorHandler } from './middleware/error-handler';
 import { authRoutes, ensureProfileMiddleware } from './modules/auth/auth.routes';
 import { billingRoutes } from './modules/billing/billing.routes';
-import { inventoryRoutes } from './modules/inventory/inventory.routes';
+import { inventoryRoutes, movementsRoutes } from './modules/inventory/inventory.routes';
 import { connectionsRoutes } from './modules/marketplace/connections.routes';
 import { listingsRoutes } from './modules/marketplace/listings.routes';
 import { categoriesRoutes } from './modules/products/categories.routes';
@@ -59,6 +59,7 @@ export function createApp(deps: AppDeps) {
     .route('/categories', categoriesRoutes(deps.db))
     .route('/products', productsRoutes(deps.db))
     .route('/products', inventoryRoutes(deps.db, adapters))
+    .route('/movements', movementsRoutes(deps.db))
     .route('/connections', connectionsRoutes(deps.db, adapters))
     .route('/', listingsRoutes(deps.db, adapters))
     .route('/', syncRoutes(deps.db, adapters))

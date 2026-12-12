@@ -1,4 +1,4 @@
-import type { StockAdjustmentInput } from '@uist/shared';
+import type { MovementListQuery, StockAdjustmentInput } from '@uist/shared';
 import type { AdapterResolver } from '../../adapters/marketplace.adapter';
 import type { Db, Tx } from '../../db/client';
 import type { stockMovements } from '../../db/schema';
@@ -86,6 +86,13 @@ export async function returnableOrderQuantity(
 ) {
   const total = await repo.sumOrderDelta(tx, userId, productId, connectionId, orderRef);
   return Math.max(-total, 0);
+}
+
+// Riwayat Stok semua produk. Memakai batas history_days paket yang sama
+// dengan riwayat per produk.
+export async function listAllMovements(db: Db, userId: string, query: MovementListQuery) {
+  const historyDays = await getHistoryDays(db, userId);
+  return repo.listAllMovements(db, userId, { ...query, limit: 200, historyDays });
 }
 
 export async function listMovements(db: Db, userId: string, productId: string) {
