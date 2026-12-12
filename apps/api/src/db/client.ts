@@ -12,3 +12,8 @@ export function createDb(databaseUrl: string) {
 }
 
 export type Db = ReturnType<typeof createDb>['db'];
+
+// Objek transaksi yang diterima callback db.transaction(). Fungsi yang
+// harus berjalan di dalam transaksi (misalnya perubahan stok) meminta tipe
+// ini, sehingga tidak bisa dipanggil di luar transaksi.
+export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];

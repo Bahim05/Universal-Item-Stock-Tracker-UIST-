@@ -15,7 +15,7 @@
 | Database | PostgreSQL di Supabase | Database relasional untuk data stok yang harus konsisten |
 | Akses database | Drizzle ORM + drizzle-kit (devDependency) | Sintaks mirip SQL. drizzle-kit membuat file SQL migration dari skema TypeScript dan menerapkannya ke database, jadi setiap perubahan skema tercatat di git |
 | Driver PostgreSQL | postgres (postgres.js) | Penghubung Node ke PostgreSQL yang direkomendasikan Drizzle dan Supabase, bisa dipakai lewat session pooler |
-| Autentikasi | Supabase Auth | Login di frontend, backend memverifikasi token (JWT) |
+| Autentikasi | Supabase Auth | Login di frontend, backend memverifikasi token (JWT) secara lokal dengan fungsi JWKS bawaan Hono, tanpa library tambahan (lihat Catatan Supabase) |
 | Testing | Vitest | Satu tool test untuk frontend dan backend |
 | Lint dan format | Biome | Satu tool untuk lint dan format |
 
@@ -26,6 +26,11 @@ Ditunda sampai setelah prototype (lihat [06-roadmap.md](06-roadmap.md)): pg-boss
 - Supabase dipakai sebagai infrastruktur (database dan Auth). Semua logika bisnis tetap di backend Hono.
 - Backend tersambung lewat **session pooler** (port 5432 di host `*.pooler.supabase.com`). Koneksi langsung (`db.<ref>.supabase.co`) hanya bisa diakses lewat IPv6 kecuali membayar add-on IPv4, sedangkan banyak ISP rumahan belum mendukung IPv6. Yang tidak cocok untuk transaksi dan untuk pg-boss nanti adalah _transaction pooler_ (port 6543), bukan session pooler.
 - Backend tersambung sebagai role `postgres`, yang mengabaikan RLS. RLS tetap diaktifkan di semua tabel untuk menutup akses lewat Data API Supabase memakai publishable key (lihat [05-database.md](05-database.md)).
+- **Verifikasi token login.** Project memakai signing key asimetris ES256. Backend memverifikasi token secara lokal dengan kunci publik dari `<SUPABASE_URL>/auth/v1/.well-known/jwks.json`, memakai `verifyWithJwks` bawaan Hono (`hono/jwt`).
+  - Yang diperiksa: tanda tangan, `exp`, `iss` (`<SUPABASE_URL>/auth/v1`), dan `aud` (`authenticated`). Algoritma dibatasi `ES256`.
+  - Kunci publik disimpan di memori selama 10 menit, sama dengan lama cache JWKS di sisi Supabase. Fungsi bawaan Hono sendiri mengambil ulang JWKS di setiap request.
+  - Alternatif yang tidak dipilih: `getUser` (satu panggilan jaringan ke Supabase di setiap request), `getClaims` dari `@supabase/supabase-js` dan library `jose` (menambah library), serta rahasia JWT HS256 lama (tidak disarankan Supabase).
+  - Yang dikorbankan: token pengguna yang sudah logout tetap diterima sampai kedaluwarsa (default 1 jam). Ini diterima untuk prototype karena belum ada aksi yang sangat sensitif.
 - Project di paket gratis bisa di-pause kalau lama tidak dipakai. Buka app sehari sebelum presentasi.
 
 ## Hasil riset aplikasi sejenis

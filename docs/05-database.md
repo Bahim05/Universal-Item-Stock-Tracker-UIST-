@@ -19,7 +19,7 @@ Semua tabel milik pengguna punya kolom `user_id` supaya repository bisa menyarin
 
 Tabel `subscriptions` (riwayat langganan, tanggal mulai dan berakhir) ditunda sampai ada pembayaran asli.
 
-Menghapus akun di Supabase Auth ikut menghapus profil dan, lewat `ON DELETE CASCADE`, semua data pengguna itu. Profil pengguna baru dibuat oleh backend saat pengguna pertama kali memanggil API (Fase 2), bukan oleh trigger database, supaya logika bisnis tetap di Hono. Akibatnya ada jeda singkat di mana akun sudah ada tetapi profilnya belum. Profil akun demo dibuat oleh seed.
+Menghapus akun di Supabase Auth ikut menghapus profil dan, lewat `ON DELETE CASCADE`, semua data pengguna itu. Profil pengguna baru dibuat oleh backend saat pengguna pertama kali memanggil API, bukan oleh trigger database, supaya logika bisnis tetap di Hono. Middleware profil menjalankan `INSERT ... ON CONFLICT DO NOTHING` dengan paket `free` di setiap request yang sudah lolos verifikasi token, jadi aman juga kalau dua request pertama datang bersamaan. `full_name` diambil dari `user_metadata.full_name` di token kalau ada. Akibatnya ada jeda singkat di mana akun sudah ada tetapi profilnya belum. Profil akun demo dibuat oleh seed.
 
 ### plans
 

@@ -1,0 +1,84 @@
+# Progress
+
+Catatan kemajuan proyek. File ini diperbarui setiap kali satu fase selesai, dan perubahannya masuk ke commit fase itu (tidak ada commit terpisah khusus untuk file ini).
+
+Keputusan besar tetap dicatat di dokumen yang relevan (`docs/02` sampai `docs/06`). File ini hanya menyimpan keputusan kecil yang tidak punya tempat lain, hal yang masih terbuka, dan catatan untuk sesi berikutnya.
+
+## Fase yang sudah selesai
+
+| Fase | Commit | Ringkasan |
+|---|---|---|
+| Dokumen rencana | `5b986bb` docs: tambah dokumen rencana proyek | README, CLAUDE.md, docs/01 sampai 07 |
+| 0. Fondasi | `9e195ee` chore: setup monorepo pnpm dengan TypeScript, Biome, dan Vitest | Monorepo `apps/web`, `apps/api`, `packages/shared`; `/health` di API; validasi env dengan Zod |
+| 1. Database | `24b031b` feat: tambah skema database, migration, dan seed | 9 tabel dengan RLS aktif, migration `0000_init`, seed paket dan akun demo yang bisa dijalankan ulang |
+| 2. Backend inti | feat: tambah middleware auth, modul produk, kategori, dan inventory | Verifikasi JWT lewat JWKS, profil otomatis, CRUD kategori dan produk, stok masuk/keluar dengan ledger, riwayat stok |
+
+Pengecekan terakhir (Fase 2): `pnpm lint`, `pnpm typecheck`, dan 18 test lolos, termasuk 6 test inventory yang memakai database Supabase.
+- Test dijalankan dua kali berturut-turut. Sesudahnya tidak ada pengguna uji tersisa, dan profil demo tetap ada.
+- Pengguna uji sisa run gagal (dibuat sengaja) terhapus oleh pembersihan di awal run.
+- Uji coba sekali dengan token login asli Supabase (pengguna uji sementara): `/api/me`, kategori (termasuk 409 untuk nama ganda), produk dengan stok awal, stok keluar, riwayat, pencarian, dan 400 untuk input salah, semuanya sesuai.
+
+## Keputusan kecil selama Fase 2
+
+- **Middleware auth memakai `verifyWithJwks` dari `hono/jwt`, bukan middleware `jwk` siap pakai.** Fungsinya sama-sama bawaan Hono. Middleware `jwk` mengambil ulang JWKS di setiap request dan menyimpan payload tanpa tipe, sedangkan versi sendiri cukup sekitar 40 baris dan menyimpan `userId` bertipe jelas.
+- **Gagal mengambil JWKS dibalas 500, bukan 401.** Kalau Supabase tidak bisa dihubungi, itu masalah server, bukan sesi pengguna.
+- **Validasi request tanpa `@hono/zod-validator`.** Helper kecil di `apps/api/src/lib/validate.ts` cukup dan tidak menambah library. ID di URL juga divalidasi sebagai UUID supaya teks acak dibalas 400, bukan 500.
+- **`zod` ditambahkan sebagai dependency `packages/shared`.** Skema input bersama ada di `packages/shared/src/schemas.ts`. Library ini sudah tercantum di tech stack.
+- **`authAdmin` dipindah dari `seed.ts` ke `apps/api/src/db/auth-admin.ts`.** Seed dan test sama-sama memakainya.
+- **Kategori produk dicek kepemilikannya di service.** Foreign key saja tidak cukup, karena kategori milik pengguna lain ada di tabel yang sama.
+- **Riwayat stok dibatasi 100 baris terbaru.** Filter `history_days` per paket menyusul di Fase 5.
+- **Menghapus produk ikut menghapus riwayat stoknya** (cascade yang sudah ada di skema).
+- **Test 10 perubahan bersamaan lolos tanpa perlu diturunkan.** Pool koneksi `postgres.js` berisi 5, jadi request ke-6 dan seterusnya mengantre di aplikasi, tidak membuka koneksi baru ke session pooler.
+- **Aturan pengguna uji.**
+  - Email wajib `test+<acak>@uist.test`, dan helper hanya mau menghapus akun yang cocok dengan pola itu dan bukan `DEMO_USER_EMAIL`.
+  - Test tidak pernah membaca atau mengubah akun demo.
+
+## Keputusan kecil selama Fase 0 dan 1
+
+Belum tercatat di dokumen lain.
+
+### Tooling
+
+- **pnpm 12 memblokir build script dependency.** esbuild (dipakai Vite dan tsx) diizinkan lewat `allowBuilds` di `pnpm-workspace.yaml`. Dependency baru yang butuh build script perlu diizinkan dengan cara yang sama.
+- **Biome tidak memformat Markdown dan folder migration.** Biome sempat mengubah tabel di docs dan file JSON milik drizzle-kit, jadi `**/*.md` dan `**/migrations` dikecualikan di `biome.json`.
+- **`.gitattributes` memaksa akhir baris LF.** Git di laptop ini memakai `core.autocrlf=true` di level system, yang bisa membuat diff penuh perubahan CRLF.
+- **Frontend tidak dibuat dengan `pnpm create vite`.** Template itu membawa ESLint, padahal linter proyek ini Biome.
+- **`packages/shared` tidak punya langkah build.** `@uist/shared` diekspor langsung dari `src/index.ts`, lalu dibaca Vite dan tsx apa adanya.
+- **Vitest dijalankan sekali dari root.** Root memakai `projects`, dan setiap paket punya config sendiri dengan `defineProject`.
+
+### Environment variable
+
+- **Env dibaca dengan `--env-file-if-exists` bawaan Node, tanpa dotenv.** Kalau `.env` belum ada, yang muncul pesan validasi Zod yang menyebut variabel mana yang kurang, bukan error Node.
+- **`drizzle.config.ts` memakai `process.loadEnvFile`.** Dipanggil hanya kalau `apps/api/.env` ada.
+- **`SUPABASE_URL` dinormalkan ke origin.** Yang disalin dari dashboard Supabase kadang berakhiran `/rest/v1/`. Path itu dibuang di `env.ts` dan `seed.ts` (ada test-nya).
+
+### Supabase dan seed
+
+- **Seed membuat akun demo lewat Supabase Admin API.** Seed memanggil `fetch` dengan header `apikey` berisi secret key (`sb_secret_...`).
+  - Kalau akun sudah ada, password-nya disamakan dengan `DEMO_USER_PASSWORD`.
+  - Kalau belum ada, akun dibuat dengan `email_confirm: true`.
+- **Paket di-upsert berdasarkan `code`.** Seed boleh dijalankan berkali-kali.
+- **Paket Pro diberi fitur email = true.** docs/01 tidak menyebut email untuk Pro. Aku menganggap paket yang lebih tinggi mencakup fitur paket di bawahnya. Cek ulang saat Fase 5.
+- **NOTICE soal nama constraint terpotong dibiarkan.** PostgreSQL memotong nama constraint unik `listings` ke 63 karakter. Tidak berpengaruh pada perilaku.
+
+## Belum diputuskan
+
+- **Daftar halaman dan alur layar.** Dibahas sebelum Fase 6.
+- **Isi daftar referensi di `docs/07-design-references.md`.**
+- **Penyedia hosting backend dan frontend.** Backend harus proses yang terus menyala.
+- **Perilaku saat downgrade paket.**
+- **Format notifikasi WhatsApp.** Setelah prototype.
+
+## Catatan untuk sesi berikutnya
+
+- **Mulai Fase 3 (Marketplace).** Isinya interface adapter, simulator, koneksi toko, listing, dan pemetaan produk, tanpa pengecekan kuota.
+  - Susun rencana tertulis dan minta persetujuan sebelum menulis kode.
+- **Pegangan dari Fase 2 untuk fase berikutnya:**
+  - Perubahan stok dari pesanan marketplace (Fase 4) memanggil `applyStockChange(tx, ...)` di `inventory.service.ts`, di dalam transaksi yang sama dengan insert `inbound_events`.
+  - Route baru dipasang di `apps/api/src/app.ts` di bawah `/api`, jadi otomatis wajib login.
+  - Test yang butuh database memakai `dbTestEnv` dan `createTestUsers` di `apps/api/src/test/`.
+- **`pnpm test` butuh internet dan `apps/api/.env`.** Kalau `.env` tidak ada, test inventory dilewati.
+- **`apps/api/.env` sudah terisi dan bekerja.** Isinya: `DATABASE_URL` lewat session pooler (`aws-1-ap-southeast-1`, port 5432), `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, dan `DEMO_USER_*`.
+- **`apps/web/.env` belum dibuat.** Baru dibutuhkan saat frontend memanggil Supabase Auth.
+- **Belum ada remote GitHub dan belum pernah push.**
+- **Di awal Fase 6, hapus skill pribadi `~/.claude/skills/impeccable`.** Setelah itu yang dipakai hanya versi plugin.

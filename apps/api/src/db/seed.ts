@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { authAdmin as callAuthAdmin } from './auth-admin';
 import { createDb } from './client';
 import { plans, profiles } from './schema';
 
@@ -72,20 +73,8 @@ type SeedEnv = z.infer<typeof seedEnvSchema>;
 const authUserSchema = z.object({ id: z.uuid(), email: z.string().optional() });
 const userListSchema = z.object({ users: z.array(authUserSchema) });
 
-// Memanggil Admin API Supabase Auth dengan secret key. Dipakai `fetch`
-// bawaan Node supaya tidak perlu library tambahan.
-async function authAdmin(env: SeedEnv, path: string, init: RequestInit): Promise<unknown> {
-  const res = await fetch(`${env.SUPABASE_URL}/auth/v1/admin${path}`, {
-    ...init,
-    headers: { apikey: env.SUPABASE_SECRET_KEY, 'Content-Type': 'application/json' },
-  });
-  if (!res.ok) {
-    throw new Error(
-      `Supabase Auth ${init.method ?? 'GET'} ${path} gagal: ${res.status} ${await res.text()}`,
-    );
-  }
-  return res.json();
-}
+const authAdmin = (env: SeedEnv, path: string, init: RequestInit) =>
+  callAuthAdmin({ supabaseUrl: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY }, path, init);
 
 // Mencari akun demo berdasarkan email. Kalau sudah ada, password disamakan
 // dengan .env supaya hasil seed selalu sama; kalau belum, akun dibuat.

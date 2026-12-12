@@ -24,8 +24,10 @@ uist/
 │           │   ├── marketplace.adapter.ts      # Interface umum
 │           │   ├── simulator/                  # Marketplace tiruan untuk demo
 │           │   └── shopee/                     # Setelah prototype
-│           ├── db/            # Skema Drizzle, migration, seed
-│           └── middleware/    # Auth, error handler
+│           ├── db/            # Skema Drizzle, migration, seed, helper Admin API
+│           ├── lib/           # Error aplikasi (AppError), helper validasi request
+│           ├── middleware/    # Auth, error handler
+│           └── test/          # Helper test: memuat .env, pengguna uji sementara
 ├── packages/
 │   └── shared/                # Skema Zod dan tipe bersama (@uist/shared)
 └── docs/
@@ -44,6 +46,25 @@ Environment variable dipisah per app. Semua variabel berawalan `VITE_` dimasukka
 3. **Repository**: satu-satunya lapisan yang menulis query database. Setiap query wajib menyaring `user_id`.
 
 Route tidak boleh memanggil repository secara langsung.
+
+Service melempar `AppError` (400, 404, 409) dengan pesan berbahasa Indonesia. Error handler mengubahnya menjadi `{ "error": "..." }`. Error validasi Zod dibalas 400 beserta daftar field yang salah, dan error lain dibalas 500.
+
+Fungsi yang harus berjalan di dalam transaksi, seperti `applyStockChange` di service inventory, meminta parameter bertipe `Tx` (objek transaksi Drizzle), sehingga tidak bisa dipanggil di luar transaksi.
+
+## Endpoint API
+
+Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token Supabase>`. Middleware auth memverifikasi token, lalu middleware profil membuat profil paket `free` kalau belum ada. `/health` terbuka tanpa login.
+
+| Method dan path | Fungsi |
+|---|---|
+| `GET /api/me`, `PATCH /api/me` | Profil dan paket aktif, ubah nama dan nama usaha |
+| `GET /api/categories`, `POST /api/categories` | Daftar dan tambah kategori |
+| `PATCH /api/categories/:id`, `DELETE /api/categories/:id` | Ubah dan hapus kategori. Produknya tidak ikut terhapus |
+| `GET /api/products?search=&categoryId=` | Daftar produk, cari berdasarkan nama atau SKU |
+| `GET /api/products/:id`, `POST /api/products` | Detail dan tambah produk. Stok awal dicatat di ledger sebagai `adjustment` |
+| `PATCH /api/products/:id`, `DELETE /api/products/:id` | Ubah data produk (tanpa stok) dan hapus produk |
+| `POST /api/products/:id/stock` | Stok masuk atau keluar dengan catatan |
+| `GET /api/products/:id/movements` | Riwayat stok, 100 terbaru |
 
 ## Modul
 
