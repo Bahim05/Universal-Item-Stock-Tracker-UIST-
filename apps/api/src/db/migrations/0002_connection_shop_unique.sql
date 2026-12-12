@@ -1,0 +1,1 @@
+ALTER TABLE "marketplace_connections" ADD CONSTRAINT "marketplace_connections_shop_unique" UNIQUE("marketplace","external_shop_id");

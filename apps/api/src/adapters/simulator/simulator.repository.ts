@@ -1,6 +1,7 @@
-import { and, asc, eq, gt, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, sql } from 'drizzle-orm';
 import type { Db, Tx } from '../../db/client';
 import { simItems, simShops } from '../../db/schema';
+import type { ItemRef } from '../marketplace.adapter';
 import type { SimulatedMarketplace } from './catalog';
 
 // Query "server marketplace" tiruan. Lihat catatan di atas tabel sim_* di
@@ -95,4 +96,40 @@ export function listItems(db: Db, shopId: string) {
     .from(simItems)
     .where(eq(simItems.shopId, shopId))
     .orderBy(asc(simItems.externalItemId), asc(simItems.externalVariantId));
+}
+
+// Mencocokkan satu varian. IS NOT DISTINCT FROM menganggap null sama dengan
+// null, jadi satu kondisi ini berlaku untuk barang dengan atau tanpa varian.
+const isItem = (shopId: string, item: ItemRef) =>
+  and(
+    eq(simItems.shopId, shopId),
+    eq(simItems.externalItemId, item.externalItemId),
+    sql`${simItems.externalVariantId} is not distinct from ${item.externalVariantId}`,
+  );
+
+// Mengembalikan undefined kalau barang tidak ada di toko.
+export async function setItemStock(db: Db, shopId: string, item: ItemRef, stock: number) {
+  const [row] = await db
+    .update(simItems)
+    .set({ stock })
+    .where(isItem(shopId, item))
+    .returning({ id: simItems.id });
+  return row;
+}
+
+// Pembeli memesan barang: stok dikurangi dalam satu UPDATE, hanya kalau
+// stoknya cukup, supaya dua pesanan bersamaan tidak membuat stok toko minus.
+// Mengembalikan undefined kalau barang tidak ada atau stoknya kurang.
+export async function decrementItemStock(db: Db, shopId: string, item: ItemRef, quantity: number) {
+  const [row] = await db
+    .update(simItems)
+    .set({ stock: sql`${simItems.stock} - ${quantity}` })
+    .where(and(isItem(shopId, item), gte(simItems.stock, quantity)))
+    .returning({ stock: simItems.stock });
+  return row;
+}
+
+export async function findItem(db: Db, shopId: string, item: ItemRef) {
+  const [row] = await db.select().from(simItems).where(isItem(shopId, item));
+  return row;
 }

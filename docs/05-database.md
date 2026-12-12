@@ -74,6 +74,8 @@ Menghapus akun di Supabase Auth ikut menghapus profil dan, lewat `ON DELETE CASC
 
 Unique (user_id, marketplace): satu toko per marketplace per pengguna.
 
+`UNIQUE (marketplace, external_shop_id)` bernama `marketplace_connections_shop_unique`: satu toko marketplace hanya terhubung ke satu akun UIST. Webhook datang tanpa login dan pemiliknya dicari lewat pasangan ini, jadi hasilnya harus selalu satu baris. Menghubungkan toko yang sudah dipakai akun lain dibalas 409. Ditambahkan di migration `0002_connection_shop_unique`.
+
 ### listings
 
 | Kolom | Tipe | Catatan |
@@ -93,7 +95,7 @@ Unique (user_id, marketplace): satu toko per marketplace per pengguna.
 
 `UNIQUE (product_id, connection_id)` bernama `listings_product_connection_unique`: satu produk paling banyak satu listing per toko, jadi sinkronisasi cukup mendorong satu angka per toko. Namanya ditulis sendiri supaya service bisa membedakan pesan error kedua constraint.
 
-Listing baru berstatus `pending` sampai stoknya pertama kali didorong oleh sinkronisasi.
+Listing baru berstatus `pending` hanya sebentar: begitu dibuat, stok UIST langsung didorong ke barang itu dan statusnya menjadi `synced` atau `failed`. `last_pushed_stock` hanya diganti saat push berhasil.
 
 ### stock_movements (ledger)
 
@@ -122,7 +124,9 @@ Listing baru berstatus `pending` sampai stoknya pertama kali didorong oleh sinkr
 | status | enum | received, processed, failed |
 | processed_at | timestamptz null | |
 
-Unique (connection_id, external_event_id): kunci idempotency. `created_at` sekaligus menjadi waktu event diterima, jadi tidak ada kolom `received_at` terpisah.
+Unique (connection_id, external_event_id): kunci idempotency. Event disisipkan dengan `ON CONFLICT DO NOTHING`, jadi event ganda tidak menghasilkan baris dan tidak mengubah stok. `created_at` sekaligus menjadi waktu event diterima, jadi tidak ada kolom `received_at` terpisah.
+
+Event disimpan dan diproses di transaksi yang sama, jadi langsung berstatus `processed` dengan `processed_at` terisi. Kalau pemrosesan gagal, baris event ikut batal. Status `received` dan `failed` baru dipakai setelah ada antrean job.
 
 ### sync_logs
 
@@ -133,9 +137,11 @@ Unique (connection_id, external_event_id): kunci idempotency. `created_at` sekal
 | listing_id | uuid FK listings | |
 | target_stock | integer | Angka yang didorong, minimal 0 |
 | status | enum | success, failed |
-| attempts | integer | Bertambah setiap kali tombol coba lagi ditekan |
+| attempts | integer | Mulai dari 1. Bertambah setiap kali tombol coba lagi ditekan |
 | error | text null | |
 | finished_at | timestamptz null | |
+
+Setiap push (pesanan, stok manual, listing baru) menambah satu baris. Tombol coba lagi tidak menambah baris, tetapi memperbarui baris `failed` terakhir listing itu: `attempts + 1`, dan `target_stock`, `status`, `error`, serta `finished_at` diganti dengan hasil percobaan terbaru.
 
 Status `pending` dan `dead` ditambahkan bersama antrean job setelah prototype.
 
@@ -150,7 +156,7 @@ Dua tabel ini adalah "server marketplace" tiruan untuk demo, bukan data UIST. Ha
 | id | uuid PK | |
 | owner_user_id | uuid FK profiles | Penjual pemilik toko. Cascade saat akun dihapus |
 | marketplace | enum | Hanya shopee dan tokopedia yang dipakai |
-| external_shop_id | text | Angka acak, unique per marketplace |
+| external_shop_id | text | 14 digit acak dari generator kriptografis, unique per marketplace. Sulit ditebak karena webhook belum memakai signature |
 | shop_name | text | |
 | access_token | text null | Diisi saat kode ditukar. Penukaran baru mengganti token lama |
 | auth_code | text null unique | Kode izin sekali pakai |

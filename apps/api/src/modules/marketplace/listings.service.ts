@@ -5,6 +5,7 @@ import { violatedUniqueConstraint } from '../../db/errors';
 import { LISTING_PRODUCT_CONNECTION_UNIQUE } from '../../db/schema';
 import { conflict, notFound } from '../../lib/errors';
 import { findProductsBySkus, getProduct } from '../products/products.service';
+import { pushListing } from '../sync/push.service';
 import { getConnectionWithCredentials } from './connections.service';
 import * as repo from './listings.repository';
 
@@ -81,9 +82,10 @@ export async function linkListing(
 
   // Fase 5: cek kuota produk tertaut paket pengguna di sini, sebelum insert.
 
+  let listing: Awaited<ReturnType<typeof repo.insertListing>>;
   try {
-    // Status pending sampai stok pertama kali didorong oleh sinkronisasi (Fase 4).
-    return await repo.insertListing(db, {
+    // Status pending sampai push pertama di bawah selesai.
+    listing = await repo.insertListing(db, {
       userId,
       productId,
       connectionId: connection.id,
@@ -105,6 +107,12 @@ export async function linkListing(
     }
     throw err;
   }
+
+  // Stok di marketplace langsung diganti stok UIST, supaya angka di semua
+  // toko sama sejak listing ditautkan. Hasilnya (synced atau failed) ikut
+  // dikembalikan.
+  const synced = await pushListing(db, adapters, userId, listing.id);
+  return { ...listing, ...synced };
 }
 
 export async function listProductListings(db: Db, userId: string, productId: string) {

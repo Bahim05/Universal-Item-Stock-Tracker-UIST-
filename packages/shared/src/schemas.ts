@@ -89,6 +89,20 @@ export const linkListingSchema = z.object({
   externalVariantId: requiredText('ID varian', 100).nullable().default(null),
 });
 
+// Tombol "Simulasikan pesanan masuk": satu barang toko simulator dipesan
+// pembeli tiruan.
+export const simulateOrderSchema = z.object({
+  externalItemId: requiredText('ID barang', 100),
+  externalVariantId: requiredText('ID varian', 100).nullable().default(null),
+  quantity: z
+    .number({ error: 'Jumlah harus berupa angka' })
+    .int('Jumlah harus bilangan bulat')
+    .min(1, 'Jumlah minimal 1')
+    .max(100, 'Jumlah maksimal 100')
+    .default(1),
+});
+
 export type Marketplace = z.infer<typeof marketplaceSchema>;
 export type ConnectionCallbackInput = z.infer<typeof connectionCallbackSchema>;
 export type LinkListingInput = z.infer<typeof linkListingSchema>;
+export type SimulateOrderInput = z.infer<typeof simulateOrderSchema>;

@@ -12,14 +12,33 @@ Keputusan besar tetap dicatat di dokumen yang relevan (`docs/02` sampai `docs/06
 | 0. Fondasi | `9e195ee` chore: setup monorepo pnpm dengan TypeScript, Biome, dan Vitest | Monorepo `apps/web`, `apps/api`, `packages/shared`; `/health` di API; validasi env dengan Zod |
 | 1. Database | `24b031b` feat: tambah skema database, migration, dan seed | 9 tabel dengan RLS aktif, migration `0000_init`, seed paket dan akun demo yang bisa dijalankan ulang |
 | 2. Backend inti | `53e67b6` feat: tambah middleware auth, modul produk, kategori, dan inventory | Verifikasi JWT lewat JWKS, profil otomatis, CRUD kategori dan produk, stok masuk/keluar dengan ledger, riwayat stok |
-| 3. Marketplace | feat: tambah adapter marketplace, simulator, koneksi toko, dan listing | Interface adapter, simulator Shopee dan Tokopedia dengan tabel `sim_*`, alur hubungkan toko bergaya OAuth, daftar barang toko dengan saran SKU, tautkan dan lepas listing |
+| 3. Marketplace | `ca6bfd9` feat: tambah adapter marketplace, simulator, koneksi toko, dan listing | Interface adapter, simulator Shopee dan Tokopedia dengan tabel `sim_*`, alur hubungkan toko bergaya OAuth, daftar barang toko dengan saran SKU, tautkan dan lepas listing |
+| 4. Sinkronisasi | feat: tambah sinkronisasi stok lewat webhook, push ke marketplace, dan ulang push yang gagal | `updateStock` dan `parseWebhook` di adapter, endpoint `/webhooks/:marketplace` dengan idempotency, pesanan dan pembatalan mengubah stok lalu didorong ke toko lain, stok manual dan listing baru ikut didorong, `sync_logs`, endpoint coba lagi, simulasi pesanan masuk |
 
-Pengecekan terakhir (Fase 3): `pnpm lint`, `pnpm typecheck`, dan 27 test lolos, termasuk 9 test marketplace yang memakai database Supabase.
-- Test dijalankan dua kali berturut-turut. Sesudahnya tidak ada pengguna uji, `sim_shops`, atau `sim_items` tersisa, dan profil demo tetap ada.
+Pengecekan terakhir (Fase 4): `pnpm lint`, `pnpm typecheck`, dan 37 test lolos, termasuk 10 test sinkronisasi yang memakai database Supabase.
+- Test dijalankan dua kali berturut-turut. Sesudahnya tidak ada pengguna uji, `sim_shops`, koneksi, `inbound_events`, atau `sync_logs` tersisa, dan profil demo tetap ada.
+- Migration `0002_connection_shop_unique` sudah diterapkan ke Supabase.
+- Uji coba sekali lewat HTTP dengan token login asli (pengguna uji sementara, `app` dijalankan di proses skrip):
+  - Hubungkan dua toko simulator (ID toko 14 digit), buat produk, lalu tautkan ke keduanya. Stok di kedua toko langsung menjadi stok UIST.
+  - Simulasi pesanan 3 di Shopee sampai ke webhook lewat `app.request()`: stok induk 7, Tokopedia 7. Pesanan 99 ditolak 409.
+  - Webhook manual dua kali dengan event sama: `processed` lalu `duplicate`. Pembatalan berhasil mengembalikan stok.
+  - Stok manual didorong. Coba lagi pada listing `synced` dibalas 409, dan tanpa login dibalas 401.
+
+Pengecekan Fase 3: 27 test lolos, termasuk 9 test marketplace yang memakai database Supabase.
 - Migration `0001_marketplace_simulator` sudah diterapkan ke Supabase.
 - Uji coba sekali lewat HTTP dengan token login asli (pengguna uji sementara): alur authorize, izin simulator, dan callback; kode salah dan kode dipakai ulang; TikTok Shop (400); daftar 12 barang Shopee dengan saran untuk `KAOS-HTM-M`; tautkan, tautkan ulang (409), daftar listing produk, lepas tautan, dan putus toko. Semuanya sesuai.
 
 Pengecekan Fase 2: 18 test lolos dan uji coba manual endpoint produk, kategori, dan stok sesuai.
+
+## Keputusan kecil selama Fase 4
+
+- **Pembersihan pengguna uji yang tertinggal hanya menghapus akun berumur lebih dari 15 menit.** Vitest menjalankan file test secara paralel. Dengan tiga file test yang memakai database, `removeLeftovers()` di satu file bisa menghapus pengguna uji yang baru dibuat file lain.
+- **Format webhook simulator sengaja berbeda dari bentuk UIST** (`shop_id`, `order_sn`, `model_id`), supaya terlihat bahwa adapter yang menerjemahkan. Skemanya hanya dipakai backend, jadi ada di `adapters/simulator/webhook.ts`, bukan `packages/shared`. Skema input simulasi pesanan (`simulateOrderSchema`) ada di `packages/shared` karena akan dipakai tombol di frontend.
+- **Payload webhook yang tidak valid dibalas 400 dengan format error Zod** (`error` dan `fields`), sama dengan endpoint lain.
+- **`pushProductStock` memakai `Promise.all`**, jadi listing di beberapa toko didorong bersamaan. Pool koneksi tetap 5.
+- **Error push yang bukan `AppError` diganti pesan umum** "Gagal menghubungi marketplace. Coba lagi nanti", dan detailnya hanya di `console.error`, supaya `last_error` yang terlihat penjual tidak berisi detail teknis.
+- **ID toko simulator yang sudah ada tidak diubah.** Aturan 14 digit hanya berlaku untuk toko yang dibuat sesudah Fase 4. Saat ini belum ada toko simulator di database.
+- **Jumlah pesanan simulasi dibatasi 1 sampai 100 per pesanan.**
 
 ## Keputusan kecil selama Fase 3
 
@@ -84,14 +103,13 @@ Belum tercatat di dokumen lain.
 
 ## Catatan untuk sesi berikutnya
 
-- **Isi hash commit Fase 3 di tabel di atas**, lalu mulai Fase 4 (Sinkronisasi).
+- **Isi hash commit Fase 4 di tabel di atas**, lalu mulai Fase 5 (Billing).
   - Susun rencana tertulis dan minta persetujuan sebelum menulis kode.
-- **Pegangan untuk Fase 4:**
-  - Tambahkan `updateStock()` dan `parseWebhook()` ke `MarketplaceAdapter` dan adapter simulator. `updateStock` mengubah `sim_items.stock`.
-  - Webhook tidak membawa token login. Koneksi dicari lewat `(marketplace, external_shop_id)`, dan route webhook dipasang di luar `/api`.
-  - Perubahan stok dari pesanan memanggil `applyStockChange(tx, ...)` di `inventory.service.ts`, di dalam transaksi yang sama dengan insert `inbound_events`.
-  - Listing baru berstatus `pending`. Sinkronisasi pertama mengubahnya menjadi `synced` atau `failed`.
-  - Tempat pengecekan kuota Fase 5 sudah ditandai komentar di `linkListing` (`listings.service.ts`).
+- **Pegangan untuk Fase 5:**
+  - Tempat pengecekan kuota sudah ditandai komentar di `linkListing` (`listings.service.ts`), sebelum insert. Push pertama dijalankan setelah insert, jadi listing yang ditolak kuota tidak pernah didorong.
+  - Paket Pro diberi fitur email = true di seed; cek ulang dengan docs/01.
+  - Filter `history_days` untuk riwayat stok ditandai komentar di `listMovements` (`inventory.service.ts`).
+- **Pegangan untuk Fase 7:** layar tautkan produk wajib memberi tahu bahwa stok di marketplace akan diganti stok UIST (dicatat di docs/06). Status sinkronisasi per listing ada di `GET /api/products/:id/listings`. Endpoint daftar `sync_logs` belum ada dan dibuat kalau dashboard membutuhkannya.
 - **Pegangan umum:**
   - Route baru dipasang di `apps/api/src/app.ts` di bawah `/api`, jadi otomatis wajib login.
   - Test yang butuh database memakai `dbTestEnv` dan `createTestUsers` di `apps/api/src/test/`.

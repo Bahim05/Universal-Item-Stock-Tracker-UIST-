@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { Db, Tx } from '../../db/client';
 import { products, stockMovements } from '../../db/schema';
 
@@ -38,4 +38,29 @@ export function listMovements(db: Db, userId: string, productId: string, limit: 
     .where(and(eq(stockMovements.productId, productId), eq(stockMovements.userId, userId)))
     .orderBy(desc(stockMovements.createdAt))
     .limit(limit);
+}
+
+// Total delta stok yang sudah dicatat untuk satu pesanan dari satu toko:
+// pengurangan saat pesanan masuk ditambah pengembalian saat dibatalkan.
+// Negatif berarti masih ada stok pesanan itu yang belum dikembalikan.
+export async function sumOrderDelta(
+  tx: Tx,
+  userId: string,
+  productId: string,
+  connectionId: string,
+  orderRef: string,
+) {
+  const [row] = await tx
+    .select({ total: sql<number>`coalesce(sum(${stockMovements.delta}), 0)::int` })
+    .from(stockMovements)
+    .where(
+      and(
+        eq(stockMovements.userId, userId),
+        eq(stockMovements.productId, productId),
+        eq(stockMovements.connectionId, connectionId),
+        eq(stockMovements.reference, orderRef),
+        inArray(stockMovements.reason, ['marketplace_order', 'order_cancelled']),
+      ),
+    );
+  return row?.total ?? 0;
 }

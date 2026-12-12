@@ -1,10 +1,11 @@
 import { randomBytes, randomInt } from 'node:crypto';
-import { type ExternalItem, MARKETPLACE_LABELS } from '@uist/shared';
+import { type ExternalItem, MARKETPLACE_LABELS, type SimulateOrderInput } from '@uist/shared';
 import type { Db } from '../../db/client';
-import { AppError } from '../../lib/errors';
-import type { AuthorizedShop, ShopCredentials } from '../marketplace.adapter';
+import { AppError, conflict, notFound } from '../../lib/errors';
+import type { AuthorizedShop, ItemRef, ShopCredentials } from '../marketplace.adapter';
 import { SIMULATOR_CATALOG, type SimulatedMarketplace } from './catalog';
 import * as repo from './simulator.repository';
+import type { SimulatorWebhookPayload, WebhookDelivery } from './webhook';
 
 // Logika "server marketplace" tiruan: membuat toko, menerbitkan kode izin,
 // menukar kode dengan token, dan melayani daftar barang. Dipanggil oleh
@@ -26,7 +27,11 @@ async function ensureShop(db: Db, ownerUserId: string, marketplace: SimulatedMar
     const created = await repo.insertShop(tx, {
       ownerUserId,
       marketplace,
-      externalShopId: String(randomInt(100_000_000, 1_000_000_000)),
+      // ID toko 14 digit acak dari generator kriptografis. Webhook belum
+      // memakai signature, jadi ID ini yang membuat pesanan palsu ke toko
+      // orang lain sulit dikirim: tidak berpola dan terlalu banyak untuk
+      // ditebak satu per satu.
+      externalShopId: String(randomInt(10_000_000_000_000, 100_000_000_000_000)),
       shopName: `Toko Simulator ${MARKETPLACE_LABELS[marketplace]}`,
     });
     if (!created) {
@@ -80,15 +85,22 @@ export async function exchangeCode(
   };
 }
 
+// Seperti API marketplace asli, setiap panggilan atas nama toko dicek
+// tokennya. Token yang tidak berlaku lagi berarti toko perlu dihubungkan ulang.
+async function authorizedShop(db: Db, marketplace: SimulatedMarketplace, shop: ShopCredentials) {
+  const found = await repo.findShopByToken(db, marketplace, shop.externalShopId, shop.accessToken);
+  if (!found) {
+    throw conflict('Akses ke toko ditolak marketplace. Hubungkan ulang toko ini');
+  }
+  return found;
+}
+
 export async function listItems(
   db: Db,
   marketplace: SimulatedMarketplace,
   shop: ShopCredentials,
 ): Promise<ExternalItem[]> {
-  const found = await repo.findShopByToken(db, marketplace, shop.externalShopId, shop.accessToken);
-  if (!found) {
-    throw new AppError(409, 'Akses ke toko ditolak marketplace. Hubungkan ulang toko ini');
-  }
+  const found = await authorizedShop(db, marketplace, shop);
   const rows = await repo.listItems(db, found.id);
   return rows.map((row) => ({
     externalItemId: row.externalItemId,
@@ -99,4 +111,59 @@ export async function listItems(
     imageUrl: row.imageUrl,
     stock: row.stock,
   }));
+}
+
+export async function updateStock(
+  db: Db,
+  marketplace: SimulatedMarketplace,
+  shop: ShopCredentials,
+  item: ItemRef,
+  quantity: number,
+) {
+  const found = await authorizedShop(db, marketplace, shop);
+  if (!(await repo.setItemStock(db, found.id, item, quantity))) {
+    throw notFound('Barang tidak ditemukan di toko marketplace');
+  }
+}
+
+const randomId = (bytes: number) => randomBytes(bytes).toString('hex');
+
+// Pembeli tiruan memesan satu barang di toko simulator milik penjual ini.
+// Simulator berperan sebagai marketplace: stok tokonya sendiri dikurangi,
+// lalu UIST diberi tahu lewat webhook, persis seperti marketplace asli.
+export async function placeOrder(
+  db: Db,
+  deliver: WebhookDelivery,
+  ownerUserId: string,
+  marketplace: SimulatedMarketplace,
+  input: SimulateOrderInput,
+) {
+  const shop = await repo.findShopByOwner(db, ownerUserId, marketplace);
+  if (!shop) {
+    throw notFound(`Toko simulator ${MARKETPLACE_LABELS[marketplace]} belum ada. Hubungkan dulu`);
+  }
+
+  const item = { externalItemId: input.externalItemId, externalVariantId: input.externalVariantId };
+  if (!(await repo.decrementItemStock(db, shop.id, item, input.quantity))) {
+    // Marketplace asli menolak pesanan yang melebihi stok tokonya. Karena
+    // itu stok yang selalu disamakan UIST mencegah oversell.
+    if (!(await repo.findItem(db, shop.id, item))) {
+      throw notFound('Barang tidak ditemukan di toko marketplace');
+    }
+    throw conflict('Stok barang ini di marketplace tidak cukup');
+  }
+
+  const payload: SimulatorWebhookPayload = {
+    shop_id: shop.externalShopId,
+    event_id: `evt_${randomId(12)}`,
+    event: 'order.created',
+    order_sn: `SIM-${randomId(5).toUpperCase()}`,
+    items: [
+      { item_id: item.externalItemId, model_id: item.externalVariantId, quantity: input.quantity },
+    ],
+  };
+  // Pesanan sudah terjadi di marketplace apa pun balasan UIST, jadi hasil
+  // webhook diteruskan apa adanya, termasuk kalau gagal.
+  const webhook = await deliver(marketplace, payload);
+  return { orderRef: payload.order_sn, webhook };
 }

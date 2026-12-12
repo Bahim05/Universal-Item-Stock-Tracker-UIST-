@@ -67,3 +67,24 @@ export async function deleteConnection(db: Db, userId: string, connectionId: str
     .returning({ id: marketplaceConnections.id });
   return rows.length > 0;
 }
+
+// Satu-satunya query koneksi tanpa filter user_id: webhook datang tanpa
+// login, jadi pemilik toko justru dicari lewat query ini. Unique
+// (marketplace, external_shop_id) menjamin hasilnya paling banyak satu.
+// Semua query sesudahnya memakai userId dari baris ini.
+export async function findConnectionByShop(
+  db: Db,
+  marketplace: Marketplace,
+  externalShopId: string,
+) {
+  const [row] = await db
+    .select({ id: marketplaceConnections.id, userId: marketplaceConnections.userId })
+    .from(marketplaceConnections)
+    .where(
+      and(
+        eq(marketplaceConnections.marketplace, marketplace),
+        eq(marketplaceConnections.externalShopId, externalShopId),
+      ),
+    );
+  return row;
+}

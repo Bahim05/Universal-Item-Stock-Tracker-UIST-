@@ -119,6 +119,8 @@ export const products = pgTable(
   (t) => [unique().on(t.userId, t.sku)],
 ).enableRLS();
 
+export const CONNECTION_SHOP_UNIQUE = 'marketplace_connections_shop_unique';
+
 export const marketplaceConnections = pgTable(
   'marketplace_connections',
   {
@@ -137,8 +139,14 @@ export const marketplaceConnections = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  // Satu toko per marketplace per pengguna.
-  (t) => [unique().on(t.userId, t.marketplace)],
+  (t) => [
+    // Satu toko per marketplace per pengguna.
+    unique().on(t.userId, t.marketplace),
+    // Satu toko marketplace hanya terhubung ke satu akun UIST. Webhook datang
+    // tanpa login dan pemiliknya dicari lewat pasangan ini, jadi hasilnya
+    // harus selalu satu baris.
+    unique(CONNECTION_SHOP_UNIQUE).on(t.marketplace, t.externalShopId),
+  ],
 ).enableRLS();
 
 export const LISTING_PRODUCT_CONNECTION_UNIQUE = 'listings_product_connection_unique';

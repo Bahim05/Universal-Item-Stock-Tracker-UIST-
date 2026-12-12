@@ -1,7 +1,8 @@
 import { MARKETPLACE_LABELS, type Marketplace } from '@uist/shared';
 import type { AdapterResolver } from '../../adapters/marketplace.adapter';
 import type { Db } from '../../db/client';
-import { isUniqueViolation } from '../../db/errors';
+import { violatedUniqueConstraint } from '../../db/errors';
+import { CONNECTION_SHOP_UNIQUE } from '../../db/schema';
 import { conflict, notFound } from '../../lib/errors';
 import * as repo from './connections.repository';
 
@@ -57,8 +58,12 @@ export async function connectWithCode(
       status: 'connected',
     });
   } catch (err) {
+    const constraint = violatedUniqueConstraint(err);
+    if (constraint === CONNECTION_SHOP_UNIQUE) {
+      throw conflict('Toko ini sudah terhubung ke akun UIST lain');
+    }
     // Dua callback bersamaan: unique (user_id, marketplace) menolak yang kedua.
-    if (isUniqueViolation(err)) throw alreadyConnected(marketplace);
+    if (constraint) throw alreadyConnected(marketplace);
     throw err;
   }
 }
@@ -75,4 +80,10 @@ export async function getConnectionWithCredentials(db: Db, userId: string, conne
   const connection = await repo.findConnection(db, userId, connectionId);
   if (!connection) throw notFound('Toko tidak ditemukan');
   return connection;
+}
+
+// Pemilik toko untuk webhook yang masuk. undefined kalau toko itu tidak
+// terhubung ke akun UIST mana pun.
+export function findConnectionByShop(db: Db, marketplace: Marketplace, externalShopId: string) {
+  return repo.findConnectionByShop(db, marketplace, externalShopId);
 }

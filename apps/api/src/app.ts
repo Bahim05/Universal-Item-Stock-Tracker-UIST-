@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { createAdapterResolver } from './adapters';
 import { simulatorRoutes } from './adapters/simulator/simulator.routes';
+import type { WebhookDelivery } from './adapters/simulator/webhook';
 import type { Db } from './db/client';
 import { type AppEnv, type AuthOptions, createAuthMiddleware } from './middleware/auth';
 import { errorHandler } from './middleware/error-handler';
@@ -12,6 +13,7 @@ import { connectionsRoutes } from './modules/marketplace/connections.routes';
 import { listingsRoutes } from './modules/marketplace/listings.routes';
 import { categoriesRoutes } from './modules/products/categories.routes';
 import { productsRoutes } from './modules/products/products.routes';
+import { syncRoutes, webhookRoutes } from './modules/sync/sync.routes';
 
 export type AppDeps = {
   webOrigin: string;
@@ -32,18 +34,35 @@ export function createApp(deps: AppDeps) {
 
   app.get('/health', (c) => c.json({ status: 'ok', app: APP_NAME }));
 
+  // Webhook pesanan dari marketplace, tanpa login (lihat sync.routes.ts).
+  app.route('/webhooks', webhookRoutes(deps.db, adapters));
+
+  // Simulator mengirim webhook ke endpoint di atas lewat app.request():
+  // request diproses route, parser, dan error handler yang sama dengan
+  // webhook marketplace asli, tanpa lewat jaringan dan tanpa perlu tahu
+  // alamat server.
+  const deliverWebhook: WebhookDelivery = async (marketplace, payload) => {
+    const res = await app.request(`/webhooks/${marketplace}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    return { status: res.status, body: await res.json() };
+  };
+
   // Semua route di bawah /api wajib login.
   const api = new Hono<AppEnv>()
     .use(createAuthMiddleware(deps.auth), ensureProfileMiddleware(deps.db))
     .route('/me', authRoutes(deps.db))
     .route('/categories', categoriesRoutes(deps.db))
     .route('/products', productsRoutes(deps.db))
-    .route('/products', inventoryRoutes(deps.db))
+    .route('/products', inventoryRoutes(deps.db, adapters))
     .route('/connections', connectionsRoutes(deps.db, adapters))
     .route('/', listingsRoutes(deps.db, adapters))
+    .route('/', syncRoutes(deps.db, adapters))
     // Marketplace tiruan. Untuk prototype selalu aktif, karena semua
     // marketplace dilayani simulator.
-    .route('/simulator', simulatorRoutes(deps.db, deps.webOrigin));
+    .route('/simulator', simulatorRoutes(deps.db, deps.webOrigin, deliverWebhook));
 
   app.route('/api', api);
 

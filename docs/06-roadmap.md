@@ -32,6 +32,13 @@ UIST adalah prototype untuk demo tugas dan portofolio. Yang terlihat saat demo d
 - Memutus toko menghapus baris koneksi beserta listingnya. Status `disconnected` belum dipakai.
 - Satu produk paling banyak satu listing per toko (unique `(product_id, connection_id)`).
 - Belum ada environment variable untuk memilih adapter. Ditambahkan bersama adapter asli.
+- Sinkronisasi berjalan langsung di request: webhook, perubahan stok, dan push ke marketplace (lihat [04-architecture.md](04-architecture.md)). Stok dari pesanan didorong ke toko lain saja, stok manual ke semua toko.
+- Idempotency webhook memakai `INSERT ... ON CONFLICT DO NOTHING` pada unique `(connection_id, external_event_id)`.
+- Pembatalan pesanan hanya mengembalikan stok yang masih tertahan pesanan itu menurut ledger.
+- Satu toko marketplace hanya boleh terhubung ke satu akun UIST (unique `(marketplace, external_shop_id)`).
+- Menautkan listing langsung mengganti stok di marketplace dengan stok UIST.
+- **Untuk Fase 7:** layar tautkan produk wajib memberi tahu pengguna, sebelum menautkan, bahwa stok barang itu di marketplace akan diganti dengan stok UIST.
+- Simulator menolak pesanan yang melebihi stok tokonya (409), dan belum bisa membatalkan pesanan.
 - Fase 6 memakai versi plugin skill impeccable (`impeccable:impeccable`). Salinan skill pribadi di `~/.claude/skills/impeccable` dihapus di awal Fase 6, bukan sebelumnya.
 
 ## Setelah prototype
@@ -43,10 +50,10 @@ Ditunda supaya prototype tidak over-engineered. Urutan di bawah tidak mengikat.
 | Antrean job pg-boss | Sinkronisasi dijalankan langsung di service |
 | Retry otomatis dengan jeda bertambah | Status `failed` di `sync_logs` dan tombol "Coba lagi" |
 | Dead letter queue (status `dead`) | Tidak ada, log `failed` tetap terlihat |
-| Rekonsiliasi berkala | Tidak ada |
+| Rekonsiliasi berkala (termasuk memperbaiki push yang tiba tidak berurutan) | Tidak ada. Push yang membawa angka lama bisa tiba terakhir kalau dua perubahan terjadi hampir bersamaan |
 | Supabase Realtime (dan policy RLS `SELECT`) | Frontend mengambil ulang data setelah aksi |
 | Enkripsi token marketplace | Token tiruan dari simulator disimpan apa adanya |
-| Verifikasi signature webhook (`verifyWebhook`, HMAC) | Tidak ada, webhook hanya datang dari simulator |
+| Verifikasi signature webhook (`verifyWebhook`, HMAC) | Tidak ada. Endpoint `/webhooks/:marketplace` publik, dan pesanan palsu hanya dipersulit oleh ID toko simulator 14 digit acak |
 | Parameter `state` OAuth saat menghubungkan toko: dibuat di `getAuthUrl`, disimpan untuk pengguna dan marketplace itu, dicek sekali pakai di callback. **Wajib sebelum adapter Shopee asli dipakai**, untuk mencegah connection CSRF (kode izin orang lain dikirim ke callback pengguna) | Tidak ada. Kedua langkah wajib login UIST, kode izin acak, sekali pakai, dan hangus dalam 5 menit, dan tokonya hanya toko simulator |
 | Unggah foto produk ke Supabase Storage | Seed memakai gambar contoh |
 | Tabel `subscriptions` (riwayat langganan) | Kolom `plan_id` di `profiles` |

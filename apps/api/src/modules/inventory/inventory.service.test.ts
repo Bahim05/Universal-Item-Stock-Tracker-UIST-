@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { asc, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createAdapterResolver } from '../../adapters';
+import type { AdapterResolver } from '../../adapters/marketplace.adapter';
 import { createDb, type Db } from '../../db/client';
 import { products, stockMovements } from '../../db/schema';
 import { AppError } from '../../lib/errors';
@@ -18,6 +20,9 @@ import { adjustStock, applyStockChange } from './inventory.service';
 describe.skipIf(!dbTestEnv)('inventory dengan database Supabase', () => {
   let db: Db;
   let closeDb: () => Promise<void>;
+  // Produk di test ini tidak punya listing, jadi push setelah stok manual
+  // tidak memanggil marketplace mana pun.
+  let adapters: AdapterResolver;
   let users: ReturnType<typeof createTestUsers>;
   let owner: TestUser;
   let stranger: TestUser;
@@ -28,6 +33,7 @@ describe.skipIf(!dbTestEnv)('inventory dengan database Supabase', () => {
     await users.removeLeftovers();
 
     ({ db, close: closeDb } = createDb(dbTestEnv.DATABASE_URL));
+    adapters = createAdapterResolver({ db, webOrigin: 'http://localhost:5173' });
     owner = await users.create();
     stranger = await users.create();
     for (const user of [owner, stranger]) {
@@ -91,8 +97,12 @@ describe.skipIf(!dbTestEnv)('inventory dengan database Supabase', () => {
   it('stok masuk dan keluar mengubah stok dan mencatat saldo sesudahnya', async () => {
     const product = await newProduct(0);
 
-    await adjustStock(db, owner.id, product.id, { type: 'in', quantity: 10, note: 'Restok' });
-    await adjustStock(db, owner.id, product.id, { type: 'out', quantity: 3 });
+    await adjustStock(db, adapters, owner.id, product.id, {
+      type: 'in',
+      quantity: 10,
+      note: 'Restok',
+    });
+    await adjustStock(db, adapters, owner.id, product.id, { type: 'out', quantity: 3 });
 
     expect(await readStock(product.id)).toBe(7);
     const movements = await readMovements(product.id);
@@ -107,7 +117,7 @@ describe.skipIf(!dbTestEnv)('inventory dengan database Supabase', () => {
   it('stok boleh menjadi negatif (oversell)', async () => {
     const product = await newProduct(2);
 
-    await adjustStock(db, owner.id, product.id, { type: 'out', quantity: 5 });
+    await adjustStock(db, adapters, owner.id, product.id, { type: 'out', quantity: 5 });
 
     expect(await readStock(product.id)).toBe(-3);
     await expectLedgerConsistent(product.id);
@@ -118,7 +128,7 @@ describe.skipIf(!dbTestEnv)('inventory dengan database Supabase', () => {
 
     await Promise.all(
       Array.from({ length: 10 }, () =>
-        adjustStock(db, owner.id, product.id, { type: 'out', quantity: 1 }),
+        adjustStock(db, adapters, owner.id, product.id, { type: 'out', quantity: 1 }),
       ),
     );
 
@@ -155,7 +165,10 @@ describe.skipIf(!dbTestEnv)('inventory dengan database Supabase', () => {
   it('pengguna lain tidak bisa mengubah stok produk yang bukan miliknya', async () => {
     const product = await newProduct(8);
 
-    const attempt = adjustStock(db, stranger.id, product.id, { type: 'out', quantity: 8 });
+    const attempt = adjustStock(db, adapters, stranger.id, product.id, {
+      type: 'out',
+      quantity: 8,
+    });
 
     await expect(attempt).rejects.toBeInstanceOf(AppError);
     await expect(attempt).rejects.toMatchObject({ status: 404 });

@@ -23,7 +23,7 @@ uist/
 │           ├── adapters/
 │           │   ├── marketplace.adapter.ts      # Interface umum
 │           │   ├── index.ts                    # Memilih adapter per marketplace
-│           │   ├── simulator/                  # Marketplace tiruan untuk demo (katalog, routes, service, repository)
+│           │   ├── simulator/                  # Marketplace tiruan untuk demo (katalog, format webhook, routes, service, repository)
 │           │   └── shopee/                     # Setelah prototype
 │           ├── db/            # Skema Drizzle, migration, seed, helper Admin API
 │           ├── lib/           # Error aplikasi (AppError), helper validasi request
@@ -54,7 +54,7 @@ Fungsi yang harus berjalan di dalam transaksi, seperti `applyStockChange` di ser
 
 ## Endpoint API
 
-Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token Supabase>`. Middleware auth memverifikasi token, lalu middleware profil membuat profil paket `free` kalau belum ada. `/health` terbuka tanpa login.
+Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token Supabase>`. Middleware auth memverifikasi token, lalu middleware profil membuat profil paket `free` kalau belum ada. `/health` dan `/webhooks/:marketplace` terbuka tanpa login.
 
 | Method dan path | Fungsi |
 |---|---|
@@ -64,16 +64,19 @@ Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token S
 | `GET /api/products?search=&categoryId=` | Daftar produk, cari berdasarkan nama atau SKU |
 | `GET /api/products/:id`, `POST /api/products` | Detail dan tambah produk. Stok awal dicatat di ledger sebagai `adjustment` |
 | `PATCH /api/products/:id`, `DELETE /api/products/:id` | Ubah data produk (tanpa stok) dan hapus produk |
-| `POST /api/products/:id/stock` | Stok masuk atau keluar dengan catatan |
+| `POST /api/products/:id/stock` | Stok masuk atau keluar dengan catatan. Stok baru langsung didorong ke semua listing produk itu |
 | `GET /api/products/:id/movements` | Riwayat stok, 100 terbaru |
 | `GET /api/connections` | Toko yang terhubung, tanpa token |
 | `POST /api/connections/:marketplace/authorize` | Alamat halaman izin marketplace. 409 kalau marketplace itu sudah terhubung |
 | `POST /api/connections/:marketplace/callback` | Menukar kode izin `{ code }` dengan token, lalu menyimpan koneksi |
 | `DELETE /api/connections/:id` | Memutus toko. Listing toko itu ikut terhapus, riwayat stok tetap ada |
 | `GET /api/connections/:id/items` | Barang di toko, ditandai `linkedProductId` dan `suggestedProductId` (SKU sama persis) |
-| `GET /api/products/:id/listings`, `POST /api/products/:id/listings` | Listing milik produk, dan menautkan barang toko ke produk |
+| `GET /api/products/:id/listings`, `POST /api/products/:id/listings` | Listing milik produk, dan menautkan barang toko ke produk. Saat ditautkan, stok di marketplace langsung diganti stok UIST, dan balasannya sudah berstatus `synced` atau `failed` |
 | `DELETE /api/listings/:id` | Melepas tautan listing |
+| `POST /api/listings/:id/retry` | Tombol "Coba lagi": mendorong stok terbaru ke listing berstatus `failed`. Listing dengan status lain dibalas 409. Balasannya `{ id, syncStatus, lastPushedStock, lastError }`, tetap 200 walaupun gagal lagi |
 | `POST /api/simulator/:marketplace/authorize` | Milik marketplace tiruan: penjual menekan "Izinkan", balasannya alamat callback berisi kode |
+| `POST /api/simulator/:marketplace/orders` | Milik marketplace tiruan: pembeli tiruan memesan `{ externalItemId, externalVariantId, quantity }`. Dipakai tombol "Simulasikan pesanan masuk" |
+| `POST /webhooks/:marketplace` | Tanpa login. Webhook pesanan dari marketplace. Balasannya `{ status: "processed", changedProducts, unlinkedItems }` atau `{ status: "duplicate" }`; toko yang tidak terhubung dibalas 404, payload yang salah 400 |
 
 ## Modul
 
@@ -83,7 +86,7 @@ Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token S
 | products | Produk, kategori |
 | inventory | Ledger stok, update manual, riwayat |
 | marketplace | Koneksi toko, listing, pemetaan produk |
-| sync | Webhook masuk, dorong stok ke marketplace, log, coba lagi |
+| sync | Webhook masuk, dorong stok ke marketplace, log, coba lagi. `push.service.ts` tidak mengimpor inventory supaya inventory bisa memanggilnya tanpa import melingkar |
 | billing | Paket, pengecekan kuota, upgrade simulasi |
 | demo | Endpoint simulasi pesanan, hanya aktif di demo mode |
 
@@ -93,8 +96,8 @@ Semua marketplace memenuhi interface `MarketplaceAdapter` di `adapters/marketpla
 
 - `getAuthUrl()` dan `exchangeCode(code)`: alur otorisasi toko
 - `listItems(shop)`: barang di toko, satu objek per varian
-- `updateStock(shop, item, qty)`: dorong angka stok (Fase 4)
-- `parseWebhook(body)`: ubah payload pesanan menjadi event standar UIST `{ externalShopId, externalEventId, type, orderRef, items }` (Fase 4)
+- `updateStock(shop, item, qty)`: mengganti angka stok satu varian di toko. Melempar error kalau gagal, dan pemanggil yang mencatatnya
+- `parseWebhook(body)`: ubah payload pesanan menjadi event standar UIST `MarketplaceEvent` `{ externalShopId, externalEventId, type, orderRef, items }`. Payload yang tidak sesuai dibalas 400
 
 Setiap panggilan ke toko membawa `ShopCredentials` (`externalShopId` dan `accessToken`), seperti API marketplace asli. `verifyWebhook()` (cek signature HMAC) ditambahkan bersama adapter asli.
 
@@ -109,17 +112,44 @@ Adapter dipilih oleh `createAdapterResolver` di `adapters/index.ts`. Untuk proto
   2. Halaman izin memanggil `POST /api/simulator/:marketplace/authorize`. Simulator menerbitkan kode sekali pakai yang berlaku 5 menit dan mengarahkan ke `/marketplace/callback?marketplace=...&code=...`.
   3. Halaman callback mengirim kode ke `POST /api/connections/:marketplace/callback`.
 - Penyederhanaan: tanpa parameter `state` (kedua langkah wajib login UIST), tanpa refresh token (token simulator tidak kedaluwarsa). Waktu kedaluwarsa kode dihitung dengan jam database supaya tidak terpengaruh selisih jam server.
+- ID toko simulator adalah 14 digit acak dari generator kriptografis (`randomInt` di `node:crypto`). Karena webhook belum memakai signature, ID yang tidak berpola dan sulit ditebak inilah yang mempersulit pengiriman pesanan palsu ke toko orang lain.
+- Webhook simulator memakai format sendiri bergaya marketplace (`shop_id`, `event_id`, `event: "order.created" | "order.cancelled"`, `order_sn`, `items[].item_id/model_id/quantity`), didefinisikan di `adapters/simulator/webhook.ts`. Shopee dan Tokopedia simulator memakai format yang sama.
+- Pesanan simulasi (`POST /api/simulator/:marketplace/orders`):
+  1. Simulator mengurangi `sim_items.stock` toko itu dalam satu `UPDATE` yang hanya berhasil kalau stoknya cukup. Kalau kurang, balasannya 409, seperti marketplace asli yang menolak pesanan melebihi stok toko.
+  2. Simulator membuat `order_sn` dan `event_id` acak, lalu mengirim webhook ke `/webhooks/:marketplace` lewat `app.request()`, yaitu fitur Hono untuk memanggil route app sendiri tanpa lewat jaringan. Webhook melewati route, parser, dan error handler yang sama dengan webhook asli, dan tidak perlu environment variable berisi alamat API.
+  3. Fungsi pengirim (`WebhookDelivery`) dibuat di `app.ts` dan diteruskan ke route simulator, jadi test bisa memberi versi sendiri.
+  4. Balasannya `{ orderRef, webhook: { status, body } }`. Pesanan tetap terjadi di marketplace walaupun webhook gagal.
+- Simulator belum bisa membatalkan pesanan (butuh tabel pesanan simulator). Pembatalan diuji lewat webhook langsung.
 
 ## Alur sinkronisasi (prototype)
 
-Semua langkah berjalan langsung di dalam satu request, tanpa antrean job.
+Semua langkah berjalan langsung di dalam satu request, tanpa antrean job. Kodenya ada di `modules/sync/webhook.service.ts` dan `push.service.ts`.
 
-1. Marketplace (atau tombol simulasi) mengirim webhook pesanan baru.
-2. Backend menyimpan event ke `inbound_events`. Kalau pasangan `(connection_id, external_event_id)` sudah ada, unique constraint menolaknya dan event diabaikan (idempotency).
-3. Service inventory, dalam satu transaksi: kunci baris produk (`SELECT ... FOR UPDATE`) atau pakai `UPDATE ... SET stock_on_hand = stock_on_hand + delta RETURNING`, lalu tambahkan baris di `stock_movements`. Stok boleh menjadi negatif.
-4. Untuk setiap listing produk itu di marketplace lain, service sync memanggil `adapter.updateStock()` dengan angka `max(stok, 0)` dan mencatat hasilnya di `sync_logs`.
-5. Kalau gagal, status listing dan log menjadi `failed`. Pengguna bisa menekan "Coba lagi" yang memanggil endpoint retry.
-6. Frontend mengambil ulang data setelah aksi (lewat TanStack Query), tanpa Realtime.
+1. Marketplace (atau tombol simulasi) mengirim webhook ke `POST /webhooks/:marketplace`. `adapter.parseWebhook()` mengubahnya menjadi `MarketplaceEvent`.
+2. Koneksi dicari lewat `(marketplace, external_shop_id)`. Ini satu-satunya query koneksi tanpa filter `user_id`, karena webhook datang tanpa login. Pemilik diambil dari baris itu, dan semua query sesudahnya memfilter `user_id` pemilik. Unique `(marketplace, external_shop_id)` menjamin hasilnya paling banyak satu.
+3. Dalam satu transaksi:
+   - Event disimpan ke `inbound_events` dengan `INSERT ... ON CONFLICT (connection_id, external_event_id) DO NOTHING RETURNING`. Kalau tidak ada baris yang kembali, event itu ganda: transaksi selesai tanpa mengubah stok dan balasannya `duplicate` (idempotency). `ON CONFLICT DO NOTHING` dipakai karena error unique di tengah transaksi akan membatalkan seluruh transaksi. Dua event sama yang datang bersamaan juga aman: insert kedua menunggu yang pertama selesai, lalu tidak menyisipkan apa pun.
+   - Setiap barang dicari listingnya di toko itu. Barang yang belum ditautkan dilewati (`unlinkedItems`).
+   - Jumlah dijumlahkan per produk, lalu produk diproses urut ID supaya dua pesanan bersamaan selalu mengunci baris produk dalam urutan yang sama dan tidak saling menunggu selamanya (deadlock).
+   - `order_created`: `applyStockChange` dengan delta negatif, reason `marketplace_order`, `connection_id` toko, dan `reference` nomor pesanan. Stok boleh menjadi negatif.
+   - `order_cancelled`: yang dikembalikan `min(jumlah di event, stok yang masih tertahan pesanan itu)`. Stok yang tertahan dihitung dari ledger, yaitu jumlah `delta` dengan reason `marketplace_order` atau `order_cancelled` untuk toko dan nomor pesanan yang sama. Pembatalan pesanan yang tidak pernah mengurangi stok, atau pembatalan kedua dengan event ID lain, tidak menaikkan stok.
+   - Kalau ada langkah yang gagal, seluruh transaksi batal, termasuk insert event, dan balasannya 500. Kiriman ulang diproses dari awal.
+4. Setelah commit, stok baru didorong ke listing produk itu di **toko lain**. Toko asal tidak didorong karena marketplace sudah mengubah stoknya sendiri saat pesanan terjadi. Push dijalankan di luar transaksi supaya baris produk tidak terkunci selama menunggu marketplace.
+5. Setiap push memanggil `adapter.updateStock()` dengan `max(stok, 0)`, lalu mencatat hasilnya di listing dan di baris `sync_logs` baru, dalam satu transaksi kecil.
+   - Berhasil: listing `synced`, `last_pushed_stock` diisi, `last_error` dikosongkan.
+   - Gagal: listing `failed` dan `last_error` diisi. `last_pushed_stock` tidak diubah, jadi tetap menunjukkan angka terakhir yang benar-benar sampai.
+   - Pesan dari `AppError` disimpan apa adanya. Error lain diganti pesan umum dan detailnya hanya dicatat di log server.
+   - Satu listing yang gagal tidak menghentikan listing lain dan tidak membuat webhook gagal.
+6. Pengguna bisa menekan "Coba lagi" (`POST /api/listings/:id/retry`). Yang didorong stok terbaru, dan log gagal terakhir listing itu diperbarui (`attempts + 1`).
+7. Sumber perubahan lain juga mendorong stok:
+   - Stok manual (`POST /api/products/:id/stock`) didorong ke semua listing produk itu.
+   - Listing yang baru ditautkan langsung menerima stok UIST.
+8. Frontend mengambil ulang data setelah aksi (lewat TanStack Query), tanpa Realtime.
+
+Keterbatasan yang diterima untuk prototype:
+- Push tidak membawa nomor urut. Kalau dua perubahan untuk produk yang sama terjadi hampir bersamaan, push yang membawa angka lama bisa tiba terakhir. Masalah ini nanti diselesaikan rekonsiliasi berkala.
+- Dua pembatalan dengan event ID berbeda untuk pesanan yang sama, kalau tiba di saat yang persis sama, bisa sama-sama lolos karena jumlah di ledger dihitung sebelum baris produk terkunci.
+- Endpoint webhook publik tanpa signature. Yang menghalangi pesanan palsu hanya ID toko yang acak.
 
 ## Demo mode
 

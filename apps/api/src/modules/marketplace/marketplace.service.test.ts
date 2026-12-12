@@ -156,7 +156,12 @@ describe.skipIf(!dbTestEnv)('marketplace dengan simulator', () => {
       ...kaosM,
     });
     listingId = listing.id;
-    expect(listing).toMatchObject({ syncStatus: 'pending', productId: product.id });
+    // Stok UIST (0) langsung didorong ke barang yang baru ditautkan.
+    expect(listing).toMatchObject({
+      syncStatus: 'synced',
+      lastPushedStock: 0,
+      productId: product.id,
+    });
 
     const items = await listings.listShopItems(db, adapters, owner.id, shopeeId);
     const linked = items.find(

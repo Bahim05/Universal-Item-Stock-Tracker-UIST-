@@ -8,7 +8,11 @@ import type { DbTestEnv } from './test-env';
 // mungkin tersentuh.
 const TEST_EMAIL_PATTERN = /^test\+[a-z0-9]+@uist\.test$/;
 
-const userSchema = z.object({ id: z.uuid(), email: z.string().optional() });
+const userSchema = z.object({
+  id: z.uuid(),
+  email: z.string().optional(),
+  created_at: z.string().optional(),
+});
 const userListSchema = z.object({ users: z.array(userSchema) });
 
 export type TestUser = { id: string; email: string };
@@ -29,16 +33,22 @@ export function createTestUsers(env: DbTestEnv) {
 
   return {
     // Membersihkan pengguna uji yang tertinggal dari run sebelumnya yang
-    // berhenti di tengah jalan.
+    // berhenti di tengah jalan. Hanya akun berumur lebih dari 15 menit:
+    // Vitest menjalankan file test secara paralel, jadi akun yang lebih baru
+    // bisa jadi sedang dipakai file test lain.
     async removeLeftovers() {
       const leftovers: TestUser[] = [];
+      const cutoff = Date.now() - 15 * 60 * 1000;
       for (let page = 1; ; page++) {
         const { users } = userListSchema.parse(
           await authAdmin(config, `/users?page=${page}&per_page=1000`, { method: 'GET' }),
         );
         for (const u of users) {
           const email = u.email?.toLowerCase();
-          if (email && isDeletable(email)) leftovers.push({ id: u.id, email });
+          const createdAt = u.created_at ? Date.parse(u.created_at) : 0;
+          if (email && isDeletable(email) && createdAt < cutoff) {
+            leftovers.push({ id: u.id, email });
+          }
         }
         if (users.length < 1000) break;
       }

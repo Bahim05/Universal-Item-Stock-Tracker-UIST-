@@ -1,7 +1,9 @@
 import type { StockAdjustmentInput } from '@uist/shared';
+import type { AdapterResolver } from '../../adapters/marketplace.adapter';
 import type { Db, Tx } from '../../db/client';
 import type { stockMovements } from '../../db/schema';
 import { notFound } from '../../lib/errors';
+import { pushProductStock } from '../sync/push.service';
 import * as repo from './inventory.repository';
 
 type MovementReason = (typeof stockMovements.$inferInsert)['reason'];
@@ -12,7 +14,7 @@ export type StockChange = {
   // Positif = stok masuk, negatif = stok keluar.
   delta: number;
   reason: MovementReason;
-  // Toko asal kalau perubahan datang dari marketplace (Fase 4).
+  // Toko asal kalau perubahan datang dari marketplace.
   connectionId?: string | null;
   // Nomor pesanan atau catatan pengguna.
   reference?: string | null;
@@ -45,14 +47,18 @@ export async function applyStockChange(tx: Tx, change: StockChange) {
   });
 }
 
-// Stok masuk atau keluar yang dicatat pengguna sendiri.
-export function adjustStock(
+// Stok masuk atau keluar yang dicatat pengguna sendiri. Setelah tersimpan,
+// stok baru didorong ke semua listing produk ini, karena perubahannya tidak
+// berasal dari toko mana pun. Push yang gagal tidak membatalkan perubahan
+// stok; kegagalannya terlihat di status listing.
+export async function adjustStock(
   db: Db,
+  adapters: AdapterResolver,
   userId: string,
   productId: string,
   input: StockAdjustmentInput,
 ) {
-  return db.transaction((tx) =>
+  const movement = await db.transaction((tx) =>
     applyStockChange(tx, {
       userId,
       productId,
@@ -62,6 +68,23 @@ export function adjustStock(
       createdBy: userId,
     }),
   );
+  await pushProductStock(db, adapters, userId, productId);
+  return movement;
+}
+
+// Berapa stok dari satu pesanan yang masih bisa dikembalikan saat pesanan
+// itu dibatalkan, dihitung dari ledger. Pesanan yang tidak pernah
+// mengurangi stok (misalnya masuk sebelum produk ditautkan) atau yang sudah
+// dikembalikan hasilnya 0.
+export async function returnableOrderQuantity(
+  tx: Tx,
+  userId: string,
+  productId: string,
+  connectionId: string,
+  orderRef: string,
+) {
+  const total = await repo.sumOrderDelta(tx, userId, productId, connectionId, orderRef);
+  return Math.max(-total, 0);
 }
 
 // Batas riwayat per paket (history_days) ditambahkan di Fase 5.

@@ -2,6 +2,7 @@ import type { Db } from '../../db/client';
 import type { MarketplaceAdapter } from '../marketplace.adapter';
 import type { SimulatedMarketplace } from './catalog';
 import * as simulator from './simulator.service';
+import { parseSimulatorWebhook } from './webhook';
 
 type SimulatorDeps = { db: Db; webOrigin: string };
 
@@ -17,5 +18,8 @@ export function createSimulatorAdapter(
     getAuthUrl: () => new URL(`/simulator/${marketplace}/izin`, deps.webOrigin).toString(),
     exchangeCode: (code) => simulator.exchangeCode(deps.db, marketplace, code),
     listItems: (shop) => simulator.listItems(deps.db, marketplace, shop),
+    updateStock: (shop, item, quantity) =>
+      simulator.updateStock(deps.db, marketplace, shop, item, quantity),
+    parseWebhook: parseSimulatorWebhook,
   };
 }
