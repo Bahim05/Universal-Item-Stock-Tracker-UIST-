@@ -15,7 +15,7 @@ export function createSimulatorAdapter(
 ): MarketplaceAdapter {
   return {
     // Halaman izin tiruan ada di frontend (dibuat di Fase 7).
-    getAuthUrl: () => new URL(`/simulator/${marketplace}/izin`, deps.webOrigin).toString(),
+    getAuthUrl: () => new URL(`/izin-toko/${marketplace}`, deps.webOrigin).toString(),
     exchangeCode: (code) => simulator.exchangeCode(deps.db, marketplace, code),
     listItems: (shop) => simulator.listItems(deps.db, marketplace, shop),
     updateStock: (shop, item, quantity) =>

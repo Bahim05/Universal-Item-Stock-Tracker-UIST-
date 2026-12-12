@@ -23,6 +23,13 @@ async function ensureShop(db: Db, ownerUserId: string, marketplace: SimulatedMar
   const existing = await repo.findShopByOwner(db, ownerUserId, marketplace);
   if (existing) return existing;
 
+  // Penjual sungguhan biasanya memakai nama usaha yang sama di setiap
+  // marketplace, jadi toko tiruan juga begitu.
+  const names = await repo.findOwnerNames(db, ownerUserId);
+  const shopName =
+    names?.businessName.trim() ||
+    (names?.fullName.trim() ? `Toko ${names.fullName.trim()}` : 'Toko Saya');
+
   return db.transaction(async (tx) => {
     const created = await repo.insertShop(tx, {
       ownerUserId,
@@ -32,7 +39,7 @@ async function ensureShop(db: Db, ownerUserId: string, marketplace: SimulatedMar
       // orang lain sulit dikirim: tidak berpola dan terlalu banyak untuk
       // ditebak satu per satu.
       externalShopId: String(randomInt(10_000_000_000_000, 100_000_000_000_000)),
-      shopName: `Toko Simulator ${MARKETPLACE_LABELS[marketplace]}`,
+      shopName,
     });
     if (!created) {
       // Request lain membuat toko yang sama lebih dulu; pakai yang itu.
@@ -128,6 +135,21 @@ export async function updateStock(
 
 const randomId = (bytes: number) => randomBytes(bytes).toString('hex');
 
+// Nomor pesanan bergaya marketplace: tanggal (YYMMDD, WIB) lalu 8 karakter
+// acak, misalnya 261212A3F09C1B. Tanpa awalan khusus simulator, karena
+// nomor ini tampil di Riwayat Stok.
+function orderNumber() {
+  const date = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: '2-digit',
+    month: '2-digit',
+    day: '2-digit',
+  })
+    .format(new Date())
+    .replaceAll('-', '');
+  return `${date}${randomId(4).toUpperCase()}`;
+}
+
 // Pembeli tiruan memesan satu barang di toko simulator milik penjual ini.
 // Simulator berperan sebagai marketplace: stok tokonya sendiri dikurangi,
 // lalu UIST diberi tahu lewat webhook, persis seperti marketplace asli.
@@ -140,7 +162,7 @@ export async function placeOrder(
 ) {
   const shop = await repo.findShopByOwner(db, ownerUserId, marketplace);
   if (!shop) {
-    throw notFound(`Toko simulator ${MARKETPLACE_LABELS[marketplace]} belum ada. Hubungkan dulu`);
+    throw notFound(`Toko ${MARKETPLACE_LABELS[marketplace]} belum terhubung. Hubungkan dulu`);
   }
 
   const item = { externalItemId: input.externalItemId, externalVariantId: input.externalVariantId };
@@ -157,7 +179,7 @@ export async function placeOrder(
     shop_id: shop.externalShopId,
     event_id: `evt_${randomId(12)}`,
     event: 'order.created',
-    order_sn: `SIM-${randomId(5).toUpperCase()}`,
+    order_sn: orderNumber(),
     items: [
       { item_id: item.externalItemId, model_id: item.externalVariantId, quantity: input.quantity },
     ],

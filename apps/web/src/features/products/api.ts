@@ -12,6 +12,7 @@ import type {
   StockMovement,
 } from '@uist/shared';
 import { api } from '../../lib/api';
+import { LIVE_REFRESH_MS } from '../../lib/query-client';
 
 /*
  * Semua panggilan API untuk produk, kategori, dan stok. Setiap data punya
@@ -43,6 +44,7 @@ export function useProducts() {
   return useQuery({
     queryKey: keys.products,
     queryFn: () => api<ProductListItem[]>('/api/products'),
+    refetchInterval: LIVE_REFRESH_MS,
   });
 }
 
@@ -50,6 +52,7 @@ export function useProduct(id: string) {
   return useQuery({
     queryKey: keys.product(id),
     queryFn: () => api<Product>(`/api/products/${id}`),
+    refetchInterval: LIVE_REFRESH_MS,
   });
 }
 
@@ -57,6 +60,7 @@ export function useProductListings(id: string) {
   return useQuery({
     queryKey: keys.listings(id),
     queryFn: () => api<ProductListing[]>(`/api/products/${id}/listings`),
+    refetchInterval: LIVE_REFRESH_MS,
   });
 }
 
@@ -64,6 +68,7 @@ export function useProductMovements(id: string) {
   return useQuery({
     queryKey: keys.productMovements(id),
     queryFn: () => api<StockMovement[]>(`/api/products/${id}/movements`),
+    refetchInterval: LIVE_REFRESH_MS,
   });
 }
 

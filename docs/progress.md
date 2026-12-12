@@ -93,11 +93,13 @@ Keputusan kecil di jalur demo:
 - **Tanggal filter Riwayat Stok dibaca sebagai hari WIB** (`Asia/Jakarta`).
 - **Tipe balasan API ditambahkan ke `packages/shared`:** `Product`, `ProductListItem`, `Category`, `Connection`, `ProductListing`, `StockMovement`, `StockMovementRow`, `RetryResult`, `SimulatedOrderResult`, dan `movementListQuerySchema`.
 - **Pencarian dan filter kategori di halaman Produk berjalan di browser**, karena daftar produk UMKM kecil dan hasilnya langsung terlihat.
-- **Halaman izin simulator netral dan berlabel simulator,** tanpa logo atau warna merek Shopee dan Tokopedia, supaya tidak meniru merek orang lain.
-- **Panel simulasi pesanan menampilkan hasil sinkron:** stok UIST sebelum dan sesudah (digit berputar setelah jeda 400 ms) dan status toko lain. Datanya diambil ulang dari API setelah pesanan.
+- **Tulisan "simulator" dihapus dari layar penjual (permintaan pemilik proyek).** Penggantinya satu penanda kecil "Mode simulasi" di sidebar dan bar atas HP. Halaman izin tetap bergaya UIST yang netral tanpa logo atau warna merek Shopee dan Tokopedia, supaya tidak meniru merek orang lain. Alamatnya `/izin-toko/:marketplace`.
+- **Pesanan dipindah dari halaman Marketplace ke halaman Simulasi pembeli (`/simulasi`).** Panel hasil sinkron di Marketplace (`OrderSheet`) dihapus, karena penjual tidak memesan barangnya sendiri. Perubahan terlihat di jendela UIST lewat pengambilan data ulang setiap 3 detik dan sorotan limau (`useFlashOnChange`).
+- **Nama toko tiruan memakai nama usaha di profil**, atau `Toko <nama>` kalau nama usaha kosong. Toko yang sudah ada berganti nama setelah `pnpm db:seed`.
+- **Nomor pesanan simulasi bergaya marketplace** (`YYMMDD` WIB lalu 8 karakter heksadesimal), tanpa awalan `SIM-`.
 - **Pesanan dari toko yang sudah diputuskan berlabel "Toko terputus", bukan "Manual".** `connection_id` di ledger menjadi null saat toko diputuskan (`ON DELETE SET NULL`).
 - **`Sheet` memfokuskan kolom isian pertama setelah dibuka.** `showModal()` memfokuskan tombol Tutup karena prop `autoFocus` React tidak menjadi atribut HTML, sehingga Enter menutup panel. Panel tautkan, pesanan, dan stok juga dipasang ulang (`key`) setiap dibuka supaya tidak membawa sisa keadaan lama.
-- **Riwayat Stok diambil ulang setiap 10 detik** dan baris baru disorot limau 1 detik.
+- **Data stok diambil ulang setiap 3 detik** (`LIVE_REFRESH_MS`) di Produk, Detail Produk, Marketplace, Riwayat Stok, dan Simulasi pembeli. TanStack Query berhenti mengambil ulang saat tab tersembunyi.
 - **Halaman awal setelah login dan alamat `/` sementara ke `/produk`**, karena Dasbor belum dibuat. Kembalikan ke `/dasbor` setelah Dasbor selesai.
 
 ## Keputusan kecil selama Fase 6
@@ -146,7 +148,7 @@ Keputusan kecil di jalur demo:
 - **Saran SKU harus sama persis** (peka huruf besar-kecil), dan tidak muncul untuk produk yang sudah punya listing di toko itu.
 - **Katalog simulator berisi 12 varian di Shopee dan 8 barang di Tokopedia.** Isinya kopi, kaos dengan ukuran, kemasan, dan totebag, tanpa merek asli dan tanpa gambar. Lima SKU sama di kedua toko, kopi susu sengaja beda SKU, dan beberapa barang tanpa SKU.
 - **Endpoint simulator selalu aktif.** Penonaktifan di luar demo mode dibahas di Fase 8.
-- **Nama toko simulator `Toko Simulator <Marketplace>`.** Seed Fase 8 bisa memberi nama lain.
+- **Nama toko simulator `Toko Simulator <Marketplace>`.** Diganti nama usaha penjual di Fase 7.
 
 ## Keputusan kecil selama Fase 2
 
@@ -191,6 +193,17 @@ Belum tercatat di dokumen lain.
 - **Paket Pro diberi fitur email = true.** docs/01 tidak menyebut email untuk Pro. Paket yang lebih tinggi dianggap mencakup fitur paket di bawahnya. Disetujui di Fase 5 dan dicatat di docs/06.
 - **NOTICE soal nama constraint terpotong dibiarkan.** PostgreSQL memotong nama constraint unik `listings` ke 63 karakter. Tidak berpengaruh pada perilaku.
 
+## Dibahas sebelum merekam demo
+
+- **Kekhawatiran penonton: "kalau belum tersambung ke marketplace, bisa saja tombol Pesan langsung mengurangi stok di app, tanpa integrasi apa pun."** Rencana awal pemilik proyek: menampilkan halaman Simulasi pembeli sebentar di rekaman sambil berkata "seakan-akan ada pesanan masuk". Perlu diputuskan cara membuktikan bahwa alurnya sungguhan. Bahan diskusi:
+  - Yang sudah nyata di kode: pesanan mengubah stok toko simulasi lebih dulu, lalu webhook dikirim ke endpoint `/webhooks/:marketplace` yang sama dengan marketplace asli, diterjemahkan adapter, dicek idempotency, baru stok UIST berubah dan didorong ke toko lain. Simulator memenuhi interface `MarketplaceAdapter` yang sama dengan adapter Shopee nanti.
+  - Kemungkinan bukti di rekaman: stok toko lain (Tokopedia) ikut berubah, nomor pesanan dari marketplace tercatat di Riwayat Stok, webhook yang sama dikirim dua kali tetapi stok hanya berkurang sekali (idempotency), atau satu slide arsitektur adapter.
+- **Halaman Simulasi pembeli (`/simulasi`) bisa disalahpahami sebagai fitur untuk pembeli.** Pengguna UIST hanya penjual, dan halaman ini hanya menggantikan peran Shopee dan Tokopedia selama demo. Saran yang belum diputuskan:
+  1. Ganti sudut pandang ke sisi marketplace ("Panel demo marketplace", tombol "Kirim pesanan").
+  2. Tampilan dibedakan dari UIST (tanpa logo, warna abu-abu netral).
+  3. Halaman ini tidak ikut direkam; cukup jendela UIST.
+  4. Penanda "Mode simulasi" tidak lagi menjadi tautan ke `/simulasi`.
+
 ## Belum diputuskan
 
 - **Label `//` di atas judul seksi landing page.** Video referensi memakainya, tapi skill impeccable melarang label di atas judul (eyebrow). Diputuskan saat landing page dibangun di Fase 7.
@@ -199,8 +212,11 @@ Belum tercatat di dokumen lain.
 
 ## Catatan untuk sesi berikutnya
 
-- **Hash commit Fase 6 sudah diisi setelah commit dan belum di-commit.** Masukkan ke commit Fase 7.
-- **Lanjutkan Fase 7:** Dasbor, Paket, Akun, landing page, PWA, kelola kategori. Sebelum merekam demo, jalankan `pnpm db:seed`.
+- **Status Fase 7 di akhir sesi ini:** 7a dan jalur demo selesai dan di-commit (`936044c`, `7d018c4`, lalu commit halaman simulasi pembeli). Fase 7 belum selesai, jadi belum ada baris Fase 7 di tabel atas.
+- **Lanjutkan Fase 7 di sesi berikutnya:** Dasbor, Paket, Akun, kelola kategori (ubah nama, hapus) di filter Produk, landing page, PWA. Mulai dengan rencana singkat dan minta persetujuan.
+  - Setelah Dasbor dibuat, kembalikan halaman awal setelah login dan alamat `/` dari `/produk` ke `/dasbor` (`AuthLayout.tsx`, `router.tsx`).
+  - Sebelum merekam: bahas bagian "Dibahas sebelum merekam demo" di atas, lalu jalankan `pnpm db:seed`.
+  - Pengaturan Supabase yang masih perlu diubah pemilik proyek: Site URL ke `http://localhost:5173` dan Redirect URLs `http://localhost:5173/**` (untuk email Daftar dan Lupa password).
   - Pakai komponen di `apps/web/src/components` dan token di `apps/web/src/styles/tokens.css`.
   - Landing page mengikuti urutan seksi di `docs/08-screens.md` dan aturan animasi di docs/07, termasuk seksi muncul sekali 500 ms.
   - Di awal sesi desain, baca `docs/09-product-context.md` dan `docs/references/` karena skill impeccable tidak menemukannya sendiri.

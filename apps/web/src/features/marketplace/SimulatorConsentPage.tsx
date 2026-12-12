@@ -1,11 +1,13 @@
-import { MARKETPLACE_LABELS, marketplaceSchema } from '@uist/shared';
-import { Check, FlaskConical, ShieldCheck } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { MARKETPLACE_LABELS, type Me, marketplaceSchema } from '@uist/shared';
+import { Check, ShieldCheck, Store } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { Logo } from '../../components/Logo';
 import { useToast } from '../../components/Toast';
+import { api } from '../../lib/api';
 import { useSimulatorAllow } from './api';
 
 const permissions = [
@@ -19,14 +21,18 @@ const permissions = [
  * milik Shopee atau Tokopedia, dan penjual login di sana lalu menekan
  * Izinkan. Di simulator, akun UIST sekaligus berperan sebagai akun penjual.
  *
- * Tampilannya sengaja netral dan diberi label simulator, tanpa logo atau
- * warna merek marketplace asli, supaya tidak disangka halaman resmi.
+ * Tampilannya sengaja bergaya UIST yang netral, tanpa logo, warna, atau
+ * tata letak resmi marketplace asli, supaya tidak meniru merek orang lain.
+ * Bahwa ini simulasi dijelaskan oleh penanda "Mode simulasi" di app dan
+ * secara lisan saat demo.
  */
 export function SimulatorConsentPage() {
   const params = useParams();
   const navigate = useNavigate();
   const showToast = useToast();
   const allow = useSimulatorAllow();
+  // Nama toko tiruan sama dengan nama usaha di profil (lihat simulator.service.ts).
+  const me = useQuery({ queryKey: ['me'], queryFn: () => api<Me>('/api/me') });
   const parsed = marketplaceSchema.safeParse(params.marketplace);
 
   if (!parsed.success) {
@@ -58,17 +64,22 @@ export function SimulatorConsentPage() {
 
   return (
     <ConsentFrame>
-      <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 rounded-full bg-pending-soft px-3 py-1 text-caption font-medium text-pending">
-          <FlaskConical size={14} aria-hidden />
-          Simulator {name}, bukan {name} asli
+      <div className="flex items-center gap-3">
+        <span className="flex size-10 items-center justify-center rounded-md bg-green-100 text-green-700">
+          <Store size={20} aria-hidden />
         </span>
+        <div className="min-w-0">
+          <p className="text-caption text-ink-500">Hubungkan toko {name}</p>
+          <p className="truncate text-body font-medium">
+            {me.data?.businessName || me.data?.fullName || 'Toko kamu'}
+          </p>
+        </div>
       </div>
       <div className="flex flex-col gap-2">
         <h1 className="text-heading font-semibold">Izinkan UIST mengakses toko kamu?</h1>
         <p className="text-small text-ink-600">
-          Toko <strong className="font-medium text-ink-900">Toko Simulator {name}</strong> akan
-          terhubung ke UIST. Setelah itu stok barang yang kamu tautkan akan disamakan otomatis.
+          Setelah terhubung, stok barang yang kamu tautkan di {name} akan disamakan otomatis dengan
+          stok UIST.
         </p>
       </div>
       <ul className="flex flex-col gap-3 rounded-md bg-ivory-50 p-4">

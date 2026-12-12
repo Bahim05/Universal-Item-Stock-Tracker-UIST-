@@ -9,6 +9,7 @@ import type {
   SimulateOrderInput,
 } from '@uist/shared';
 import { api } from '../../lib/api';
+import { LIVE_REFRESH_MS } from '../../lib/query-client';
 import { invalidateStock, keys } from '../products/api';
 
 // Panggilan API untuk koneksi toko, barang toko, tautan listing, dan
@@ -25,6 +26,7 @@ export function useShopItems(connectionId: string | undefined) {
     queryKey: shopItemsKey(connectionId ?? ''),
     queryFn: () => api<ShopItem[]>(`/api/connections/${connectionId}/items`),
     enabled: Boolean(connectionId),
+    refetchInterval: LIVE_REFRESH_MS,
   });
 }
 

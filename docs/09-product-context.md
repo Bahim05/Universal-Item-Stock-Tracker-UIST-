@@ -26,7 +26,7 @@ Fokus pada satu pekerjaan, sinkronisasi stok, dengan tampilan sederhana dan harg
 
 - Alur utama: hubungkan toko, tautkan produk, pesanan masuk mengurangi stok induk, stok baru didorong ke toko lain.
 - Penjual memeriksa status sinkron dan menekan "Coba lagi" kalau ada yang gagal.
-- Saat demo, tombol "Simulasikan pesanan" dipakai untuk memperlihatkan sinkronisasi.
+- Saat demo, pesanan dibuat dari halaman Simulasi pembeli di jendela sebelah, dan bahwa marketplace-nya simulasi dijelaskan secara lisan. Layar penjual hanya memberi penanda kecil "Mode simulasi".
 
 ## Kemampuan dan Batasan
 

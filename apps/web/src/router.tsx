@@ -14,6 +14,7 @@ import { MarketplacePage } from './features/marketplace/MarketplacePage';
 import { SimulatorConsentPage } from './features/marketplace/SimulatorConsentPage';
 import { ProductDetailPage } from './features/products/ProductDetailPage';
 import { ProductsPage } from './features/products/ProductsPage';
+import { BuyerSimulationPage } from './features/simulation/BuyerSimulationPage';
 
 // Daftar semua alamat halaman. Halaman di dalam AppLayout wajib login.
 // Alamat memakai bahasa Indonesia supaya sama dengan teks menu.
@@ -66,10 +67,20 @@ export const router = createBrowserRouter([
   // Halaman izin marketplace tiruan. Berdiri sendiri di luar kerangka app,
   // seperti halaman izin milik marketplace asli, tetapi tetap wajib login.
   {
-    path: '/simulator/:marketplace/izin',
+    path: '/izin-toko/:marketplace',
     element: (
       <RequireAuth>
         <SimulatorConsentPage />
+      </RequireAuth>
+    ),
+  },
+  // Simulasi pembeli untuk demo: dibuka di jendela terpisah, di luar
+  // kerangka app, tetapi tetap wajib login (memesan di toko akun ini).
+  {
+    path: '/simulasi',
+    element: (
+      <RequireAuth>
+        <BuyerSimulationPage />
       </RequireAuth>
     ),
   },

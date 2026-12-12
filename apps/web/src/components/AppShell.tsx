@@ -70,14 +70,42 @@ export function AppShell({ plan, onSignOut, children }: AppShellProps) {
     <div className="min-h-dvh md:pl-64">
       <Sidebar plan={plan} onSignOut={onSignOut} />
       {/* Di HP sidebar tidak ada, jadi logo tampil di bar atas. */}
-      <header className="flex h-14 items-center border-b border-line bg-paper px-4 md:hidden">
+      <header className="flex h-14 items-center justify-between border-b border-line bg-paper px-4 md:hidden">
         <Logo />
+        <SimulationBadge />
       </header>
       <main className="mx-auto max-w-[1280px] px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-12">
         {children}
       </main>
       <BottomNav />
     </div>
+  );
+}
+
+/*
+ * Penanda kecil bahwa semua toko di app ini dilayani marketplace simulasi
+ * (adapter Shopee dan Tokopedia asli belum ada). Sengaja tidak mencolok:
+ * saat demo, penjelasannya disampaikan secara lisan. Penanda ini juga
+ * membuka halaman Simulasi pembeli di tab baru, supaya mudah diletakkan
+ * berdampingan dengan UIST saat merekam.
+ */
+function SimulationBadge({ onDark = false }: { onDark?: boolean }) {
+  return (
+    <a
+      href="/simulasi"
+      target="_blank"
+      rel="noreferrer"
+      title="Buka Simulasi pembeli di tab baru"
+      className={cx(
+        'inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-caption transition-colors duration-150',
+        onDark
+          ? 'bg-green-800 text-ink-on-dark hover:text-white'
+          : 'bg-ivory-50 text-ink-500 ring-1 ring-line hover:text-ink-900',
+      )}
+    >
+      <span aria-hidden className="size-1.5 rounded-full bg-lime-400" />
+      Mode simulasi
+    </a>
   );
 }
 
@@ -92,8 +120,9 @@ function Sidebar({ plan, onSignOut }: Omit<AppShellProps, 'children'>) {
     // Cincin fokus hijau sedang hampir tak terlihat di atas hijau tua, jadi di
     // sidebar diganti limau.
     <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-green-900 text-white md:flex [&_:focus-visible]:outline-lime-400">
-      <div className="px-6 pt-6 pb-4">
+      <div className="flex flex-col items-start gap-3 px-6 pt-6 pb-4">
         <Logo tone="onDark" />
+        <SimulationBadge onDark />
       </div>
       <nav aria-label="Menu utama" className="flex-1 overflow-y-auto px-3">
         {sections.map((section) => (

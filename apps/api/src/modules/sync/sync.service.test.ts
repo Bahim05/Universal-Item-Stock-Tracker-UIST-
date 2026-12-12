@@ -410,7 +410,7 @@ describe.skipIf(!dbTestEnv)('sinkronisasi stok', () => {
       quantity: 2,
     });
 
-    expect(order.orderRef).toMatch(/^SIM-/);
+    expect(order.orderRef).toMatch(/^\d{6}[0-9A-F]{8}$/);
     expect(order.webhook).toMatchObject({ status: 200, body: { status: 'processed' } });
     expect(await simStock(owner.id, 'shopee', shopeeRob)).toBe(13);
     expect(await readStock()).toBe(13);

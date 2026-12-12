@@ -9,11 +9,10 @@ import { type Column, ResponsiveTable } from '../../components/ResponsiveTable';
 import { Skeleton } from '../../components/Skeleton';
 import { StatCard } from '../../components/StatCard';
 import { stockLevel } from '../../components/StockNumber';
+import { useFlashOnChange } from '../../lib/use-flash-on-change';
 import { useCategories, useProducts } from './api';
 import { ProductSheet } from './ProductSheet';
 import { ProductThumb, ShopStatuses, StockCell } from './parts';
-
-const ROW_FLASH_MS = 1000;
 
 export function ProductsPage() {
   const products = useProducts();
@@ -24,7 +23,6 @@ export function ProductsPage() {
   const [panelOpen, setPanelOpen] = useState(false);
   // Naik setiap kali panel dibuka, supaya isi form lama tidak terbawa.
   const [formKey, setFormKey] = useState(0);
-  const [flashKeys, setFlashKeys] = useState<ReadonlySet<string>>(new Set());
 
   function openPanel(product: Product | null) {
     setEditing(product);
@@ -45,12 +43,22 @@ export function ProductsPage() {
     setSearchParams({}, { replace: true });
   }, [wantsAdd, setSearchParams]);
 
-  function flash(id: string) {
-    setFlashKeys(new Set([id]));
-    window.setTimeout(() => setFlashKeys(new Set()), ROW_FLASH_MS);
-  }
-
   const list = products.data ?? [];
+
+  // Baris produk yang baru ditambah, diubah, atau stoknya berubah (misalnya
+  // karena pesanan dari marketplace) disorot limau sebentar.
+  const flashRows = useMemo(
+    () =>
+      products.data?.map(
+        (p) =>
+          [
+            p.id,
+            `${p.name}|${p.stockOnHand}|${p.listings.map((l) => l.syncStatus).join(',')}`,
+          ] as const,
+      ),
+    [products.data],
+  );
+  const flashKeys = useFlashOnChange(flashRows);
   const categoryName = useMemo(
     () => new Map((categories.data ?? []).map((c) => [c.id, c.name])),
     [categories.data],
@@ -246,7 +254,6 @@ export function ProductsPage() {
         product={editing}
         formKey={formKey}
         onClose={() => setPanelOpen(false)}
-        onSaved={(saved) => flash(saved.id)}
       />
     </div>
   );

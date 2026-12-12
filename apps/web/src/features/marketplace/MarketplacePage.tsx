@@ -4,7 +4,7 @@ import {
   type ProductListItem,
   type ShopItem,
 } from '@uist/shared';
-import { FlaskConical, Link2, ShoppingBag, Sparkles, Store, Unplug } from 'lucide-react';
+import { Link2, ShoppingBag, Sparkles, Store, Unplug } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Button } from '../../components/Button';
@@ -16,12 +16,12 @@ import { StockNumber } from '../../components/StockNumber';
 import { useToast } from '../../components/Toast';
 import { cx } from '../../lib/cx';
 import { formatDateTime } from '../../lib/format';
+import { useFlashOnChange } from '../../lib/use-flash-on-change';
 import { useConnections, useProducts } from '../products/api';
 import { ActionError } from './ActionError';
 import { useAuthorizeShop, useDisconnectShop, useShopItems } from './api';
 import { itemKey, itemLabel } from './item-label';
 import { LinkSheet } from './LinkSheet';
-import { OrderSheet } from './OrderSheet';
 
 // Marketplace yang dilayani simulator di prototype.
 const SHOPS = ['shopee', 'tokopedia'] as const;
@@ -62,12 +62,6 @@ export function MarketplacePage() {
           selalu disamakan dengan stok UIST.
         </p>
       </header>
-
-      <p className="flex items-start gap-2 rounded-md bg-pending-soft px-4 py-3 text-small text-ink-900">
-        <FlaskConical size={18} aria-hidden className="mt-px shrink-0 text-pending" />
-        Toko di halaman ini adalah simulator untuk demo. Pesanan dan stoknya tiruan, tetapi alurnya
-        sama dengan marketplace asli: izin toko, webhook pesanan, dan pengiriman stok.
-      </p>
 
       {authorize.isError && <ActionError error={authorize.error} />}
 
@@ -202,9 +196,7 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
   const items = useShopItems(connection.id);
   const products = useProducts();
   const [linkItem, setLinkItem] = useState<ShopItem | null>(null);
-  const [orderItem, setOrderItem] = useState<ShopItem | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
-  const [orderOpen, setOrderOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
 
   const productById = useMemo(
@@ -223,11 +215,14 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
     setFormKey((n) => n + 1);
     setLinkOpen(true);
   }
-  function openOrder(item: ShopItem) {
-    setOrderItem(item);
-    setFormKey((n) => n + 1);
-    setOrderOpen(true);
-  }
+
+  // Barang yang stoknya baru berubah (misalnya karena pesanan masuk atau
+  // stok UIST didorong ke toko) disorot limau sebentar.
+  const flashRows = useMemo(
+    () => items.data?.map((i) => [itemKey(i), `${i.stock}|${i.linkedProductId ?? ''}`] as const),
+    [items.data],
+  );
+  const flashKeys = useFlashOnChange(flashRows, connection.id);
 
   const columns: Column<ShopItem>[] = [
     {
@@ -255,7 +250,7 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
       key: 'actions',
       header: 'Aksi',
       align: 'right',
-      cell: (i) => <ItemActions item={i} onLink={() => openLink(i)} onOrder={() => openOrder(i)} />,
+      cell: (i) => <ItemActions item={i} onLink={() => openLink(i)} />,
     },
   ];
 
@@ -303,6 +298,7 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
           columns={columns}
           getKey={itemKey}
           caption={`Barang di ${connection.shopName}`}
+          flashKeys={flashKeys}
           renderCard={(i) => (
             <div className="flex flex-col gap-3">
               <div className="flex items-start justify-between gap-3">
@@ -316,7 +312,7 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
                 </div>
               </div>
               <LinkStatus item={i} productById={productById} />
-              <ItemActions item={i} onLink={() => openLink(i)} onOrder={() => openOrder(i)} />
+              <ItemActions item={i} onLink={() => openLink(i)} />
             </div>
           )}
           empty={<p className="p-6 text-small text-ink-500">Toko ini belum punya barang.</p>}
@@ -324,7 +320,7 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
       )}
 
       {/* key baru setiap kali dibuka: panel mulai dari keadaan bersih,
-          tanpa sisa pilihan atau hasil pesanan sebelumnya. */}
+          tanpa sisa pilihan sebelumnya. */}
       <LinkSheet
         key={`link-${formKey}`}
         open={linkOpen}
@@ -334,17 +330,6 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
         products={products.data ?? []}
         linkedProductIds={linkedProductIds}
         onClose={() => setLinkOpen(false)}
-      />
-      <OrderSheet
-        key={`order-${formKey}`}
-        open={orderOpen}
-        formKey={formKey}
-        connection={connection}
-        item={orderItem}
-        product={
-          orderItem?.linkedProductId ? (productById.get(orderItem.linkedProductId) ?? null) : null
-        }
-        onClose={() => setOrderOpen(false)}
       />
     </section>
   );
@@ -380,31 +365,14 @@ function LinkStatus({
   return <span className="text-small text-ink-500">Belum tertaut</span>;
 }
 
-function ItemActions({
-  item,
-  onLink,
-  onOrder,
-}: {
-  item: ShopItem;
-  onLink: () => void;
-  onOrder: () => void;
-}) {
+// Pesanan tidak dibuat dari sini: penjual tidak memesan barangnya sendiri.
+// Untuk demo, pesanan dibuat dari halaman Simulasi pembeli (/simulasi).
+function ItemActions({ item, onLink }: { item: ShopItem; onLink: () => void }) {
+  if (item.linkedProductId) return null;
   return (
-    <div className="flex flex-wrap justify-end gap-2 md:flex-nowrap">
-      {!item.linkedProductId && (
-        <Button size="sm" variant="outline" icon={Link2} onClick={onLink}>
-          Tautkan
-        </Button>
-      )}
-      <Button
-        size="sm"
-        variant="outline"
-        icon={ShoppingBag}
-        onClick={onOrder}
-        disabled={item.stock <= 0}
-        title={item.stock <= 0 ? 'Stok di toko habis' : undefined}
-      >
-        Simulasikan pesanan
+    <div className="flex justify-end">
+      <Button size="sm" variant="outline" icon={Link2} onClick={onLink}>
+        Tautkan
       </Button>
     </div>
   );

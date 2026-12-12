@@ -32,7 +32,6 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 - Total produk, jumlah stok menipis, jumlah listing yang gagal sinkron
 - Daftar listing yang gagal sinkron, dengan tombol "Coba lagi"
 - Aktivitas stok terbaru (mengikuti batas history_days paket)
-- Tombol cepat "Simulasikan pesanan"
 
 ### Produk
 - Tabel: SKU, nama, kategori, stok, ikon toko yang sudah tertaut
@@ -61,13 +60,19 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 - Kartu Shopee dan Tokopedia: tombol Hubungkan atau Putuskan
 - Daftar barang di tiap toko, dengan saran pencocokan SKU dan tombol Tautkan
 - Peringatan saat menautkan: stok di marketplace akan diganti dengan stok UIST
-- Tombol "Simulasikan pesanan" per barang (untuk demo). Setelah pesanan, panel menampilkan stok UIST sebelum dan sesudah serta status toko lain
+- Tidak ada tombol pesanan di sini: pesanan dibuat dari halaman Simulasi pembeli
 - Kalau kuota habis (403 `QUOTA_EXCEEDED`), pesan error disertai tautan ke halaman Paket
 
 ### Halaman izin simulator
-- Alamat `/simulator/:marketplace/izin`, di luar kerangka app tetapi wajib login
+- Alamat `/izin-toko/:marketplace`, di luar kerangka app tetapi wajib login
 - Meniru alur layar izin marketplace (izinkan atau tolak, daftar akses), lalu kembali ke `/marketplace/callback`
-- Tampilan netral dengan label "Simulator Shopee, bukan Shopee asli", tanpa logo atau warna merek marketplace asli
+- Tampilan bergaya UIST yang netral, tanpa logo, warna, atau tata letak resmi marketplace asli, dan tanpa tulisan "simulator". Menampilkan nama usaha penjual sebagai nama toko
+
+### Simulasi pembeli (khusus demo)
+- Alamat `/simulasi`, di luar kerangka app tetapi wajib login, dibuka lewat penanda "Mode simulasi"
+- Dua kolom (Shopee dan Tokopedia): barang di tiap toko, stok toko, kolom jumlah, tombol Pesan
+- Daftar pesanan terakhir, dengan keterangan kalau barangnya belum tertaut ke UIST
+- Dipakai di jendela sebelah UIST saat merekam
 
 ### Paket
 - Paket aktif dan kuota terpakai

@@ -17,7 +17,7 @@ import {
   ShoppingBag,
   SlidersHorizontal,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '../../components/Button';
 import { SelectField, TextField } from '../../components/Field';
@@ -27,13 +27,10 @@ import { Skeleton } from '../../components/Skeleton';
 import { api } from '../../lib/api';
 import { cx } from '../../lib/cx';
 import { formatDelta, formatNumber, formatWhen } from '../../lib/format';
+import { LIVE_REFRESH_MS } from '../../lib/query-client';
+import { useFlashOnChange } from '../../lib/use-flash-on-change';
 import { useProducts } from '../products/api';
 import { movementSource } from './movement-source';
-
-// Riwayat diambil ulang berkala, supaya pesanan yang masuk dari toko
-// terlihat tanpa memuat ulang halaman (misalnya saat demo di dua jendela).
-const REFRESH_MS = 10_000;
-const ROW_FLASH_MS = 1000;
 
 type Filters = { productId: string; reason: '' | StockMovementReason; from: string; to: string };
 const emptyFilters: Filters = { productId: '', reason: '', from: '', to: '' };
@@ -69,31 +66,21 @@ export function HistoryPage() {
   const movements = useQuery({
     queryKey: ['movements', filters],
     queryFn: () => api<StockMovementRow[]>(`/api/movements${toQuery(filters)}`),
-    refetchInterval: REFRESH_MS,
+    // Diambil ulang berkala, supaya pesanan dari toko langsung terlihat.
+    refetchInterval: LIVE_REFRESH_MS,
     // Saat filter berganti, daftar lama tetap tampil sampai yang baru datang.
     placeholderData: keepPreviousData,
   });
 
-  // Baris yang belum pernah terlihat sebelumnya diberi sorotan limau
-  // (docs/07). Pemuatan pertama dan pergantian filter tidak disorot.
-  const seen = useRef<Set<string> | null>(null);
-  const lastFilters = useRef(filters);
-  const [flashKeys, setFlashKeys] = useState<ReadonlySet<string>>(new Set());
-  useEffect(() => {
-    const rows = movements.data;
-    if (!rows || movements.isPlaceholderData) return;
-    const ids = rows.map((m) => m.id);
-    const filtersChanged = lastFilters.current !== filters;
-    lastFilters.current = filters;
-    if (seen.current && !filtersChanged) {
-      const fresh = ids.filter((id) => !seen.current?.has(id));
-      if (fresh.length > 0) {
-        setFlashKeys(new Set(fresh));
-        window.setTimeout(() => setFlashKeys(new Set()), ROW_FLASH_MS);
-      }
-    }
-    seen.current = new Set(ids);
-  }, [movements.data, movements.isPlaceholderData, filters]);
+  // Baris baru diberi sorotan limau (docs/07). Pemuatan pertama dan
+  // pergantian filter tidak disorot. Selama daftar lama masih tampil
+  // menunggu hasil filter baru, tidak ada yang dibandingkan.
+  const flashRows = useMemo(
+    () =>
+      movements.isPlaceholderData ? undefined : movements.data?.map((m) => [m.id, ''] as const),
+    [movements.data, movements.isPlaceholderData],
+  );
+  const flashKeys = useFlashOnChange(flashRows, JSON.stringify(filters));
 
   const historyDays = billing.data?.plan.historyDays;
   const hasFilter = Object.values(filters).some(Boolean);

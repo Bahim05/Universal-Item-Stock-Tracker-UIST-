@@ -1,6 +1,6 @@
 import { and, asc, eq, gt, gte, sql } from 'drizzle-orm';
 import type { Db, Tx } from '../../db/client';
-import { simItems, simShops } from '../../db/schema';
+import { profiles, simItems, simShops } from '../../db/schema';
 import type { ItemRef } from '../marketplace.adapter';
 import type { SimulatedMarketplace } from './catalog';
 
@@ -17,6 +17,17 @@ export async function findShopByOwner(
     .select()
     .from(simShops)
     .where(and(eq(simShops.ownerUserId, ownerUserId), eq(simShops.marketplace, marketplace)));
+  return row;
+}
+
+// Nama usaha penjual, dipakai sebagai nama toko tiruan. Di marketplace asli
+// nama toko diisi penjual sendiri; di simulator, akun UIST sekaligus akun
+// penjual, jadi namanya diambil dari profil.
+export async function findOwnerNames(db: Db | Tx, ownerUserId: string) {
+  const [row] = await db
+    .select({ businessName: profiles.businessName, fullName: profiles.fullName })
+    .from(profiles)
+    .where(eq(profiles.id, ownerUserId));
   return row;
 }
 

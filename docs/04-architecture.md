@@ -80,7 +80,7 @@ Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token S
 | `DELETE /api/listings/:id` | Melepas tautan listing |
 | `POST /api/listings/:id/retry` | Tombol "Coba lagi": mendorong stok terbaru ke listing berstatus `failed`. Listing dengan status lain dibalas 409. Balasannya `{ id, syncStatus, lastPushedStock, lastError }`, tetap 200 walaupun gagal lagi |
 | `POST /api/simulator/:marketplace/authorize` | Milik marketplace tiruan: penjual menekan "Izinkan", balasannya alamat callback berisi kode |
-| `POST /api/simulator/:marketplace/orders` | Milik marketplace tiruan: pembeli tiruan memesan `{ externalItemId, externalVariantId, quantity }`. Dipakai tombol "Simulasikan pesanan masuk" |
+| `POST /api/simulator/:marketplace/orders` | Milik marketplace tiruan: pembeli tiruan memesan `{ externalItemId, externalVariantId, quantity }`. Dipakai halaman Simulasi pembeli (`/simulasi`) |
 | `POST /webhooks/:marketplace` | Tanpa login. Webhook pesanan dari marketplace. Balasannya `{ status: "processed", changedProducts, unlinkedItems }` atau `{ status: "duplicate" }`; toko yang tidak terhubung dibalas 404, payload yang salah 400. Body di atas 64 KB dibalas 413 sebelum dibaca (`bodyLimit` bawaan Hono), dan satu event paling banyak berisi 100 barang |
 
 ## Modul
@@ -113,7 +113,7 @@ Adapter dipilih oleh `createAdapterResolver` di `adapters/index.ts`. Untuk proto
 - Simulator berperan sebagai server marketplace. Isi tokonya disimpan di tabel `sim_shops` dan `sim_items` (lihat [05-database.md](05-database.md)), jadi tetap ada setelah server restart. Hanya kode di `adapters/simulator/` yang membaca tabel itu.
 - Toko tiruan dibuat sekali per pengguna per marketplace saat pertama kali diizinkan, dengan isi dari `adapters/simulator/catalog.ts`. Menghubungkan ulang memakai toko yang sama dengan token baru.
 - Alur hubungkan toko meniru OAuth:
-  1. Frontend meminta `POST /api/connections/:marketplace/authorize` dan membuka halaman izin tiruan `/simulator/:marketplace/izin`.
+  1. Frontend meminta `POST /api/connections/:marketplace/authorize` dan membuka halaman izin tiruan `/izin-toko/:marketplace`.
   2. Halaman izin memanggil `POST /api/simulator/:marketplace/authorize`. Simulator menerbitkan kode sekali pakai yang berlaku 5 menit dan mengarahkan ke `/marketplace/callback?marketplace=...&code=...`.
   3. Halaman callback mengirim kode ke `POST /api/connections/:marketplace/callback`.
 - Penyederhanaan: tanpa parameter `state` (kedua langkah wajib login UIST), tanpa refresh token (token simulator tidak kedaluwarsa). Waktu kedaluwarsa kode dihitung dengan jam database supaya tidak terpengaruh selisih jam server.
@@ -121,7 +121,7 @@ Adapter dipilih oleh `createAdapterResolver` di `adapters/index.ts`. Untuk proto
 - Webhook simulator memakai format sendiri bergaya marketplace (`shop_id`, `event_id`, `event: "order.created" | "order.cancelled"`, `order_sn`, `items[].item_id/model_id/quantity`), didefinisikan di `adapters/simulator/webhook.ts`. Shopee dan Tokopedia simulator memakai format yang sama.
 - Pesanan simulasi (`POST /api/simulator/:marketplace/orders`):
   1. Simulator mengurangi `sim_items.stock` toko itu dalam satu `UPDATE` yang hanya berhasil kalau stoknya cukup. Kalau kurang, balasannya 409, seperti marketplace asli yang menolak pesanan melebihi stok toko.
-  2. Simulator membuat `order_sn` dan `event_id` acak, lalu mengirim webhook ke `/webhooks/:marketplace` lewat `app.request()`, yaitu fitur Hono untuk memanggil route app sendiri tanpa lewat jaringan. Webhook melewati route, parser, dan error handler yang sama dengan webhook asli, dan tidak perlu environment variable berisi alamat API.
+  2. Simulator membuat `order_sn` bergaya marketplace (tanggal WIB `YYMMDD` lalu 8 karakter acak, tanpa awalan khusus simulator karena tampil di Riwayat Stok) dan `event_id` acak, lalu mengirim webhook ke `/webhooks/:marketplace` lewat `app.request()`, yaitu fitur Hono untuk memanggil route app sendiri tanpa lewat jaringan. Webhook melewati route, parser, dan error handler yang sama dengan webhook asli, dan tidak perlu environment variable berisi alamat API.
   3. Fungsi pengirim (`WebhookDelivery`) dibuat di `app.ts` dan diteruskan ke route simulator, jadi test bisa memberi versi sendiri.
   4. Balasannya `{ orderRef, webhook: { status, body } }`. Pesanan tetap terjadi di marketplace walaupun webhook gagal.
 - Simulator belum bisa membatalkan pesanan (butuh tabel pesanan simulator). Pembatalan diuji lewat webhook langsung.
@@ -161,8 +161,12 @@ Keterbatasan yang diterima untuk prototype:
 - `pnpm db:seed` mengisi akun demo lewat `apps/api/src/db/demo-data.ts`: 5 kategori, 10 produk, toko Shopee dan Tokopedia simulator yang sudah terhubung, 7 produk tertaut, dan riwayat stok (stok manual serta pesanan simulasi). Semua dibuat lewat service yang sama dengan app, jadi stok UIST, stok toko simulator, dan ledger selalu konsisten.
 - Setiap kali seed dijalankan, data akun demo dikosongkan lalu dibuat ulang, supaya rekaman dan presentasi selalu mulai dari keadaan yang sama. Akun lain tidak disentuh.
 - Gambar contoh produk belum ada (menyusul di Fase 8).
-- Tombol "Hubungkan" membuka halaman izin tiruan yang meniru alur otorisasi marketplace (lihat bagian Simulator). Tampilannya netral dan berlabel simulator, tanpa logo atau warna merek marketplace asli.
-- Tombol "Simulasikan pesanan masuk" mengirim webhook dari simulator ke endpoint webhook yang sama, sehingga alur sinkronisasi yang berjalan sama dengan alur asli.
+- Layar penjual tidak menampilkan tulisan "simulator". Satu-satunya penanda adalah label kecil "Mode simulasi" di sidebar (dan bar atas HP), yang juga membuka halaman Simulasi pembeli di tab baru. Saat demo, bahwa marketplace-nya simulasi dijelaskan secara lisan.
+- Nama toko tiruan sama dengan nama usaha di profil penjual, seperti penjual sungguhan yang memakai nama sama di setiap marketplace.
+- Tombol "Hubungkan" membuka halaman izin tiruan (`/izin-toko/:marketplace`) yang meniru alur otorisasi marketplace (lihat bagian Simulator). Tampilannya bergaya UIST yang netral, tanpa logo, warna, atau tata letak resmi marketplace asli.
+- Pesanan dibuat dari halaman Simulasi pembeli (`/simulasi`), di luar kerangka app, yang berperan sebagai pembeli di Shopee dan Tokopedia. Penjual tidak memesan barangnya sendiri dari dalam app. Saat merekam, halaman ini dibuka di jendela sebelah UIST.
+- Pesanan mengirim webhook dari simulator ke endpoint webhook yang sama, sehingga alur sinkronisasi yang berjalan sama dengan alur asli.
+- Halaman Produk, Detail Produk, Marketplace, dan Riwayat Stok mengambil data ulang setiap 3 detik, dan baris yang berubah disorot limau, supaya pesanan dari jendela sebelah langsung terlihat.
 
 ## Hosting
 

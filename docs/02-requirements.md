@@ -20,7 +20,7 @@ UIST dibangun sebagai prototype untuk demo tugas dan portofolio. Prinsipnya: yan
 | FR-10 | Riwayat stok: perubahan, waktu, sumber (manual atau marketplace). Paket dengan batas riwayat hanya menyembunyikan data lama di tampilan, data tidak dihapus |
 | FR-11 | Monitoring sinkronisasi: status berhasil atau gagal per listing, dengan tombol coba lagi |
 | FR-12 | Paket: lihat paket, kuota terpakai, upgrade (disimulasikan dengan mengganti paket di profil, tanpa pembayaran) |
-| FR-13 | Demo mode: marketplace simulator, data seed, dan tombol "Simulasikan pesanan masuk" |
+| FR-13 | Demo mode: marketplace simulasi, data seed, dan halaman Simulasi pembeli (`/simulasi`) untuk membuat pesanan masuk |
 
 ### Aturan stok
 
