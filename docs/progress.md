@@ -39,6 +39,7 @@ Pengecekan Fase 2: 18 test lolos dan uji coba manual endpoint produk, kategori, 
 - **Error push yang bukan `AppError` diganti pesan umum** "Gagal menghubungi marketplace. Coba lagi nanti", dan detailnya hanya di `console.error`, supaya `last_error` yang terlihat penjual tidak berisi detail teknis.
 - **ID toko simulator yang sudah ada tidak diubah.** Aturan 14 digit hanya berlaku untuk toko yang dibuat sesudah Fase 4. Saat ini belum ada toko simulator di database.
 - **Jumlah pesanan simulasi dibatasi 1 sampai 100 per pesanan.**
+- **Batas webhook ditambahkan setelah commit Fase 4, dari temuan review keamanan otomatis** (commit `fix:` terpisah). Body di atas 64 KB dibalas 413 oleh `bodyLimit` bawaan Hono sebelum dibaca, dan satu event paling banyak berisi 100 barang. Alasannya: endpoint webhook publik, body disimpan utuh di `inbound_events.payload`, dan setiap barang memicu query di dalam satu transaksi. Saran lain dari review itu (signature HMAC, rate limit) tidak diambil, sesuai keputusan menunda verifikasi signature.
 
 ## Keputusan kecil selama Fase 3
 

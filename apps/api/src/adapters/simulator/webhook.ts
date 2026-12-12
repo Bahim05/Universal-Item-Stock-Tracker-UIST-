@@ -20,7 +20,10 @@ export const simulatorWebhookSchema = z.object({
         quantity: z.number().int().min(1).max(1_000_000),
       }),
     )
-    .min(1),
+    .min(1)
+    // Setiap barang memicu query di dalam satu transaksi, jadi jumlahnya
+    // dibatasi supaya satu webhook tidak bisa membebani database.
+    .max(100),
 });
 
 export type SimulatorWebhookPayload = z.infer<typeof simulatorWebhookSchema>;

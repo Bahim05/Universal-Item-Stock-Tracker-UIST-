@@ -76,7 +76,7 @@ Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token S
 | `POST /api/listings/:id/retry` | Tombol "Coba lagi": mendorong stok terbaru ke listing berstatus `failed`. Listing dengan status lain dibalas 409. Balasannya `{ id, syncStatus, lastPushedStock, lastError }`, tetap 200 walaupun gagal lagi |
 | `POST /api/simulator/:marketplace/authorize` | Milik marketplace tiruan: penjual menekan "Izinkan", balasannya alamat callback berisi kode |
 | `POST /api/simulator/:marketplace/orders` | Milik marketplace tiruan: pembeli tiruan memesan `{ externalItemId, externalVariantId, quantity }`. Dipakai tombol "Simulasikan pesanan masuk" |
-| `POST /webhooks/:marketplace` | Tanpa login. Webhook pesanan dari marketplace. Balasannya `{ status: "processed", changedProducts, unlinkedItems }` atau `{ status: "duplicate" }`; toko yang tidak terhubung dibalas 404, payload yang salah 400 |
+| `POST /webhooks/:marketplace` | Tanpa login. Webhook pesanan dari marketplace. Balasannya `{ status: "processed", changedProducts, unlinkedItems }` atau `{ status: "duplicate" }`; toko yang tidak terhubung dibalas 404, payload yang salah 400. Body di atas 64 KB dibalas 413 sebelum dibaca (`bodyLimit` bawaan Hono), dan satu event paling banyak berisi 100 barang |
 
 ## Modul
 
