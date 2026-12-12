@@ -48,9 +48,30 @@ Pengecekan Fase 3: 27 test lolos, termasuk 9 test marketplace yang memakai datab
 
 Pengecekan Fase 2: 18 test lolos dan uji coba manual endpoint produk, kategori, dan stok sesuai.
 
-## Fase 7 berjalan (belum di-commit): 7a dan jalur demo
+## Fase 7 berjalan: 7a, jalur demo, 7c, dan 7d
 
-Yang sudah selesai: 7a (login, router, rute wajib login) dan jalur demo (data demo lewat seed, Produk dan Detail Produk dengan data asli, Marketplace, Riwayat Stok). Yang belum: Dasbor, Paket, Akun, landing page, PWA, dan kelola kategori (ubah nama, hapus) di filter Produk.
+Yang sudah selesai: 7a (login, router, rute wajib login), jalur demo (data demo lewat seed, Produk dan Detail Produk dengan data asli, Marketplace, Riwayat Stok), 7c (Dasbor), dan 7d (Paket, Akun, kelola kategori di filter Produk). Yang belum: landing page dan PWA (7e).
+
+Pengecekan 7c dan 7d: `pnpm lint`, `pnpm typecheck`, 51 test (2 test baru di `dashboard.service.test.ts`: hitungan produk, stok menipis, dan listing gagal hanya milik sendiri; aktivitas terbaru mengikuti `history_days` dan dibatasi 8 baris), build web, dan detector impeccable lolos. Test dijalankan dua kali berturut-turut dan lolos keduanya.
+- Uji di browser dengan pengguna uji sementara berisi data demo dan satu listing yang dibuat gagal (dihapus sesudahnya), di 1440 px dan 375 px:
+  - Masuk langsung ke Dasbor. Tombol "Coba lagi" di Dasbor membuat Gagal sinkron 1 menjadi 0, dan kartu gelap pindah ke Total produk.
+  - Paket: upgrade ke Starter mengubah sidebar menjadi "7 dari 50". Pindah ke Gratis lewat dialog konfirmasi.
+  - Akun: nama usaha kosong ditolak "Nama usaha wajib diisi", lalu tersimpan.
+  - Kelola kategori: nama yang sudah dipakai ditolak, ubah nama berhasil, hapus kategori yang sedang difilter membuat filter kembali ke semua dan produknya menjadi tanpa kategori.
+  - Di HP, kartu Aktivitas sempat melebar keluar layar. Sudah diperbaiki (`grid-cols-1`).
+- Yang belum dicek: Esc pertama setelah menghapus kategori tidak menutup panel, Esc kedua menutupnya. Kemungkinan aturan close watcher Chrome saat dua dialog dibuka tanpa klik pengguna di antaranya (terjadi dengan klik otomatis). Perlu dicoba dengan klik sungguhan.
+
+Keputusan kecil di 7c dan 7d:
+- **Dasbor punya endpoint sendiri `GET /api/dashboard`** di modul `dashboard`, bukan gabungan beberapa endpoint di frontend, supaya listing gagal tidak perlu endpoint daftar baru dan satu refresh 3 detik cukup satu request. Aktivitas terbaru memanggil `listAllMovements` dari service inventory dengan `limit` 8, jadi batas `history_days` tidak bisa terlewat.
+- **Endpoint daftar `sync_logs` tetap tidak dibuat.** Dasbor cukup membaca status `failed` di `listings`.
+- **Test API dijalankan satu file per satu (`fileParallelism: false`).** Dengan lima file test yang memakai database, pool 5 koneksi per file melewati batas 15 klien session pooler Supabase (`EMAXCONNSESSION`). Lama `pnpm test` naik dari sekitar 30 menjadi 80 detik.
+- **Tampilan baris riwayat dipindah ke `features/history/movement-parts.tsx`** supaya Riwayat Stok dan Dasbor memakai komponen yang sama.
+- **Paket Starter ditonjolkan (kartu gelap, label "Disarankan")** sebagai paket berbayar termurah. Tanpa label "paling populer" karena belum ada data pengguna.
+- **Fitur paket yang belum dibuat diberi tanda "menyusul"** (notifikasi email dan WhatsApp, impor seluruh toko, laporan penjualan).
+- **Kuota penuh memakai warna peringatan, bukan merah**, karena bukan error.
+- **"Kelola kategori…" adalah pilihan terakhir di `<select>` filter.** Memilihnya membuka panel tanpa mengubah filter. Kategori baru tetap dibuat dari form produk.
+- **Form Akun mewajibkan nama dan nama usaha** (`profileUpdateSchema.required()`). Mengubah nama usaha tidak mengganti nama toko simulasi yang sudah terhubung.
+- **`PlaceholderPage` dihapus** karena semua menu sudah punya halaman.
 
 Pengecekan jalur demo: `pnpm lint`, `pnpm typecheck`, 49 test (1 test baru: Riwayat Stok semua produk hanya berisi milik sendiri dan filternya bekerja, ditambah pengecekan `history_days` untuk endpoint baru di test kuota), build web, dan detector impeccable lolos.
 - `pnpm db:seed` dijalankan dua kali berturut-turut. Hasil dicek langsung di database: di setiap listing, stok UIST sama dengan stok toko simulator dan statusnya `synced`. Ledger berisi 10 stok awal, 1 stok masuk, 1 stok keluar, dan 3 pesanan.
@@ -100,7 +121,7 @@ Keputusan kecil di jalur demo:
 - **Pesanan dari toko yang sudah diputuskan berlabel "Toko terputus", bukan "Manual".** `connection_id` di ledger menjadi null saat toko diputuskan (`ON DELETE SET NULL`).
 - **`Sheet` memfokuskan kolom isian pertama setelah dibuka.** `showModal()` memfokuskan tombol Tutup karena prop `autoFocus` React tidak menjadi atribut HTML, sehingga Enter menutup panel. Panel tautkan, pesanan, dan stok juga dipasang ulang (`key`) setiap dibuka supaya tidak membawa sisa keadaan lama.
 - **Data stok diambil ulang setiap 3 detik** (`LIVE_REFRESH_MS`) di Produk, Detail Produk, Marketplace, Riwayat Stok, dan Simulasi pembeli. TanStack Query berhenti mengambil ulang saat tab tersembunyi.
-- **Halaman awal setelah login dan alamat `/` sementara ke `/produk`**, karena Dasbor belum dibuat. Kembalikan ke `/dasbor` setelah Dasbor selesai.
+- **Halaman awal setelah login dan alamat `/` sementara ke `/produk`**, karena Dasbor belum dibuat. Sudah dikembalikan ke `/dasbor` di 7c.
 
 ## Keputusan kecil selama Fase 6
 
@@ -212,14 +233,16 @@ Belum tercatat di dokumen lain.
 
 ## Catatan untuk sesi berikutnya
 
-- **Status Fase 7 di akhir sesi ini:** 7a dan jalur demo selesai dan di-commit (`936044c`, `7d018c4`, lalu commit halaman simulasi pembeli). Fase 7 belum selesai, jadi belum ada baris Fase 7 di tabel atas.
-- **Lanjutkan Fase 7 di sesi berikutnya:** Dasbor, Paket, Akun, kelola kategori (ubah nama, hapus) di filter Produk, landing page, PWA. Mulai dengan rencana singkat dan minta persetujuan.
-  - Setelah Dasbor dibuat, kembalikan halaman awal setelah login dan alamat `/` dari `/produk` ke `/dasbor` (`AuthLayout.tsx`, `router.tsx`).
+- **Status Fase 7 di akhir sesi ini:** 7a, jalur demo, 7c (Dasbor), dan 7d (Paket, Akun, kelola kategori) selesai. Fase 7 belum selesai, jadi belum ada baris Fase 7 di tabel atas.
+- **Lanjutkan Fase 7 di sesi berikutnya: 7e, landing page dan PWA.** Mulai dengan rencana singkat dan minta persetujuan.
+  - Alamat `/` masih diarahkan ke `/dasbor`. Ganti dengan landing page di `router.tsx`.
+  - Putuskan label `//` di atas judul seksi landing page (lihat "Belum diputuskan").
   - Sebelum merekam: bahas bagian "Dibahas sebelum merekam demo" di atas, lalu jalankan `pnpm db:seed`.
   - Pengaturan Supabase yang masih perlu diubah pemilik proyek: Site URL ke `http://localhost:5173` dan Redirect URLs `http://localhost:5173/**` (untuk email Daftar dan Lupa password).
   - Pakai komponen di `apps/web/src/components` dan token di `apps/web/src/styles/tokens.css`.
   - Landing page mengikuti urutan seksi di `docs/08-screens.md` dan aturan animasi di docs/07, termasuk seksi muncul sekali 500 ms.
   - Di awal sesi desain, baca `docs/09-product-context.md` dan `docs/references/` karena skill impeccable tidak menemukannya sendiri.
+  - Detector impeccable dijalankan lewat `scripts/impeccable detect <folder>` di folder skill impeccable. Untuk file `.tsx` hanya aturan regex yang berjalan.
 - **Pegangan untuk Fase 7:** layar tautkan produk wajib memberi tahu bahwa stok di marketplace akan diganti stok UIST (dicatat di docs/06).
   - Error 403 dengan `code: "QUOTA_EXCEEDED"` (konstanta `QUOTA_EXCEEDED` di `@uist/shared`) menampilkan tombol upgrade.
   - Tombol ganti paket diberi label simulasi tanpa pembayaran.

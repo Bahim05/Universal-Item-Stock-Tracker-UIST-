@@ -29,14 +29,15 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 ## Di dalam app (menu samping)
 
 ### Dasbor
-- Total produk, jumlah stok menipis, jumlah listing yang gagal sinkron
+- Halaman awal setelah login (`/dasbor`), datanya dari `GET /api/dashboard`
+- Total produk, jumlah stok menipis, jumlah listing yang gagal sinkron. Kartu gelap untuk Gagal sinkron kalau ada, selain itu Total produk
 - Daftar listing yang gagal sinkron, dengan tombol "Coba lagi"
-- Aktivitas stok terbaru (mengikuti batas history_days paket)
+- Aktivitas stok terbaru, 8 baris (mengikuti batas history_days paket), dengan tautan ke Riwayat Stok
 
 ### Produk
 - Tabel: SKU, nama, kategori, stok, ikon toko yang sudah tertaut
 - Pencarian dan filter kategori
-- Menu kecil "Kelola kategori" di dropdown filter (ubah nama, hapus)
+- Pilihan "Kelola kategori…" di akhir dropdown filter membuka panel ubah nama dan hapus kategori
 - Tombol "Tambah produk"
 
 ### Detail Produk
@@ -75,12 +76,12 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 - Dipakai di jendela sebelah UIST saat merekam
 
 ### Paket
-- Paket aktif dan kuota terpakai
-- Empat kartu paket
-- Tombol upgrade berlabel "Simulasi upgrade, belum ada pembayaran"
+- Paket aktif dan kuota terpakai (produk tertaut dan toko), kuota penuh berwarna peringatan
+- Empat kartu paket. Starter ditonjolkan sebagai "Disarankan". Fitur yang belum dibuat (notifikasi, impor, laporan) diberi tanda "menyusul"
+- Tombol upgrade berlabel "Simulasi upgrade, belum ada pembayaran". Pindah ke paket lebih murah memakai dialog konfirmasi
 
 ### Akun
-- Nama, nama usaha, tombol keluar
+- Email (hanya dibaca), nama, nama usaha, tombol keluar
 
 ## Keputusan
 - Monitoring sinkronisasi tidak punya halaman sendiri, digabung ke Dasbor dan Detail Produk.

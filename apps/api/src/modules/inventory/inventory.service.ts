@@ -89,10 +89,16 @@ export async function returnableOrderQuantity(
 }
 
 // Riwayat Stok semua produk. Memakai batas history_days paket yang sama
-// dengan riwayat per produk.
-export async function listAllMovements(db: Db, userId: string, query: MovementListQuery) {
+// dengan riwayat per produk. Dasbor memakai fungsi ini juga dengan limit
+// kecil, supaya aktivitas terbaru tidak bisa melewati batas paket.
+export async function listAllMovements(
+  db: Db,
+  userId: string,
+  query: MovementListQuery,
+  limit = 200,
+) {
   const historyDays = await getHistoryDays(db, userId);
-  return repo.listAllMovements(db, userId, { ...query, limit: 200, historyDays });
+  return repo.listAllMovements(db, userId, { ...query, limit, historyDays });
 }
 
 export async function listMovements(db: Db, userId: string, productId: string) {

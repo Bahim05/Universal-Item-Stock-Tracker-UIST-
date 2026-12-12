@@ -1,22 +1,13 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   type BillingSummary,
-  MARKETPLACE_LABELS,
   type MovementListQuery,
   STOCK_MOVEMENT_LABELS,
   STOCK_MOVEMENT_REASONS,
   type StockMovementReason,
   type StockMovementRow,
 } from '@uist/shared';
-import {
-  ArrowDownToLine,
-  ArrowUpFromLine,
-  History,
-  type LucideIcon,
-  RotateCcw,
-  ShoppingBag,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { History } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '../../components/Button';
@@ -26,11 +17,11 @@ import { type Column, ResponsiveTable } from '../../components/ResponsiveTable';
 import { Skeleton } from '../../components/Skeleton';
 import { api } from '../../lib/api';
 import { cx } from '../../lib/cx';
-import { formatDelta, formatNumber, formatWhen } from '../../lib/format';
+import { formatNumber, formatWhen } from '../../lib/format';
 import { LIVE_REFRESH_MS } from '../../lib/query-client';
 import { useFlashOnChange } from '../../lib/use-flash-on-change';
 import { useProducts } from '../products/api';
-import { movementSource } from './movement-source';
+import { Delta, MovementCard, ReasonLabel } from './movement-parts';
 
 type Filters = { productId: string; reason: '' | StockMovementReason; from: string; to: string };
 const emptyFilters: Filters = { productId: '', reason: '', from: '', to: '' };
@@ -44,17 +35,6 @@ function toQuery(filters: Filters): string {
   const params = new URLSearchParams(query as Record<string, string>).toString();
   return params ? `?${params}` : '';
 }
-
-const reasonIcon: Record<StockMovementReason, LucideIcon> = {
-  manual_in: ArrowDownToLine,
-  manual_out: ArrowUpFromLine,
-  marketplace_order: ShoppingBag,
-  order_cancelled: RotateCcw,
-  adjustment: SlidersHorizontal,
-};
-
-const sourceOf = (m: StockMovementRow) =>
-  movementSource(m.reason, m.marketplace ? MARKETPLACE_LABELS[m.marketplace] : null);
 
 export function HistoryPage() {
   const [filters, setFilters] = useState<Filters>(emptyFilters);
@@ -243,63 +223,5 @@ export function HistoryPage() {
         </p>
       )}
     </div>
-  );
-}
-
-function ReasonLabel({ movement }: { movement: StockMovementRow }) {
-  const Icon = reasonIcon[movement.reason];
-  return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap">
-      <Icon size={16} aria-hidden className="shrink-0 text-ink-500" />
-      <span>
-        {STOCK_MOVEMENT_LABELS[movement.reason]}
-        <span className="text-ink-500"> · {sourceOf(movement)}</span>
-      </span>
-    </span>
-  );
-}
-
-// Penambahan stok hijau, pengurangan tetap gelap: pengurangan bukan
-// kesalahan, hanya arah perubahan (pola PhoneTransactionHistory.jpg).
-function Delta({ value }: { value: number }) {
-  return (
-    <span
-      className={cx(
-        'font-num text-body font-semibold tabular-nums',
-        value > 0 ? 'text-success' : 'text-ink-900',
-      )}
-    >
-      {formatDelta(value)}
-    </span>
-  );
-}
-
-// Versi HP: satu kartu per perubahan, pola PhoneTransactionHistory.jpg.
-function MovementCard({ movement }: { movement: StockMovementRow }) {
-  const Icon = reasonIcon[movement.reason];
-  return (
-    <Link to={`/produk/${movement.productId}`} className="flex items-center gap-3">
-      <span
-        className={cx(
-          'flex size-10 shrink-0 items-center justify-center rounded-full',
-          movement.delta > 0 ? 'bg-success-soft text-success' : 'bg-ivory-50 text-ink-600',
-        )}
-      >
-        <Icon size={18} aria-hidden />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-body font-medium">{movement.productName}</span>
-        <span className="block truncate text-caption text-ink-500">
-          {STOCK_MOVEMENT_LABELS[movement.reason]} · {sourceOf(movement)} ·{' '}
-          {formatWhen(movement.createdAt)}
-        </span>
-      </span>
-      <span className="flex shrink-0 flex-col items-end">
-        <Delta value={movement.delta} />
-        <span className="font-num text-caption text-ink-500 tabular-nums">
-          sisa {formatNumber(movement.balanceAfter)}
-        </span>
-      </span>
-    </Link>
   );
 }

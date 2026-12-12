@@ -34,8 +34,7 @@ export function AuthLayout({
   if (loading) return <FullPageLoading />;
   if (session && !allowSignedIn) {
     const from = (location.state as { from?: string } | null)?.from;
-    // Halaman awal sementara Produk, sampai Dasbor selesai dibuat.
-    return <Navigate to={from ?? '/produk'} replace />;
+    return <Navigate to={from ?? '/dasbor'} replace />;
   }
 
   return (

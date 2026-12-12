@@ -33,9 +33,15 @@ export const keys = {
 const json = (body: unknown) => JSON.stringify(body);
 
 // Perubahan stok memengaruhi banyak layar: daftar produk, detail produk,
-// stok di toko marketplace, dan Riwayat Stok. Semuanya diambil ulang.
+// stok di toko marketplace, Riwayat Stok, dan Dasbor. Semuanya diambil ulang.
 export function invalidateStock(queryClient: QueryClient) {
-  for (const queryKey of [['products'], ['product'], ['movements'], ['connection']]) {
+  for (const queryKey of [
+    ['products'],
+    ['product'],
+    ['movements'],
+    ['connection'],
+    ['dashboard'],
+  ]) {
     queryClient.invalidateQueries({ queryKey });
   }
 }
@@ -92,6 +98,29 @@ export function useCreateCategory() {
     mutationFn: (name: string) =>
       api<Category>('/api/categories', { method: 'POST', body: json({ name }) }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.categories }),
+  });
+}
+
+export function useUpdateCategory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) =>
+      api<Category>(`/api/categories/${id}`, { method: 'PATCH', body: json({ name }) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.categories }),
+  });
+}
+
+// Produk di kategori yang dihapus menjadi tanpa kategori (ON DELETE SET
+// NULL), jadi daftar produk ikut diambil ulang.
+export function useDeleteCategory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api<null>(`/api/categories/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: keys.categories });
+      queryClient.invalidateQueries({ queryKey: keys.products });
+      queryClient.invalidateQueries({ queryKey: ['product'] });
+    },
   });
 }
 

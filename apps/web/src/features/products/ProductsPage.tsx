@@ -11,8 +11,12 @@ import { StatCard } from '../../components/StatCard';
 import { stockLevel } from '../../components/StockNumber';
 import { useFlashOnChange } from '../../lib/use-flash-on-change';
 import { useCategories, useProducts } from './api';
+import { CategorySheet } from './CategorySheet';
 import { ProductSheet } from './ProductSheet';
 import { ProductThumb, ShopStatuses, StockCell } from './parts';
+
+// Nilai khusus di dropdown filter untuk membuka panel Kelola kategori.
+const MANAGE_CATEGORIES = '__kelola__';
 
 export function ProductsPage() {
   const products = useProducts();
@@ -21,6 +25,7 @@ export function ProductsPage() {
   const [categoryFilter, setCategoryFilter] = useState('');
   const [editing, setEditing] = useState<Product | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [manageOpen, setManageOpen] = useState(false);
   // Naik setiap kali panel dibuka, supaya isi form lama tidak terbawa.
   const [formKey, setFormKey] = useState(0);
 
@@ -44,6 +49,10 @@ export function ProductsPage() {
   }, [wantsAdd, setSearchParams]);
 
   const list = products.data ?? [];
+  // Kalau kategori yang sedang difilter dihapus, filter kembali ke semua.
+  const activeCategory = (categories.data ?? []).some((c) => c.id === categoryFilter)
+    ? categoryFilter
+    : '';
 
   // Baris produk yang baru ditambah, diubah, atau stoknya berubah (misalnya
   // karena pesanan dari marketplace) disorot limau sebentar.
@@ -70,10 +79,10 @@ export function ProductsPage() {
     const term = search.trim().toLowerCase();
     return list.filter(
       (p) =>
-        (categoryFilter === '' || p.categoryId === categoryFilter) &&
+        (activeCategory === '' || p.categoryId === activeCategory) &&
         (term === '' || p.name.toLowerCase().includes(term) || p.sku.toLowerCase().includes(term)),
     );
-  }, [list, search, categoryFilter]);
+  }, [list, search, activeCategory]);
 
   const lowCount = list.filter(
     (p) => stockLevel(p.stockOnHand, p.lowStockThreshold) !== 'normal',
@@ -125,7 +134,7 @@ export function ProductsPage() {
     },
   ];
 
-  const hasFilter = search !== '' || categoryFilter !== '';
+  const hasFilter = search !== '' || activeCategory !== '';
 
   return (
     <div className="flex flex-col gap-6">
@@ -189,8 +198,16 @@ export function ProductsPage() {
                 <SelectField
                   label="Filter kategori"
                   hideLabel
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  value={activeCategory}
+                  onChange={(e) => {
+                    // Pilihan terakhir bukan filter, melainkan pintu ke panel
+                    // Kelola kategori. Filter yang aktif tidak berubah.
+                    if (e.target.value === MANAGE_CATEGORIES) {
+                      setManageOpen(true);
+                      return;
+                    }
+                    setCategoryFilter(e.target.value);
+                  }}
                 >
                   <option value="">Semua kategori</option>
                   {(categories.data ?? []).map((c) => (
@@ -198,6 +215,7 @@ export function ProductsPage() {
                       {c.name}
                     </option>
                   ))}
+                  <option value={MANAGE_CATEGORIES}>Kelola kategori…</option>
                 </SelectField>
               </div>
             </div>
@@ -254,6 +272,12 @@ export function ProductsPage() {
         product={editing}
         formKey={formKey}
         onClose={() => setPanelOpen(false)}
+      />
+      <CategorySheet
+        open={manageOpen}
+        categories={categories.data ?? []}
+        products={list}
+        onClose={() => setManageOpen(false)}
       />
     </div>
   );
