@@ -11,12 +11,25 @@ Keputusan besar tetap dicatat di dokumen yang relevan (`docs/02` sampai `docs/06
 | Dokumen rencana | `5b986bb` docs: tambah dokumen rencana proyek | README, CLAUDE.md, docs/01 sampai 07 |
 | 0. Fondasi | `9e195ee` chore: setup monorepo pnpm dengan TypeScript, Biome, dan Vitest | Monorepo `apps/web`, `apps/api`, `packages/shared`; `/health` di API; validasi env dengan Zod |
 | 1. Database | `24b031b` feat: tambah skema database, migration, dan seed | 9 tabel dengan RLS aktif, migration `0000_init`, seed paket dan akun demo yang bisa dijalankan ulang |
-| 2. Backend inti | feat: tambah middleware auth, modul produk, kategori, dan inventory | Verifikasi JWT lewat JWKS, profil otomatis, CRUD kategori dan produk, stok masuk/keluar dengan ledger, riwayat stok |
+| 2. Backend inti | `53e67b6` feat: tambah middleware auth, modul produk, kategori, dan inventory | Verifikasi JWT lewat JWKS, profil otomatis, CRUD kategori dan produk, stok masuk/keluar dengan ledger, riwayat stok |
+| 3. Marketplace | feat: tambah adapter marketplace, simulator, koneksi toko, dan listing | Interface adapter, simulator Shopee dan Tokopedia dengan tabel `sim_*`, alur hubungkan toko bergaya OAuth, daftar barang toko dengan saran SKU, tautkan dan lepas listing |
 
-Pengecekan terakhir (Fase 2): `pnpm lint`, `pnpm typecheck`, dan 18 test lolos, termasuk 6 test inventory yang memakai database Supabase.
-- Test dijalankan dua kali berturut-turut. Sesudahnya tidak ada pengguna uji tersisa, dan profil demo tetap ada.
-- Pengguna uji sisa run gagal (dibuat sengaja) terhapus oleh pembersihan di awal run.
-- Uji coba sekali dengan token login asli Supabase (pengguna uji sementara): `/api/me`, kategori (termasuk 409 untuk nama ganda), produk dengan stok awal, stok keluar, riwayat, pencarian, dan 400 untuk input salah, semuanya sesuai.
+Pengecekan terakhir (Fase 3): `pnpm lint`, `pnpm typecheck`, dan 27 test lolos, termasuk 9 test marketplace yang memakai database Supabase.
+- Test dijalankan dua kali berturut-turut. Sesudahnya tidak ada pengguna uji, `sim_shops`, atau `sim_items` tersisa, dan profil demo tetap ada.
+- Migration `0001_marketplace_simulator` sudah diterapkan ke Supabase.
+- Uji coba sekali lewat HTTP dengan token login asli (pengguna uji sementara): alur authorize, izin simulator, dan callback; kode salah dan kode dipakai ulang; TikTok Shop (400); daftar 12 barang Shopee dengan saran untuk `KAOS-HTM-M`; tautkan, tautkan ulang (409), daftar listing produk, lepas tautan, dan putus toko. Semuanya sesuai.
+
+Pengecekan Fase 2: 18 test lolos dan uji coba manual endpoint produk, kategori, dan stok sesuai.
+
+## Keputusan kecil selama Fase 3
+
+- **Waktu kedaluwarsa kode izin dihitung dengan jam database.** Test menemukan jam laptop sekitar 1,7 detik lebih cepat dari jam Supabase. Kode ditulis dan dibandingkan dengan `now()` database supaya hanya satu jam yang dipakai.
+- **Barang ditautkan berdasarkan data dari adapter, bukan dari request.** Service memanggil `listItems()` lalu mencari barangnya, sehingga barang yang tidak ada di toko dibalas 404. `externalImageUrl` diambil dari data itu.
+- **Pesan constraint dibedakan lewat nama constraint.** `db/errors.ts` punya `violatedUniqueConstraint()`. Pesan untuk barang yang sudah tertaut sengaja netral, karena PostgreSQL bisa melaporkan constraint barang walaupun produknya sama.
+- **Saran SKU harus sama persis** (peka huruf besar-kecil), dan tidak muncul untuk produk yang sudah punya listing di toko itu.
+- **Katalog simulator berisi 12 varian di Shopee dan 8 barang di Tokopedia.** Isinya kopi, kaos dengan ukuran, kemasan, dan totebag, tanpa merek asli dan tanpa gambar. Lima SKU sama di kedua toko, kopi susu sengaja beda SKU, dan beberapa barang tanpa SKU.
+- **Endpoint simulator selalu aktif.** Penonaktifan di luar demo mode dibahas di Fase 8.
+- **Nama toko simulator `Toko Simulator <Marketplace>`.** Seed Fase 8 bisa memberi nama lain.
 
 ## Keputusan kecil selama Fase 2
 
@@ -71,10 +84,15 @@ Belum tercatat di dokumen lain.
 
 ## Catatan untuk sesi berikutnya
 
-- **Mulai Fase 3 (Marketplace).** Isinya interface adapter, simulator, koneksi toko, listing, dan pemetaan produk, tanpa pengecekan kuota.
+- **Isi hash commit Fase 3 di tabel di atas**, lalu mulai Fase 4 (Sinkronisasi).
   - Susun rencana tertulis dan minta persetujuan sebelum menulis kode.
-- **Pegangan dari Fase 2 untuk fase berikutnya:**
-  - Perubahan stok dari pesanan marketplace (Fase 4) memanggil `applyStockChange(tx, ...)` di `inventory.service.ts`, di dalam transaksi yang sama dengan insert `inbound_events`.
+- **Pegangan untuk Fase 4:**
+  - Tambahkan `updateStock()` dan `parseWebhook()` ke `MarketplaceAdapter` dan adapter simulator. `updateStock` mengubah `sim_items.stock`.
+  - Webhook tidak membawa token login. Koneksi dicari lewat `(marketplace, external_shop_id)`, dan route webhook dipasang di luar `/api`.
+  - Perubahan stok dari pesanan memanggil `applyStockChange(tx, ...)` di `inventory.service.ts`, di dalam transaksi yang sama dengan insert `inbound_events`.
+  - Listing baru berstatus `pending`. Sinkronisasi pertama mengubahnya menjadi `synced` atau `failed`.
+  - Tempat pengecekan kuota Fase 5 sudah ditandai komentar di `linkListing` (`listings.service.ts`).
+- **Pegangan umum:**
   - Route baru dipasang di `apps/api/src/app.ts` di bawah `/api`, jadi otomatis wajib login.
   - Test yang butuh database memakai `dbTestEnv` dan `createTestUsers` di `apps/api/src/test/`.
 - **`pnpm test` butuh internet dan `apps/api/.env`.** Kalau `.env` tidak ada, test inventory dilewati.

@@ -71,3 +71,24 @@ export type ProductCreateInput = z.infer<typeof productCreateSchema>;
 export type ProductUpdateInput = z.infer<typeof productUpdateSchema>;
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;
 export type StockAdjustmentInput = z.infer<typeof stockAdjustmentSchema>;
+
+// --- Marketplace ---
+
+export const MARKETPLACES = ['shopee', 'tokopedia', 'tiktok', 'lazada'] as const;
+
+export const marketplaceSchema = z.enum(MARKETPLACES, { error: 'Marketplace tidak dikenal' });
+
+export const connectionCallbackSchema = z.object({
+  code: requiredText('Kode otorisasi', 200),
+});
+
+export const linkListingSchema = z.object({
+  connectionId: idSchema,
+  externalItemId: requiredText('ID barang', 100),
+  // null untuk barang tanpa varian.
+  externalVariantId: requiredText('ID varian', 100).nullable().default(null),
+});
+
+export type Marketplace = z.infer<typeof marketplaceSchema>;
+export type ConnectionCallbackInput = z.infer<typeof connectionCallbackSchema>;
+export type LinkListingInput = z.infer<typeof linkListingSchema>;

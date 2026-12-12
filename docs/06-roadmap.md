@@ -28,6 +28,10 @@ UIST adalah prototype untuk demo tugas dan portofolio. Yang terlihat saat demo d
 - Backend memverifikasi JWT Supabase secara lokal lewat JWKS dengan fungsi bawaan Hono, dengan cache kunci 10 menit (lihat [03-tech-stack.md](03-tech-stack.md)).
 - Profil dibuat oleh middleware di setiap request yang lolos auth, dengan `INSERT ... ON CONFLICT DO NOTHING`.
 - Test stok memakai database Supabase yang sama, dengan pengguna uji sementara `test+<acak>@uist.test`. Test dilewati kalau `apps/api/.env` tidak ada.
+- Simulator menyimpan isi toko di tabel `sim_shops` dan `sim_items` di database yang sama, dan query-nya tidak menyaring `user_id` (lihat [05-database.md](05-database.md)).
+- Memutus toko menghapus baris koneksi beserta listingnya. Status `disconnected` belum dipakai.
+- Satu produk paling banyak satu listing per toko (unique `(product_id, connection_id)`).
+- Belum ada environment variable untuk memilih adapter. Ditambahkan bersama adapter asli.
 - Fase 6 memakai versi plugin skill impeccable (`impeccable:impeccable`). Salinan skill pribadi di `~/.claude/skills/impeccable` dihapus di awal Fase 6, bukan sebelumnya.
 
 ## Setelah prototype
@@ -43,6 +47,7 @@ Ditunda supaya prototype tidak over-engineered. Urutan di bawah tidak mengikat.
 | Supabase Realtime (dan policy RLS `SELECT`) | Frontend mengambil ulang data setelah aksi |
 | Enkripsi token marketplace | Token tiruan dari simulator disimpan apa adanya |
 | Verifikasi signature webhook (`verifyWebhook`, HMAC) | Tidak ada, webhook hanya datang dari simulator |
+| Parameter `state` OAuth saat menghubungkan toko: dibuat di `getAuthUrl`, disimpan untuk pengguna dan marketplace itu, dicek sekali pakai di callback. **Wajib sebelum adapter Shopee asli dipakai**, untuk mencegah connection CSRF (kode izin orang lain dikirim ke callback pengguna) | Tidak ada. Kedua langkah wajib login UIST, kode izin acak, sekali pakai, dan hangus dalam 5 menit, dan tokonya hanya toko simulator |
 | Unggah foto produk ke Supabase Storage | Seed memakai gambar contoh |
 | Tabel `subscriptions` (riwayat langganan) | Kolom `plan_id` di `profiles` |
 | Test untuk lapisan lain | Test hanya untuk logika perubahan stok dan kuota |

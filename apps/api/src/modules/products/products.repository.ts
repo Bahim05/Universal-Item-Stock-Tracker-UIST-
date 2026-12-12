@@ -1,4 +1,4 @@
-import { and, asc, eq, ilike, or, type SQL } from 'drizzle-orm';
+import { and, asc, eq, ilike, inArray, or, type SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../../db/client';
 import { products } from '../../db/schema';
 
@@ -23,6 +23,14 @@ export function listProducts(db: Db, userId: string, filters: ProductFilters) {
     .from(products)
     .where(and(...conditions))
     .orderBy(asc(products.name));
+}
+
+export function findProductsBySkus(db: Db, userId: string, skus: string[]) {
+  if (skus.length === 0) return Promise.resolve([]);
+  return db
+    .select({ id: products.id, sku: products.sku })
+    .from(products)
+    .where(and(eq(products.userId, userId), inArray(products.sku, skus)));
 }
 
 export async function findProduct(db: Db | Tx, userId: string, productId: string) {

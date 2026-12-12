@@ -91,6 +91,10 @@ Unique (user_id, marketplace): satu toko per marketplace per pengguna.
 
 `UNIQUE NULLS NOT DISTINCT (connection_id, external_item_id, external_variant_id)`. Tanpa `NULLS NOT DISTINCT`, PostgreSQL menganggap dua `null` berbeda, sehingga listing ganda tanpa varian tetap bisa masuk.
 
+`UNIQUE (product_id, connection_id)` bernama `listings_product_connection_unique`: satu produk paling banyak satu listing per toko, jadi sinkronisasi cukup mendorong satu angka per toko. Namanya ditulis sendiri supaya service bisa membedakan pesan error kedua constraint.
+
+Listing baru berstatus `pending` sampai stoknya pertama kali didorong oleh sinkronisasi.
+
 ### stock_movements (ledger)
 
 | Kolom | Tipe | Catatan |
@@ -135,6 +139,27 @@ Unique (connection_id, external_event_id): kunci idempotency. `created_at` sekal
 
 Status `pending` dan `dead` ditambahkan bersama antrean job setelah prototype.
 
+### sim_shops dan sim_items (marketplace simulator)
+
+Dua tabel ini adalah "server marketplace" tiruan untuk demo, bukan data UIST. Hanya kode di `apps/api/src/adapters/simulator/` yang membacanya. Query-nya menyaring berdasarkan toko dan token, bukan `user_id`, karena marketplace asli tidak mengenal pengguna UIST. Ini pengecualian yang disengaja dari aturan filter `user_id`.
+
+`sim_shops`:
+
+| Kolom | Tipe | Catatan |
+|---|---|---|
+| id | uuid PK | |
+| owner_user_id | uuid FK profiles | Penjual pemilik toko. Cascade saat akun dihapus |
+| marketplace | enum | Hanya shopee dan tokopedia yang dipakai |
+| external_shop_id | text | Angka acak, unique per marketplace |
+| shop_name | text | |
+| access_token | text null | Diisi saat kode ditukar. Penukaran baru mengganti token lama |
+| auth_code | text null unique | Kode izin sekali pakai |
+| auth_code_expires_at | timestamptz null | 5 menit, dihitung dengan jam database |
+
+Unique `(owner_user_id, marketplace)`: satu toko tiruan per pengguna per marketplace.
+
+`sim_items`: satu baris per varian barang, dengan kolom `shop_id`, `external_item_id`, `external_variant_id` (null kalau tanpa varian), `name`, `variant_name`, `sku` (boleh kosong), `image_url`, dan `stock`. `UNIQUE NULLS NOT DISTINCT (shop_id, external_item_id, external_variant_id)`. Isi awalnya disalin dari `catalog.ts`.
+
 ## Aturan
 
 - Perubahan stok selalu: insert `stock_movements` + update `products.stock_on_hand`, dalam satu transaksi. Baris produk dikunci dengan `SELECT ... FOR UPDATE`, atau diubah dengan `UPDATE ... SET stock_on_hand = stock_on_hand + delta RETURNING stock_on_hand` supaya dua perubahan bersamaan tidak saling menimpa.
@@ -145,7 +170,7 @@ Status `pending` dan `dead` ditambahkan bersama antrean job setelah prototype.
 
 ## Keamanan dan RLS
 
-- Lapisan pertama adalah filter `user_id` di setiap query repository.
+- Lapisan pertama adalah filter `user_id` di setiap query repository. Pengecualiannya hanya tabel `sim_*` milik simulator (lihat di atas).
 - Backend tersambung sebagai role `postgres` yang mengabaikan RLS, jadi RLS tidak melindungi query backend.
 - RLS tetap diaktifkan di **semua** tabel. Tujuannya menutup Data API Supabase: tanpa RLS, setiap tabel di schema `public` bisa dibaca dan diubah siapa saja yang memegang publishable key (yang memang ada di browser).
 - Untuk prototype tidak ada policy sama sekali, karena frontend tidak membaca database secara langsung. Policy `SELECT` dengan `auth.uid() = user_id` ditambahkan hanya di tabel yang dipantau Realtime, ketika Realtime dipasang setelah prototype.

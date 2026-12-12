@@ -141,6 +141,8 @@ export const marketplaceConnections = pgTable(
   (t) => [unique().on(t.userId, t.marketplace)],
 ).enableRLS();
 
+export const LISTING_PRODUCT_CONNECTION_UNIQUE = 'listings_product_connection_unique';
+
 export const listings = pgTable(
   'listings',
   {
@@ -163,9 +165,15 @@ export const listings = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  // NULLS NOT DISTINCT: tanpa ini PostgreSQL menganggap dua varian null
-  // berbeda, sehingga listing ganda tanpa varian tetap bisa masuk.
-  (t) => [unique().on(t.connectionId, t.externalItemId, t.externalVariantId).nullsNotDistinct()],
+  (t) => [
+    // NULLS NOT DISTINCT: tanpa ini PostgreSQL menganggap dua varian null
+    // berbeda, sehingga listing ganda tanpa varian tetap bisa masuk.
+    unique().on(t.connectionId, t.externalItemId, t.externalVariantId).nullsNotDistinct(),
+    // Satu produk paling banyak satu listing per toko, supaya sinkronisasi
+    // cukup mendorong satu angka per toko. Namanya ditulis sendiri karena
+    // service membedakan pelanggaran constraint ini dari yang di atas.
+    unique(LISTING_PRODUCT_CONNECTION_UNIQUE).on(t.productId, t.connectionId),
+  ],
 ).enableRLS();
 
 // Ledger: catatan setiap perubahan stok. Hanya ditambah, tidak pernah
@@ -229,3 +237,55 @@ export const syncLogs = pgTable('sync_logs', {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }).enableRLS();
+
+// --- Marketplace simulator ---
+// Dua tabel di bawah ini berperan sebagai "server marketplace" tiruan untuk
+// demo, bukan data UIST. Hanya kode di src/adapters/simulator yang boleh
+// membacanya; modul UIST mengakses toko lewat adapter, sama seperti nanti
+// mengakses Shopee asli. Query simulator menyaring berdasarkan toko dan
+// token, bukan user_id, karena marketplace asli tidak mengenal pengguna UIST.
+
+export const simShops = pgTable(
+  'sim_shops',
+  {
+    id: id(),
+    // Penjual pemilik toko tiruan. Dipakai untuk membuat satu toko per
+    // pengguna per marketplace dan menghapusnya bersama akun.
+    ownerUserId: uuid('owner_user_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    marketplace: marketplaceEnum('marketplace').notNull(),
+    externalShopId: text('external_shop_id').notNull(),
+    shopName: text('shop_name').notNull(),
+    // null sampai toko pertama kali diizinkan terhubung ke UIST.
+    accessToken: text('access_token'),
+    // Kode otorisasi sekali pakai. Dikosongkan begitu ditukar dengan token.
+    authCode: text('auth_code').unique(),
+    authCodeExpiresAt: timestamp('auth_code_expires_at', { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [unique().on(t.ownerUserId, t.marketplace), unique().on(t.marketplace, t.externalShopId)],
+).enableRLS();
+
+// Satu baris = satu varian barang di toko tiruan.
+export const simItems = pgTable(
+  'sim_items',
+  {
+    id: id(),
+    shopId: uuid('shop_id')
+      .notNull()
+      .references(() => simShops.id, { onDelete: 'cascade' }),
+    externalItemId: text('external_item_id').notNull(),
+    externalVariantId: text('external_variant_id'),
+    name: text('name').notNull(),
+    variantName: text('variant_name'),
+    // SKU yang diisi penjual di marketplace. Boleh kosong, seperti aslinya.
+    sku: text('sku'),
+    imageUrl: text('image_url'),
+    stock: integer('stock').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [unique().on(t.shopId, t.externalItemId, t.externalVariantId).nullsNotDistinct()],
+).enableRLS();

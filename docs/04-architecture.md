@@ -22,7 +22,8 @@ uist/
 │           │       └── products.repository.ts  # Query database
 │           ├── adapters/
 │           │   ├── marketplace.adapter.ts      # Interface umum
-│           │   ├── simulator/                  # Marketplace tiruan untuk demo
+│           │   ├── index.ts                    # Memilih adapter per marketplace
+│           │   ├── simulator/                  # Marketplace tiruan untuk demo (katalog, routes, service, repository)
 │           │   └── shopee/                     # Setelah prototype
 │           ├── db/            # Skema Drizzle, migration, seed, helper Admin API
 │           ├── lib/           # Error aplikasi (AppError), helper validasi request
@@ -65,6 +66,14 @@ Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token S
 | `PATCH /api/products/:id`, `DELETE /api/products/:id` | Ubah data produk (tanpa stok) dan hapus produk |
 | `POST /api/products/:id/stock` | Stok masuk atau keluar dengan catatan |
 | `GET /api/products/:id/movements` | Riwayat stok, 100 terbaru |
+| `GET /api/connections` | Toko yang terhubung, tanpa token |
+| `POST /api/connections/:marketplace/authorize` | Alamat halaman izin marketplace. 409 kalau marketplace itu sudah terhubung |
+| `POST /api/connections/:marketplace/callback` | Menukar kode izin `{ code }` dengan token, lalu menyimpan koneksi |
+| `DELETE /api/connections/:id` | Memutus toko. Listing toko itu ikut terhapus, riwayat stok tetap ada |
+| `GET /api/connections/:id/items` | Barang di toko, ditandai `linkedProductId` dan `suggestedProductId` (SKU sama persis) |
+| `GET /api/products/:id/listings`, `POST /api/products/:id/listings` | Listing milik produk, dan menautkan barang toko ke produk |
+| `DELETE /api/listings/:id` | Melepas tautan listing |
+| `POST /api/simulator/:marketplace/authorize` | Milik marketplace tiruan: penjual menekan "Izinkan", balasannya alamat callback berisi kode |
 
 ## Modul
 
@@ -80,14 +89,26 @@ Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token S
 
 ## Adapter marketplace
 
-Semua marketplace memenuhi interface yang sama, kira-kira:
+Semua marketplace memenuhi interface `MarketplaceAdapter` di `adapters/marketplace.adapter.ts`:
 
-- `getAuthUrl()` dan `exchangeCode()`: alur otorisasi toko
-- `listItems()`: ambil listing dari toko
-- `updateStock(itemId, variantId, qty)`: dorong angka stok
-- `parseWebhook(request)`: ubah payload marketplace menjadi event standar UIST
+- `getAuthUrl()` dan `exchangeCode(code)`: alur otorisasi toko
+- `listItems(shop)`: barang di toko, satu objek per varian
+- `updateStock(shop, item, qty)`: dorong angka stok (Fase 4)
+- `parseWebhook(body)`: ubah payload pesanan menjadi event standar UIST `{ externalShopId, externalEventId, type, orderRef, items }` (Fase 4)
 
-Simulator meniru alur otorisasi Shopee (halaman izin, token per toko) supaya penggantian ke adapter asli tidak mengubah logika inti. Pilihan adapter diatur lewat environment variable. `verifyWebhook()` (cek signature HMAC) ditambahkan bersama adapter asli.
+Setiap panggilan ke toko membawa `ShopCredentials` (`externalShopId` dan `accessToken`), seperti API marketplace asli. `verifyWebhook()` (cek signature HMAC) ditambahkan bersama adapter asli.
+
+Adapter dipilih oleh `createAdapterResolver` di `adapters/index.ts`. Untuk prototype semua marketplace dilayani simulator, jadi belum ada environment variable untuk memilih adapter. Variabel itu ditambahkan bersama adapter asli. Simulator hanya melayani Shopee dan Tokopedia; marketplace lain dibalas 400.
+
+### Simulator
+
+- Simulator berperan sebagai server marketplace. Isi tokonya disimpan di tabel `sim_shops` dan `sim_items` (lihat [05-database.md](05-database.md)), jadi tetap ada setelah server restart. Hanya kode di `adapters/simulator/` yang membaca tabel itu.
+- Toko tiruan dibuat sekali per pengguna per marketplace saat pertama kali diizinkan, dengan isi dari `adapters/simulator/catalog.ts`. Menghubungkan ulang memakai toko yang sama dengan token baru.
+- Alur hubungkan toko meniru OAuth:
+  1. Frontend meminta `POST /api/connections/:marketplace/authorize` dan membuka halaman izin tiruan `/simulator/:marketplace/izin`.
+  2. Halaman izin memanggil `POST /api/simulator/:marketplace/authorize`. Simulator menerbitkan kode sekali pakai yang berlaku 5 menit dan mengarahkan ke `/marketplace/callback?marketplace=...&code=...`.
+  3. Halaman callback mengirim kode ke `POST /api/connections/:marketplace/callback`.
+- Penyederhanaan: tanpa parameter `state` (kedua langkah wajib login UIST), tanpa refresh token (token simulator tidak kedaluwarsa). Waktu kedaluwarsa kode dihitung dengan jam database supaya tidak terpengaruh selisih jam server.
 
 ## Alur sinkronisasi (prototype)
 
@@ -103,7 +124,7 @@ Semua langkah berjalan langsung di dalam satu request, tanpa antrean job.
 ## Demo mode
 
 - Akun demo dengan data seed: kategori, produk dengan gambar contoh, toko Shopee dan Tokopedia simulator, listing, dan riwayat stok.
-- Tombol "Hubungkan" membuka halaman izin tiruan yang meniru alur otorisasi marketplace.
+- Tombol "Hubungkan" membuka halaman izin tiruan yang meniru alur otorisasi marketplace (lihat bagian Simulator).
 - Tombol "Simulasikan pesanan masuk" mengirim webhook dari simulator ke endpoint webhook yang sama, sehingga alur sinkronisasi yang berjalan sama dengan alur asli.
 
 ## Hosting

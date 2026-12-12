@@ -18,6 +18,12 @@ export async function getProduct(db: Db, userId: string, productId: string) {
   return row;
 }
 
+// Dipakai modul marketplace untuk mencari produk yang SKU-nya sama dengan
+// SKU barang di toko.
+export function findProductsBySkus(db: Db, userId: string, skus: string[]) {
+  return repo.findProductsBySkus(db, userId, skus);
+}
+
 export async function createProduct(db: Db, userId: string, input: ProductCreateInput) {
   if (input.categoryId) {
     await assertCategoryOwned(db, userId, input.categoryId);
