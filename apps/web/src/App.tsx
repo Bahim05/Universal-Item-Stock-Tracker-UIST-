@@ -1,22 +1,20 @@
-import { useState } from 'react';
-import { AppShell } from './components/AppShell';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { RouterProvider } from 'react-router';
 import { ToastProvider } from './components/Toast';
-import { ProductsPage } from './features/products/ProductsPage';
+import { AuthProvider } from './features/auth/AuthProvider';
+import { queryClient } from './lib/query-client';
+import { router } from './router';
 
-// Halaman contoh Fase 6: kerangka app dan halaman Produk dengan data palsu.
-// Router, login, dan data dari API dipasang di Fase 7.
+// Urutan penyedia (provider) dari luar ke dalam: cache data, status login,
+// notifikasi, lalu halaman. Semua halaman bisa memakai ketiganya.
 export function App() {
-  const [addRequest, setAddRequest] = useState(0);
-
   return (
-    <ToastProvider>
-      <AppShell
-        activeHref="/produk"
-        plan={{ name: 'Gratis', linkedProducts: 6, maxLinkedProducts: 10 }}
-        primaryAction={{ label: 'Tambah produk', onClick: () => setAddRequest((n) => n + 1) }}
-      >
-        <ProductsPage addRequest={addRequest} />
-      </AppShell>
-    </ToastProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }

@@ -62,6 +62,9 @@
   --text-title--line-height: 1.625rem;
   --text-heading: 1.5rem;
   --text-heading--line-height: 2rem;
+  /* Judul besar di halaman Masuk dan landing page (h1 versi kecil). */
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.15;
   --text-stat: 2rem;
   --text-stat--line-height: 2.25rem;
 

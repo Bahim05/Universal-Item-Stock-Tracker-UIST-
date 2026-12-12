@@ -22,6 +22,12 @@ pnpm dev
 
 Web berjalan di http://localhost:5173 dan API di http://localhost:3000. Perintah lain: `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format`.
 
+Untuk demo, jalankan seed lalu masuk dengan akun demo (`DEMO_USER_EMAIL` dan `DEMO_USER_PASSWORD` di `apps/api/.env`). Seed mengosongkan lalu mengisi ulang data akun demo setiap kali dijalankan.
+
+```powershell
+pnpm db:seed
+```
+
 ## Dokumen rencana
 
 | File | Isi |

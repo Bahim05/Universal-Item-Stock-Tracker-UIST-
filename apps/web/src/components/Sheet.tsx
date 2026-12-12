@@ -34,6 +34,15 @@ export function Sheet({ open, onClose, title, description, children, footer }: S
     if (open && !dialog.open) {
       setClosing(false);
       dialog.showModal();
+      // showModal() memfokuskan tombol Tutup, karena prop autoFocus milik
+      // React tidak menjadi atribut HTML yang dikenali <dialog>. Fokus
+      // dipindah ke kolom isian pertama supaya penjual bisa langsung
+      // mengetik, dan Enter tidak menutup panel.
+      dialog
+        .querySelector<HTMLElement>(
+          'form input:not([type="hidden"]):not([type="radio"]), form select, form textarea',
+        )
+        ?.focus();
     } else if (!open && dialog.open) {
       setClosing(true);
     }

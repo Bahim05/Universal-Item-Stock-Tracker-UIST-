@@ -12,6 +12,7 @@
 | Ikon | lucide-react | Ikon gratis (ISC) dengan bentuk konsisten. Hanya ikon yang diimpor yang ikut ter-build |
 | Font | @fontsource/poppins, @fontsource/outfit | File font ikut ter-bundle, jadi tetap jalan saat PWA offline dan tanpa request ke Google |
 | Animasi angka | @number-flow/react | Digit stok berputar ke angka baru, menghormati reduce motion |
+| Login di browser | @supabase/supabase-js | Klien resmi Supabase Auth: masuk, daftar, lupa password, dan memperbarui token sendiri. Di frontend hanya dipakai untuk Auth, data tetap lewat API Hono |
 | Backend | Node.js + Hono + @hono/node-server | Framework ringan dan eksplisit, dibuat untuk TypeScript. `@hono/node-server` adalah adapter resmi supaya Hono berjalan di Node |
 | Menjalankan TS saat development | tsx (devDependency) | Menjalankan file `.ts` langsung dan restart otomatis saat file berubah. Dipilih daripada fitur TypeScript bawaan Node karena fitur bawaan mewajibkan ekstensi `.ts` di setiap import dan tidak mendukung `enum` |
 | Validasi | Zod | Aturan validasi ditulis sekali di `packages/shared`, dipakai frontend dan backend. Juga dipakai untuk memvalidasi environment variable |

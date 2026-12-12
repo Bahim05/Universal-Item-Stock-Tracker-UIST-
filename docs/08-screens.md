@@ -21,9 +21,10 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 
    - Tanpa testimoni, jumlah pengguna, atau statistik karangan. Angka hanya fakta produk, seperti jumlah paket dan marketplace yang didukung
    - Di HP: satu kolom, elemen ditumpuk, tombol selebar layar, tautan header pindah ke menu
-2. **Masuk**
-3. **Daftar**
-4. **Lupa password**
+2. **Masuk** (`/masuk`)
+3. **Daftar** (`/daftar`). Kalau Supabase meminta konfirmasi email, tampil pesan "Cek email kamu"
+4. **Lupa password** (`/lupa-password`). Pesan setelah kirim sama untuk email terdaftar maupun tidak
+5. **Atur password baru** (`/atur-password`), tujuan tautan di email lupa password
 
 ## Di dalam app (menu samping)
 
@@ -43,7 +44,8 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 - Info produk dan stok saat ini, tombol Stok Masuk dan Stok Keluar
 - Listing tertaut per toko beserta status sinkron, tombol "Coba lagi" kalau gagal
 - Riwayat stok produk ini
-- Tombol "Tautkan ke marketplace"
+- Tombol "Tautkan ke marketplace" (membuka halaman Marketplace)
+- Lepas tautan per toko dan hapus produk, keduanya dengan dialog konfirmasi
 
 ### Form tambah dan ubah produk
 - Panel samping, bukan halaman sendiri
@@ -52,17 +54,20 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 ### Riwayat Stok
 - Semua perubahan stok dari semua produk: waktu, produk, jenis perubahan, sumber (manual atau marketplace), jumlah, stok sesudahnya
 - Filter produk, jenis perubahan, dan tanggal
-- Mengikuti batas history_days paket
-- Butuh endpoint baru di Fase 7
+- Mengikuti batas history_days paket (`GET /api/movements`)
+- Diambil ulang setiap 10 detik, baris baru disorot limau
 
 ### Marketplace
 - Kartu Shopee dan Tokopedia: tombol Hubungkan atau Putuskan
 - Daftar barang di tiap toko, dengan saran pencocokan SKU dan tombol Tautkan
 - Peringatan saat menautkan: stok di marketplace akan diganti dengan stok UIST
-- Tombol "Simulasikan pesanan" per barang (untuk demo)
+- Tombol "Simulasikan pesanan" per barang (untuk demo). Setelah pesanan, panel menampilkan stok UIST sebelum dan sesudah serta status toko lain
+- Kalau kuota habis (403 `QUOTA_EXCEEDED`), pesan error disertai tautan ke halaman Paket
 
 ### Halaman izin simulator
-- Meniru layar izin Shopee atau Tokopedia, lalu kembali ke app
+- Alamat `/simulator/:marketplace/izin`, di luar kerangka app tetapi wajib login
+- Meniru alur layar izin marketplace (izinkan atau tolak, daftar akses), lalu kembali ke `/marketplace/callback`
+- Tampilan netral dengan label "Simulator Shopee, bukan Shopee asli", tanpa logo atau warna merek marketplace asli
 
 ### Paket
 - Paket aktif dan kuota terpakai

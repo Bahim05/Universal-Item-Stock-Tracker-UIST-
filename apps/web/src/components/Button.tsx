@@ -58,9 +58,9 @@ export function Button({
       {...rest}
     >
       {loading ? (
-        <LoaderCircle size={iconSize} aria-hidden className="animate-spin" />
+        <LoaderCircle size={iconSize} aria-hidden className="shrink-0 animate-spin" />
       ) : (
-        Icon && <Icon size={iconSize} aria-hidden strokeWidth={2} />
+        Icon && <Icon size={iconSize} aria-hidden strokeWidth={2} className="shrink-0" />
       )}
       {children}
     </button>

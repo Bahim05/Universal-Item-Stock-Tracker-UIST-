@@ -9,9 +9,9 @@ uist/
 │   │   ├── .env.example       # Variabel VITE_* (ikut terkirim ke browser, jangan isi rahasia)
 │   │   ├── public/            # File statis apa adanya (logo)
 │   │   └── src/
-│   │       ├── features/      # products, categories, marketplace, sync, billing, dashboard
+│   │       ├── features/      # auth, layout, products, marketplace, sync, billing, dashboard
 │   │       ├── components/    # Komponen UI bersama (tombol, field, tabel responsif, panel, notifikasi, kerangka app)
-│   │       ├── lib/           # API client, Supabase client
+│   │       ├── lib/           # API client, Supabase client, env, cache TanStack Query, helper form
 │   │       └── styles/        # Design token (tokens.css, Tailwind v4 @theme) dan gaya dasar (index.css)
 │   └── api/                   # Backend (Hono)
 │       ├── .env.example       # Variabel rahasia backend
@@ -65,11 +65,12 @@ Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token S
 | `POST /api/billing/plan` | Ganti paket `{ planCode }` (simulasi, tanpa pembayaran). Upgrade dan downgrade selalu berhasil. Balasannya sama dengan `GET /api/billing` |
 | `GET /api/categories`, `POST /api/categories` | Daftar dan tambah kategori |
 | `PATCH /api/categories/:id`, `DELETE /api/categories/:id` | Ubah dan hapus kategori. Produknya tidak ikut terhapus |
-| `GET /api/products?search=&categoryId=` | Daftar produk, cari berdasarkan nama atau SKU |
+| `GET /api/products?search=&categoryId=` | Daftar produk, cari berdasarkan nama atau SKU. Setiap produk membawa `listings: [{ marketplace, syncStatus }]` untuk kolom "Toko tertaut" |
 | `GET /api/products/:id`, `POST /api/products` | Detail dan tambah produk. Stok awal dicatat di ledger sebagai `adjustment` |
 | `PATCH /api/products/:id`, `DELETE /api/products/:id` | Ubah data produk (tanpa stok) dan hapus produk |
 | `POST /api/products/:id/stock` | Stok masuk atau keluar dengan catatan. Stok baru langsung didorong ke semua listing produk itu |
 | `GET /api/products/:id/movements` | Riwayat stok, 100 terbaru, hanya dalam `history_days` paket pengguna. Data yang lebih lama tidak dihapus |
+| `GET /api/movements?productId=&reason=&from=&to=` | Riwayat Stok semua produk, 200 terbaru, dengan nama produk dan marketplace sumbernya (`null` untuk perubahan manual atau toko yang sudah diputuskan). Memakai batas `history_days` yang sama. Tanggal `YYYY-MM-DD` dibaca sebagai hari di zona WIB |
 | `GET /api/connections` | Toko yang terhubung, tanpa token |
 | `POST /api/connections/:marketplace/authorize` | Alamat halaman izin marketplace. 409 kalau marketplace itu sudah terhubung, 403 kalau jumlah toko sudah mencapai `max_connections` |
 | `POST /api/connections/:marketplace/callback` | Menukar kode izin `{ code }` dengan token, lalu menyimpan koneksi. Batas toko dicek ulang sebelum kode ditukar |
@@ -157,8 +158,10 @@ Keterbatasan yang diterima untuk prototype:
 
 ## Demo mode
 
-- Akun demo dengan data seed: kategori, produk dengan gambar contoh, toko Shopee dan Tokopedia simulator, listing, dan riwayat stok.
-- Tombol "Hubungkan" membuka halaman izin tiruan yang meniru alur otorisasi marketplace (lihat bagian Simulator).
+- `pnpm db:seed` mengisi akun demo lewat `apps/api/src/db/demo-data.ts`: 5 kategori, 10 produk, toko Shopee dan Tokopedia simulator yang sudah terhubung, 7 produk tertaut, dan riwayat stok (stok manual serta pesanan simulasi). Semua dibuat lewat service yang sama dengan app, jadi stok UIST, stok toko simulator, dan ledger selalu konsisten.
+- Setiap kali seed dijalankan, data akun demo dikosongkan lalu dibuat ulang, supaya rekaman dan presentasi selalu mulai dari keadaan yang sama. Akun lain tidak disentuh.
+- Gambar contoh produk belum ada (menyusul di Fase 8).
+- Tombol "Hubungkan" membuka halaman izin tiruan yang meniru alur otorisasi marketplace (lihat bagian Simulator). Tampilannya netral dan berlabel simulator, tanpa logo atau warna merek marketplace asli.
 - Tombol "Simulasikan pesanan masuk" mengirim webhook dari simulator ke endpoint webhook yang sama, sehingga alur sinkronisasi yang berjalan sama dengan alur asli.
 
 ## Hosting

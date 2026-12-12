@@ -2,6 +2,7 @@ import {
   ArrowUpRight,
   History,
   LayoutDashboard,
+  LogOut,
   type LucideIcon,
   Menu,
   Package,
@@ -10,11 +11,12 @@ import {
   UserRound,
   WalletCards,
 } from 'lucide-react';
-import type { MouseEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Link, NavLink } from 'react-router';
 import { cx } from '../lib/cx';
 import { Logo } from './Logo';
 
-type NavItem = { label: string; href: string; icon: LucideIcon };
+type NavItem = { label: string; to: string; icon: LucideIcon };
 type NavSection = { label: string; items: NavItem[] };
 
 // Pengelompokan dengan label seksi mengikuti NavBarDesktop(1).jpg.
@@ -22,47 +24,51 @@ const sections: NavSection[] = [
   {
     label: 'Stok',
     items: [
-      { label: 'Dasbor', href: '/dasbor', icon: LayoutDashboard },
-      { label: 'Produk', href: '/produk', icon: Package },
-      { label: 'Riwayat Stok', href: '/riwayat', icon: History },
+      { label: 'Dasbor', to: '/dasbor', icon: LayoutDashboard },
+      { label: 'Produk', to: '/produk', icon: Package },
+      { label: 'Riwayat Stok', to: '/riwayat', icon: History },
     ],
   },
-  { label: 'Toko', items: [{ label: 'Marketplace', href: '/marketplace', icon: Store }] },
+  { label: 'Toko', items: [{ label: 'Marketplace', to: '/marketplace', icon: Store }] },
   {
     label: 'Akun',
     items: [
-      { label: 'Paket', href: '/paket', icon: WalletCards },
-      { label: 'Akun', href: '/akun', icon: UserRound },
+      { label: 'Paket', to: '/paket', icon: WalletCards },
+      { label: 'Akun', to: '/akun', icon: UserRound },
     ],
   },
 ];
 
 // Menu bawah di HP hanya muat lima tempat. Yang jarang dibuka masuk "Lainnya".
 const bottomItems: NavItem[] = [
-  { label: 'Dasbor', href: '/dasbor', icon: LayoutDashboard },
-  { label: 'Produk', href: '/produk', icon: Package },
-  { label: 'Riwayat', href: '/riwayat', icon: History },
-  { label: 'Lainnya', href: '/lainnya', icon: Menu },
+  { label: 'Dasbor', to: '/dasbor', icon: LayoutDashboard },
+  { label: 'Produk', to: '/produk', icon: Package },
+  { label: 'Riwayat', to: '/riwayat', icon: History },
+  { label: 'Lainnya', to: '/lainnya', icon: Menu },
 ];
 
+export type ShellPlan = {
+  name: string;
+  linkedProducts: number;
+  maxLinkedProducts: number | null;
+};
+
 type AppShellProps = {
-  activeHref: string;
-  plan: { name: string; linkedProducts: number; maxLinkedProducts: number | null };
-  // Tombol limau di tengah menu bawah HP, misalnya "Tambah produk".
-  primaryAction?: { label: string; onClick: () => void };
+  // null selama data paket masih dimuat.
+  plan: ShellPlan | null;
+  onSignOut: () => void;
   children: ReactNode;
 };
 
-// Router baru dipasang di Fase 7. Sampai saat itu tautan menu tidak
-// berpindah halaman, supaya halaman contoh tidak dimuat ulang.
-function preventNavigation(event: MouseEvent<HTMLAnchorElement>) {
-  event.preventDefault();
-}
-
-export function AppShell({ activeHref, plan, primaryAction, children }: AppShellProps) {
+/*
+ * Kerangka semua halaman yang wajib login. NavLink dari React Router
+ * otomatis tahu menu mana yang sedang aktif dari alamat halaman, dan
+ * memberi aria-current="page" untuk pembaca layar.
+ */
+export function AppShell({ plan, onSignOut, children }: AppShellProps) {
   return (
     <div className="min-h-dvh md:pl-64">
-      <Sidebar activeHref={activeHref} plan={plan} />
+      <Sidebar plan={plan} onSignOut={onSignOut} />
       {/* Di HP sidebar tidak ada, jadi logo tampil di bar atas. */}
       <header className="flex h-14 items-center border-b border-line bg-paper px-4 md:hidden">
         <Logo />
@@ -70,17 +76,18 @@ export function AppShell({ activeHref, plan, primaryAction, children }: AppShell
       <main className="mx-auto max-w-[1280px] px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-12">
         {children}
       </main>
-      <BottomNav activeHref={activeHref} primaryAction={primaryAction} />
+      <BottomNav />
     </div>
   );
 }
 
-function Sidebar({ activeHref, plan }: Pick<AppShellProps, 'activeHref' | 'plan'>) {
-  const quota =
-    plan.maxLinkedProducts === null
-      ? `${plan.linkedProducts} produk tertaut`
-      : `${plan.linkedProducts} dari ${plan.maxLinkedProducts} produk tertaut`;
+function quotaText(plan: ShellPlan) {
+  return plan.maxLinkedProducts === null
+    ? `${plan.linkedProducts} produk tertaut`
+    : `${plan.linkedProducts} dari ${plan.maxLinkedProducts} produk tertaut`;
+}
 
+function Sidebar({ plan, onSignOut }: Omit<AppShellProps, 'children'>) {
   return (
     // Cincin fokus hijau sedang hampir tak terlihat di atas hijau tua, jadi di
     // sidebar diganti limau.
@@ -95,85 +102,98 @@ function Sidebar({ activeHref, plan }: Pick<AppShellProps, 'activeHref' | 'plan'
               {section.label}
             </p>
             <ul className="flex flex-col gap-0.5">
-              {section.items.map((item) => {
-                const active = item.href === activeHref;
-                return (
-                  <li key={item.href}>
-                    <a
-                      href={item.href}
-                      onClick={preventNavigation}
-                      aria-current={active ? 'page' : undefined}
-                      className={cx(
+              {section.items.map((item) => (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    className={({ isActive }) =>
+                      cx(
                         'flex h-11 items-center gap-3 rounded-sm px-3 text-small transition-colors duration-150',
-                        active
+                        isActive
                           ? 'bg-green-800 font-medium text-white'
                           : 'text-ink-on-dark hover:bg-green-800/60 hover:text-white',
-                      )}
-                    >
-                      <item.icon
-                        size={18}
-                        aria-hidden
-                        className={active ? 'text-lime-400' : undefined}
-                      />
-                      {item.label}
-                    </a>
-                  </li>
-                );
-              })}
+                      )
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <item.icon
+                          size={18}
+                          aria-hidden
+                          className={isActive ? 'text-lime-400' : undefined}
+                        />
+                        {item.label}
+                      </>
+                    )}
+                  </NavLink>
+                </li>
+              ))}
             </ul>
           </div>
         ))}
       </nav>
       {/* Paket aktif dan tombol Upgrade limau di bawah, pola NavBarDesktop(1). */}
-      <div className="m-3 flex flex-col gap-3 rounded-md bg-green-800 p-3">
-        <div>
-          <p className="text-small font-medium">Paket {plan.name}</p>
-          <p className="text-caption text-ink-on-dark">{quota}</p>
-        </div>
-        <a
-          href="/paket"
-          onClick={preventNavigation}
+      <div className="m-3 mb-2 flex flex-col gap-3 rounded-md bg-green-800 p-3">
+        {plan ? (
+          <div>
+            <p className="text-small font-medium">Paket {plan.name}</p>
+            <p className="text-caption text-ink-on-dark">{quotaText(plan)}</p>
+          </div>
+        ) : (
+          <div aria-hidden className="flex flex-col gap-1.5">
+            <span className="h-4 w-24 rounded-full bg-green-900/60" />
+            <span className="h-3 w-36 rounded-full bg-green-900/60" />
+          </div>
+        )}
+        <Link
+          to="/paket"
           className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-lime-400 px-3 text-small font-medium text-green-900 transition-colors duration-150 hover:bg-lime-500"
         >
           Upgrade paket
           <ArrowUpRight size={14} aria-hidden />
-        </a>
+        </Link>
       </div>
+      <button
+        type="button"
+        onClick={onSignOut}
+        className="mx-3 mb-3 flex h-10 items-center gap-3 rounded-sm px-3 text-small text-ink-on-dark transition-colors duration-150 hover:bg-green-800/60 hover:text-white"
+      >
+        <LogOut size={18} aria-hidden />
+        Keluar
+      </button>
     </aside>
   );
 }
 
-function BottomNav({
-  activeHref,
-  primaryAction,
-}: Pick<AppShellProps, 'activeHref' | 'primaryAction'>) {
+function BottomNav() {
   const [first, second, ...rest] = bottomItems;
-  const renderItem = (item: NavItem) => {
-    const active = item.href === activeHref;
-    return (
-      <li key={item.href} className="flex-1">
-        <a
-          href={item.href}
-          onClick={preventNavigation}
-          aria-current={active ? 'page' : undefined}
-          className={cx(
+  const renderItem = (item: NavItem) => (
+    <li key={item.to} className="flex-1">
+      <NavLink
+        to={item.to}
+        className={({ isActive }) =>
+          cx(
             'flex h-16 flex-col items-center justify-center gap-1 text-caption',
-            active ? 'font-medium text-green-900' : 'text-ink-500',
-          )}
-        >
-          <span
-            className={cx(
-              'flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150',
-              active && 'bg-green-100 text-green-700',
-            )}
-          >
-            <item.icon size={20} aria-hidden />
-          </span>
-          {item.label}
-        </a>
-      </li>
-    );
-  };
+            isActive ? 'font-medium text-green-900' : 'text-ink-500',
+          )
+        }
+      >
+        {({ isActive }) => (
+          <>
+            <span
+              className={cx(
+                'flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150',
+                isActive && 'bg-green-100 text-green-700',
+              )}
+            >
+              <item.icon size={20} aria-hidden />
+            </span>
+            {item.label}
+          </>
+        )}
+      </NavLink>
+    </li>
+  );
 
   return (
     <nav
@@ -183,19 +203,17 @@ function BottomNav({
       <ul className="flex items-center px-1">
         {first && renderItem(first)}
         {second && renderItem(second)}
-        {primaryAction && (
-          <li className="flex flex-1 justify-center">
-            {/* Tombol tengah menonjol, pola NavBarPhone.png. */}
-            <button
-              type="button"
-              onClick={primaryAction.onClick}
-              aria-label={primaryAction.label}
-              className="flex h-12 w-16 items-center justify-center rounded-full bg-lime-400 text-green-900 shadow-card transition-[background-color,transform] duration-150 hover:bg-lime-500 motion-ok:active:scale-[0.95]"
-            >
-              <Plus size={24} aria-hidden strokeWidth={2.25} />
-            </button>
-          </li>
-        )}
+        <li className="flex flex-1 justify-center">
+          {/* Tombol tengah menonjol, pola NavBarPhone.png. Membuka halaman
+              Produk dengan panel tambah produk langsung terbuka. */}
+          <Link
+            to="/produk?tambah=1"
+            aria-label="Tambah produk"
+            className="flex h-12 w-16 items-center justify-center rounded-full bg-lime-400 text-green-900 shadow-card transition-[background-color,transform] duration-150 hover:bg-lime-500 motion-ok:active:scale-[0.95]"
+          >
+            <Plus size={24} aria-hidden strokeWidth={2.25} />
+          </Link>
+        </li>
         {rest.map(renderItem)}
       </ul>
     </nav>

@@ -15,7 +15,7 @@ Keputusan besar tetap dicatat di dokumen yang relevan (`docs/02` sampai `docs/06
 | 3. Marketplace | `ca6bfd9` feat: tambah adapter marketplace, simulator, koneksi toko, dan listing | Interface adapter, simulator Shopee dan Tokopedia dengan tabel `sim_*`, alur hubungkan toko bergaya OAuth, daftar barang toko dengan saran SKU, tautkan dan lepas listing |
 | 4. Sinkronisasi | `82b1c0e` feat: tambah sinkronisasi stok lewat webhook, push ke marketplace, dan ulang push yang gagal | `updateStock` dan `parseWebhook` di adapter, endpoint `/webhooks/:marketplace` dengan idempotency, pesanan dan pembatalan mengubah stok lalu didorong ke toko lain, stok manual dan listing baru ikut didorong, `sync_logs`, endpoint coba lagi, simulasi pesanan masuk |
 | 5. Billing | `c654454` feat: tambah kuota paket, batas riwayat stok, dan ganti paket simulasi | Modul `billing`, kuota produk tertaut dan jumlah toko (403 `QUOTA_EXCEEDED`), filter `history_days` di riwayat stok, `GET /api/billing`, `GET /api/billing/plans`, `POST /api/billing/plan` |
-| 6. Desain UI | (diisi setelah commit) | Catatan ekstraksi referensi di `docs/references/`, keputusan arah visual di docs/07, design token Tailwind v4 di `apps/web/src/styles`, komponen dasar di `apps/web/src/components`, halaman Produk contoh dengan data palsu |
+| 6. Desain UI | `4d9332d` feat: tambah design token, komponen dasar, logo, dan halaman Produk contoh | Catatan ekstraksi referensi di `docs/references/`, keputusan arah visual di docs/07, design token Tailwind v4 di `apps/web/src/styles`, komponen dasar di `apps/web/src/components`, halaman Produk contoh dengan data palsu |
 
 Pengecekan terakhir (Fase 6): `pnpm lint`, `pnpm typecheck`, 48 test, dan `pnpm --filter @uist/web build` lolos. Detector impeccable tidak menemukan masalah.
 - Halaman Produk contoh dicek di browser pada lebar 1440 px, 800 px, dan 375 px: tabel menjadi daftar kartu di HP, sidebar menjadi menu bawah, panel samping menjadi bottom sheet, dan tabel digulir ke samping di 800 px.
@@ -47,6 +47,58 @@ Pengecekan Fase 3: 27 test lolos, termasuk 9 test marketplace yang memakai datab
 - Uji coba sekali lewat HTTP dengan token login asli (pengguna uji sementara): alur authorize, izin simulator, dan callback; kode salah dan kode dipakai ulang; TikTok Shop (400); daftar 12 barang Shopee dengan saran untuk `KAOS-HTM-M`; tautkan, tautkan ulang (409), daftar listing produk, lepas tautan, dan putus toko. Semuanya sesuai.
 
 Pengecekan Fase 2: 18 test lolos dan uji coba manual endpoint produk, kategori, dan stok sesuai.
+
+## Fase 7 berjalan (belum di-commit): 7a dan jalur demo
+
+Yang sudah selesai: 7a (login, router, rute wajib login) dan jalur demo (data demo lewat seed, Produk dan Detail Produk dengan data asli, Marketplace, Riwayat Stok). Yang belum: Dasbor, Paket, Akun, landing page, PWA, dan kelola kategori (ubah nama, hapus) di filter Produk.
+
+Pengecekan jalur demo: `pnpm lint`, `pnpm typecheck`, 49 test (1 test baru: Riwayat Stok semua produk hanya berisi milik sendiri dan filternya bekerja, ditambah pengecekan `history_days` untuk endpoint baru di test kuota), build web, dan detector impeccable lolos.
+- `pnpm db:seed` dijalankan dua kali berturut-turut. Hasil dicek langsung di database: di setiap listing, stok UIST sama dengan stok toko simulator dan statusnya `synced`. Ledger berisi 10 stok awal, 1 stok masuk, 1 stok keluar, dan 3 pesanan.
+- Uji di browser dengan pengguna uji sementara yang diisi data demo yang sama (dihapus sesudahnya), di 1440 px dan 375 px:
+  - Produk menampilkan 10 produk, 7 tertaut. Sidebar "7 dari 10 produk tertaut".
+  - Simulasi pesanan 2 kaos di Shopee: stok UIST 28 menjadi 26 (digit berputar), Tokopedia ikut menjadi 26 dan Tersinkron.
+  - Tautkan kaos XL dengan saran SKU: peringatan "stok di Shopee diganti dari 6 menjadi 4" tampil, sidebar menjadi 8 dari 10.
+  - Riwayat Stok menampilkan semua perubahan dengan sumber dan stok sesudahnya. Detail Produk: Stok masuk 10 dari 26 menjadi 36, notifikasi "dikirim ke 2 toko".
+  - Putuskan Tokopedia, Hubungkan lagi lewat halaman izin simulator, kembali ke Marketplace dengan saran SKU muncul lagi.
+  - Bottom sheet pesanan di HP: fokus langsung di kolom Jumlah dan Enter mengirim pesanan.
+
+Pengecekan 7a: `pnpm lint`, `pnpm typecheck`, build web, dan detector impeccable lolos. Uji di browser dengan pengguna uji sementara `test+<acak>@uist.test` (dibuat lewat Admin API, dihapus sesudahnya):
+- Halaman wajib login tanpa sesi diarahkan ke `/masuk`. Setelah masuk, app kembali ke alamat yang tadi dituju.
+- Password salah menampilkan "Email atau password salah."
+- Sidebar menampilkan paket dan kuota asli dari `GET /api/billing`.
+- Pindah menu berjalan. Keluar kembali ke `/masuk` dan sesi di browser terhapus.
+- Halaman Daftar, Lupa password, dan Atur password baru baru dicek tampilannya, belum dicoba kirim email.
+
+Pengaturan Supabase yang belum diubah: Site URL masih `http://localhost:3000` (alamat API) dan Redirect URLs kosong. Tautan di email Daftar dan Lupa password butuh `http://localhost:5173/**` di Redirect URLs.
+
+- **Alamat halaman berbahasa Indonesia** (`/masuk`, `/produk`, `/riwayat`), sama dengan teks menu. `/` sementara diarahkan ke `/dasbor` sampai landing page dibuat di 7e.
+- **Env web dicek dengan Zod saat app dibuka** (`lib/env.ts`). Kalau belum lengkap, tampil halaman yang menyebut variabel mana yang kurang. App dimuat dengan `import()` setelah env valid, karena klien Supabase dan API membaca env saat file-nya dimuat.
+- **`VITE_API_URL` ditambahkan ke `.env.example`** dengan default `http://localhost:3000`. API dipanggil langsung (CORS sudah mengizinkan `WEB_ORIGIN`), tanpa proxy Vite.
+- **Token login diambil dari sesi Supabase di setiap panggilan API** (`lib/api.ts`), karena supabase-js bisa memperbarui token kapan saja.
+- **Cache TanStack Query dibersihkan saat keluar**, supaya data pengguna sebelumnya tidak terlihat oleh pengguna berikutnya di browser yang sama.
+- **Skema form login ada di `features/auth/schemas.ts`, bukan `packages/shared`,** karena backend tidak pernah menerima password.
+- **Pesan error Supabase Auth diterjemahkan berdasarkan kode errornya** (`auth-errors.ts`), bukan isi pesan.
+- **Daftar hanya meminta nama, email, dan password.** Nama dikirim sebagai `full_name` di metadata, lalu dibaca backend saat membuat profil. Nama usaha diisi di halaman Akun (7d).
+- **Tombol limau di menu bawah HP membuka `/produk?tambah=1`.** Halaman Produk membuka panel tambah lalu menghapus parameter itu dari alamat.
+- **Halaman yang belum dibuat memakai `PlaceholderPage`**, supaya semua menu sudah bisa diklik.
+- **Tipe `Me` (balasan `GET /api/me`) ditambahkan ke `packages/shared`.**
+- **Token `text-display` (40/46) ditambahkan** untuk judul besar di halaman Masuk.
+
+Keputusan kecil di jalur demo:
+- **Data demo dibuat lewat service app** (`createProduct`, alur izin simulator, `linkListing`, `adjustStock`, pesanan simulator yang lewat `receiveWebhook`), bukan insert langsung, supaya aturan "stok hanya lewat service inventory" tetap terjaga dan stok toko simulator selalu sama dengan UIST.
+- **Seed mengosongkan data akun demo setiap kali dijalankan** (koneksi, toko simulator, produk, kategori). Tujuh produk ditautkan, jadi paket Gratis masih punya sisa 3 untuk diperagakan: GULA-AREN-500 (saran di Tokopedia), KAOS-HTM-XL (saran di Shopee), TOTE-KNVS-NTR (barang Shopee tanpa SKU).
+- **Riwayat seed tidak dimundurkan tanggalnya.** Mengubah `created_at` ledger melanggar aturan ledger yang hanya ditambah, jadi semua riwayat demo bertanggal saat seed dijalankan.
+- **Tidak ada listing gagal di data demo.** Status gagal hanya muncul kalau push benar-benar gagal, dan seed tidak memalsukannya. Tombol "Coba lagi" belum bisa diperagakan dengan data demo.
+- **Ringkasan listing di daftar produk diambil dengan satu query tambahan** di `products.repository.ts`, lalu digabung di service. Modul products tidak mengimpor service marketplace karena marketplace sudah mengimpor products.
+- **Tanggal filter Riwayat Stok dibaca sebagai hari WIB** (`Asia/Jakarta`).
+- **Tipe balasan API ditambahkan ke `packages/shared`:** `Product`, `ProductListItem`, `Category`, `Connection`, `ProductListing`, `StockMovement`, `StockMovementRow`, `RetryResult`, `SimulatedOrderResult`, dan `movementListQuerySchema`.
+- **Pencarian dan filter kategori di halaman Produk berjalan di browser**, karena daftar produk UMKM kecil dan hasilnya langsung terlihat.
+- **Halaman izin simulator netral dan berlabel simulator,** tanpa logo atau warna merek Shopee dan Tokopedia, supaya tidak meniru merek orang lain.
+- **Panel simulasi pesanan menampilkan hasil sinkron:** stok UIST sebelum dan sesudah (digit berputar setelah jeda 400 ms) dan status toko lain. Datanya diambil ulang dari API setelah pesanan.
+- **Pesanan dari toko yang sudah diputuskan berlabel "Toko terputus", bukan "Manual".** `connection_id` di ledger menjadi null saat toko diputuskan (`ON DELETE SET NULL`).
+- **`Sheet` memfokuskan kolom isian pertama setelah dibuka.** `showModal()` memfokuskan tombol Tutup karena prop `autoFocus` React tidak menjadi atribut HTML, sehingga Enter menutup panel. Panel tautkan, pesanan, dan stok juga dipasang ulang (`key`) setiap dibuka supaya tidak membawa sisa keadaan lama.
+- **Riwayat Stok diambil ulang setiap 10 detik** dan baris baru disorot limau 1 detik.
+- **Halaman awal setelah login dan alamat `/` sementara ke `/produk`**, karena Dasbor belum dibuat. Kembalikan ke `/dasbor` setelah Dasbor selesai.
 
 ## Keputusan kecil selama Fase 6
 
@@ -147,8 +199,9 @@ Belum tercatat di dokumen lain.
 
 ## Catatan untuk sesi berikutnya
 
-- **Mulai Fase 7 (Frontend).** Fase ini banyak halaman, jadi pecah per kelompok halaman di awal sesi.
-  - Pakai komponen di `apps/web/src/components` dan token di `apps/web/src/styles/tokens.css`. Hapus `sample-products.ts` dan jeda simpan palsu di halaman Produk.
+- **Hash commit Fase 6 sudah diisi setelah commit dan belum di-commit.** Masukkan ke commit Fase 7.
+- **Lanjutkan Fase 7:** Dasbor, Paket, Akun, landing page, PWA, kelola kategori. Sebelum merekam demo, jalankan `pnpm db:seed`.
+  - Pakai komponen di `apps/web/src/components` dan token di `apps/web/src/styles/tokens.css`.
   - Landing page mengikuti urutan seksi di `docs/08-screens.md` dan aturan animasi di docs/07, termasuk seksi muncul sekali 500 ms.
   - Di awal sesi desain, baca `docs/09-product-context.md` dan `docs/references/` karena skill impeccable tidak menemukannya sendiri.
 - **Pegangan untuk Fase 7:** layar tautkan produk wajib memberi tahu bahwa stok di marketplace akan diganti stok UIST (dicatat di docs/06).
@@ -161,5 +214,5 @@ Belum tercatat di dokumen lain.
   - Test yang butuh database memakai `dbTestEnv` dan `createTestUsers` di `apps/api/src/test/`.
 - **`pnpm test` butuh internet dan `apps/api/.env`.** Kalau `.env` tidak ada, test inventory dilewati.
 - **`apps/api/.env` sudah terisi dan bekerja.** Isinya: `DATABASE_URL` lewat session pooler (`aws-1-ap-southeast-1`, port 5432), `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, dan `DEMO_USER_*`.
-- **`apps/web/.env` belum dibuat.** Baru dibutuhkan saat frontend memanggil Supabase Auth.
+- **`apps/web/.env` sudah dibuat dan bekerja** (URL Supabase, publishable key, `VITE_API_URL`).
 - **Belum ada remote GitHub dan belum pernah push.**

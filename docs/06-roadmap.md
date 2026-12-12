@@ -45,6 +45,7 @@ UIST adalah prototype untuk demo tugas dan portofolio. Yang terlihat saat demo d
 - **Untuk Fase 7:** tombol ganti paket diberi label bahwa ini simulasi tanpa pembayaran.
 - **Untuk Fase 7:** semua tampilan riwayat stok, termasuk aktivitas terbaru di dashboard, wajib memakai endpoint yang sudah menerapkan batas `history_days`. Saat ini hanya `GET /api/products/:id/movements`. Endpoint baru untuk aktivitas dashboard harus memakai `getHistoryDays` yang sama.
 - Fase 6 memakai versi plugin skill impeccable (`impeccable:impeccable`). Salinan skill pribadi di `~/.claude/skills/impeccable` sudah dihapus di awal Fase 6.
+- **Fase 7 dikerjakan per bagian, dengan jalur demo lebih dulu:** 7a login dan router, lalu data demo (seed), Produk, Detail Produk, Marketplace, dan Riwayat Stok. Dasbor, Paket, Akun, landing page, dan PWA menyusul. Seed data demo yang di tabel tertulis Fase 8 sudah dikerjakan di Fase 7. Fase 8 tinggal gambar contoh dan pemolesan skenario demo.
 - Landing page dan app mengikuti gambar di `docs/references/Referensi UI/` dan video `LandingPage.mp4`. Wise dan pin Pinterest tidak dipakai (lihat [07-design-references.md](07-design-references.md)).
 
 ## Setelah prototype

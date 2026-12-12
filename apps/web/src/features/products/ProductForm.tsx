@@ -1,36 +1,39 @@
-import { productCreateSchema, productUpdateSchema } from '@uist/shared';
+import {
+  type Category,
+  categoryInputSchema,
+  type Product,
+  productCreateSchema,
+  productUpdateSchema,
+} from '@uist/shared';
 import { type FormEvent, useState } from 'react';
+import { Alert } from '../../components/Alert';
 import { SelectField, TextField } from '../../components/Field';
-import type { SampleCategory, SampleProduct } from './sample-products';
+import { type FieldErrors, fieldErrors, withoutField } from '../../lib/form';
 
 export type ProductFormValues = {
   sku: string;
   name: string;
   categoryId: string | null;
+  // Diisi kalau penjual mengetik kategori baru. Kategori dibuat dulu,
+  // lalu id-nya dipakai untuk produk.
+  newCategoryName: string | null;
   lowStockThreshold: number;
-  // Hanya diisi saat menambah produk. Stok produk lama diubah lewat
+  // Hanya dipakai saat menambah produk. Stok produk lama diubah lewat
   // Stok Masuk dan Stok Keluar supaya tercatat di riwayat.
   initialStock: number;
 };
 
-type FieldErrors = Partial<Record<keyof ProductFormValues, string>>;
-
 type ProductFormProps = {
   formId: string;
-  product: SampleProduct | null;
-  categories: SampleCategory[];
+  product: Product | null;
+  categories: Category[];
+  // Pesan error dari server, misalnya SKU sudah dipakai.
+  serverError: string | null;
   onSubmit: (values: ProductFormValues) => void;
 };
 
-// Mengambil pesan pertama untuk setiap field dari daftar error Zod.
-function collectErrors(issues: { path: PropertyKey[]; message: string }[]): FieldErrors {
-  const errors: FieldErrors = {};
-  for (const issue of issues) {
-    const field = String(issue.path[0]) as keyof ProductFormValues;
-    errors[field] ??= issue.message;
-  }
-  return errors;
-}
+// Nilai khusus di pilihan kategori untuk "ketik kategori baru".
+const NEW_CATEGORY = '__baru__';
 
 // Mengubah teks dari input angka menjadi number. Teks kosong menjadi NaN,
 // dan Zod membalasnya dengan pesan "harus berupa angka".
@@ -41,41 +44,62 @@ function toNumber(raw: FormDataEntryValue | null): number {
 
 /*
  * Form tambah dan ubah produk. Validasinya memakai skema Zod yang sama
- * dengan backend (packages/shared), jadi aturan dan pesan errornya pasti
- * sama dengan yang akan dibalas API di Fase 7.
+ * dengan backend (packages/shared), jadi aturan dan pesan errornya sama
+ * dengan yang dibalas API.
  *
  * Form ini "uncontrolled": nilai dibaca dari elemen input saat dikirim,
- * bukan disimpan di state setiap kali diketik. Lebih sedikit kode untuk
- * form sederhana.
+ * bukan disimpan di state setiap kali diketik. Hanya pilihan kategori yang
+ * disimpan di state, karena menentukan apakah kolom kategori baru tampil.
  */
-export function ProductForm({ formId, product, categories, onSubmit }: ProductFormProps) {
+export function ProductForm({
+  formId,
+  product,
+  categories,
+  serverError,
+  onSubmit,
+}: ProductFormProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [categoryChoice, setCategoryChoice] = useState(product?.categoryId ?? '');
   const isNew = product === null;
+  const wantsNewCategory = categoryChoice === NEW_CATEGORY;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const categoryRaw = data.get('categoryId');
     const input = {
       sku: data.get('sku'),
       name: data.get('name'),
-      categoryId: typeof categoryRaw === 'string' && categoryRaw !== '' ? categoryRaw : null,
+      categoryId: wantsNewCategory || categoryChoice === '' ? null : categoryChoice,
       lowStockThreshold: toNumber(data.get('lowStockThreshold')),
       ...(isNew && { initialStock: toNumber(data.get('initialStock')) }),
     };
+
+    let newCategoryName: string | null = null;
+    const nextErrors: FieldErrors = {};
+    if (wantsNewCategory) {
+      const category = categoryInputSchema.safeParse({ name: data.get('newCategoryName') });
+      if (category.success) newCategoryName = category.data.name;
+      else nextErrors.newCategoryName = category.error.issues[0]?.message ?? '';
+    }
 
     // Skema tambah punya stok awal, skema ubah tidak. Keduanya dicek
     // terpisah supaya TypeScript tahu bentuk data masing-masing.
     if (isNew) {
       const result = productCreateSchema.safeParse(input);
-      if (!result.success) return setErrors(collectErrors(result.error.issues));
+      if (!result.success || (newCategoryName === null && wantsNewCategory)) {
+        setErrors({ ...(result.success ? {} : fieldErrors(result.error.issues)), ...nextErrors });
+        return;
+      }
       setErrors({});
-      onSubmit(result.data);
+      onSubmit({ ...result.data, newCategoryName });
     } else {
       const result = productUpdateSchema.required().safeParse(input);
-      if (!result.success) return setErrors(collectErrors(result.error.issues));
+      if (!result.success || (newCategoryName === null && wantsNewCategory)) {
+        setErrors({ ...(result.success ? {} : fieldErrors(result.error.issues)), ...nextErrors });
+        return;
+      }
       setErrors({});
-      onSubmit({ ...result.data, initialStock: 0 });
+      onSubmit({ ...result.data, newCategoryName, initialStock: 0 });
     }
   }
 
@@ -87,12 +111,11 @@ export function ProductForm({ formId, product, categories, onSubmit }: ProductFo
       // Pesan error sebuah field hilang begitu field itu diubah lagi.
       onInput={(event) => {
         const { name } = event.target as HTMLInputElement;
-        if (name in errors) {
-          setErrors(({ [name as keyof ProductFormValues]: _removed, ...rest }) => rest);
-        }
+        setErrors((current) => withoutField(current, name));
       }}
       className="flex flex-col gap-6"
     >
+      {serverError && <Alert tone="error">{serverError}</Alert>}
       <fieldset className="flex flex-col gap-4">
         <legend className="mb-3 text-small font-semibold text-ink-600">Info produk</legend>
         <TextField
@@ -108,15 +131,16 @@ export function ProductForm({ formId, product, categories, onSubmit }: ProductFo
           name="sku"
           defaultValue={product?.sku}
           placeholder="Contoh: KAOS-HTM-M"
-          hint="Kode unik produk. Disarankan sama dengan SKU di marketplace."
+          hint="Kode unik produk. Samakan dengan SKU di marketplace supaya muncul saran tautan."
           error={errors.sku}
           autoCapitalize="characters"
           spellCheck={false}
         />
         <SelectField
           label="Kategori"
-          name="categoryId"
-          defaultValue={product?.categoryId ?? ''}
+          name="categoryChoice"
+          value={categoryChoice}
+          onChange={(e) => setCategoryChoice(e.target.value)}
           error={errors.categoryId}
         >
           <option value="">Tanpa kategori</option>
@@ -125,7 +149,17 @@ export function ProductForm({ formId, product, categories, onSubmit }: ProductFo
               {category.name}
             </option>
           ))}
+          <option value={NEW_CATEGORY}>+ Kategori baru…</option>
         </SelectField>
+        {wantsNewCategory && (
+          <TextField
+            label="Nama kategori baru"
+            name="newCategoryName"
+            placeholder="Contoh: Aksesoris"
+            error={errors.newCategoryName}
+            autoFocus
+          />
+        )}
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
