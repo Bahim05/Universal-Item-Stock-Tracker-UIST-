@@ -1,9 +1,10 @@
 import { type DashboardSummary, MARKETPLACE_LABELS } from '@uist/shared';
 import { CircleCheck, CircleX } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { Link } from 'react-router';
 import { cx } from '../../lib/cx';
 import { formatNumber, formatWhen } from '../../lib/format';
+import { useFlashOnChange } from '../../lib/use-flash-on-change';
 
 // Tiga ringkasan dalam satu kartu: perkiraan stok habis, produk terlaris,
 // dan status toko. Sekat garisnya tidak menyentuh tepi kartu.
@@ -50,6 +51,11 @@ function Column({
 }
 
 function Forecasts({ summary }: { summary: DashboardSummary }) {
+  const rows = useMemo(
+    () => summary.forecasts.map((f) => [f.productId, `${f.stock}|${f.daysLeft}`] as const),
+    [summary.forecasts],
+  );
+  const flashKeys = useFlashOnChange(rows);
   if (summary.forecasts.length === 0) {
     return <p className="text-small text-ink-500">Belum cukup data penjualan.</p>;
   }
@@ -57,7 +63,13 @@ function Forecasts({ summary }: { summary: DashboardSummary }) {
     <>
       <ul className="flex flex-col divide-y divide-line">
         {summary.forecasts.map((f) => (
-          <li key={f.productId} className="flex items-center justify-between gap-3 py-2.5">
+          <li
+            key={f.productId}
+            className={cx(
+              'flex items-center justify-between gap-3 py-2.5 transition-transform duration-200 ease-enter motion-ok:hover:translate-x-1',
+              flashKeys.has(f.productId) && 'animate-row-flash',
+            )}
+          >
             <Link to={`/produk/${f.productId}`} className="group min-w-0">
               <span className="line-clamp-2 text-small font-medium group-hover:underline">
                 {f.productName}
@@ -98,7 +110,10 @@ function TopProducts({ summary }: { summary: DashboardSummary }) {
   return (
     <ol className="flex flex-col gap-3">
       {summary.topProducts.map((p) => (
-        <li key={p.productId} className="flex flex-col gap-1.5">
+        <li
+          key={p.productId}
+          className="group flex flex-col gap-1.5 transition-transform duration-200 ease-enter motion-ok:hover:translate-x-1"
+        >
           <div className="flex items-baseline justify-between gap-3">
             <Link
               to={`/produk/${p.productId}`}
@@ -110,9 +125,12 @@ function TopProducts({ summary }: { summary: DashboardSummary }) {
               {formatNumber(p.units)} unit
             </span>
           </div>
-          <span aria-hidden className="h-1.5 rounded-full bg-green-100">
+          <span
+            aria-hidden
+            className="h-1.5 rounded-full bg-green-100 transition-[height] duration-200 ease-enter motion-ok:group-hover:h-2.5"
+          >
             <span
-              className="block h-full rounded-full bg-green-700"
+              className="block h-full rounded-full bg-green-700 transition-[width] duration-700 ease-enter"
               style={{ width: `${(p.units / first.units) * 100}%` }}
             />
           </span>
@@ -139,11 +157,14 @@ function Shops({ summary }: { summary: DashboardSummary }) {
         const failed = shop.failedCount > 0;
         const Icon = failed ? CircleX : CircleCheck;
         return (
-          <li key={shop.connectionId} className="flex items-start gap-2.5 py-2.5">
+          <li key={shop.connectionId} className="group flex items-start gap-2.5 py-2.5">
             <Icon
               size={18}
               aria-hidden
-              className={cx('mt-0.5 shrink-0', failed ? 'text-danger' : 'text-success')}
+              className={cx(
+                'mt-0.5 shrink-0 transition-transform duration-200 ease-enter motion-ok:group-hover:scale-125',
+                failed ? 'text-danger' : 'text-success',
+              )}
             />
             <div className="min-w-0">
               <p className="text-small font-medium">

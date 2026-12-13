@@ -244,7 +244,7 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
       key: 'stock',
       header: `Stok di ${shop}`,
       align: 'right',
-      cell: (i) => <StockNumber value={i.stock} className="text-title" />,
+      cell: (i) => <StockNumber value={i.stock} className="text-title" deltaSide="left" />,
     },
     {
       key: 'actions',
@@ -311,7 +311,7 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
                   <p className="text-caption text-ink-500">SKU {i.sku ?? 'kosong'}</p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <StockNumber value={i.stock} className="text-title" />
+                  <StockNumber value={i.stock} className="text-title" deltaSide="left" />
                   <p className="text-caption whitespace-nowrap text-ink-500">di {shop}</p>
                 </div>
               </div>

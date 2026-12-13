@@ -2,16 +2,22 @@ import { CircleCheck, CircleX, type LucideIcon, X } from 'lucide-react';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { cx } from '../lib/cx';
 
-type ToastTone = 'success' | 'error';
+type ToastTone = 'success' | 'error' | 'order';
 
-type ToastItem = {
+type ToastOptions = {
+  title?: string;
+  // Warna cincin penanda untuk pesanan, sama dengan legenda grafik.
+  marker?: string;
+};
+
+type ToastItem = ToastOptions & {
   id: number;
   tone: ToastTone;
   message: string;
   leaving: boolean;
 };
 
-type ShowToast = (tone: ToastTone, message: string) => void;
+type ShowToast = (tone: ToastTone, message: string, options?: ToastOptions) => void;
 
 const ToastContext = createContext<ShowToast | null>(null);
 
@@ -19,7 +25,7 @@ const ToastContext = createContext<ShowToast | null>(null);
 // kalimat pendek tanpa menumpuk di layar.
 const AUTO_CLOSE_MS = 5000;
 
-const toneStyles: Record<ToastTone, { icon: LucideIcon; iconClass: string }> = {
+const toneStyles: Record<'success' | 'error', { icon: LucideIcon; iconClass: string }> = {
   success: { icon: CircleCheck, iconClass: 'text-green-300' },
   error: { icon: CircleX, iconClass: 'text-danger-on-dark' },
 };
@@ -43,8 +49,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((list) => list.filter((t) => t.id !== id));
   }, []);
 
-  const show = useCallback<ShowToast>((tone, message) => {
-    setToasts((list) => [...list, { id: nextId++, tone, message, leaving: false }]);
+  const show = useCallback<ShowToast>((tone, message, options) => {
+    setToasts((list) => [...list, { ...options, id: nextId++, tone, message, leaving: false }]);
   }, []);
 
   return (
@@ -72,8 +78,6 @@ type ToastViewProps = {
 };
 
 function ToastView({ toast, onDismiss, onRemoved }: ToastViewProps) {
-  const { icon: Icon, iconClass } = toneStyles[toast.tone];
-
   useEffect(() => {
     const timer = window.setTimeout(() => onDismiss(toast.id), AUTO_CLOSE_MS);
     return () => window.clearTimeout(timer);
@@ -89,8 +93,11 @@ function ToastView({ toast, onDismiss, onRemoved }: ToastViewProps) {
         toast.leaving ? 'animate-toast-out' : 'animate-toast-in',
       )}
     >
-      <Icon size={20} aria-hidden className={cx('shrink-0', iconClass)} />
-      <p className="flex-1">{toast.message}</p>
+      <ToastMark toast={toast} />
+      <p className="flex-1">
+        {toast.title && <span className="block font-semibold">{toast.title}</span>}
+        <span className={cx(toast.title && 'text-ink-on-dark')}>{toast.message}</span>
+      </p>
       <button
         type="button"
         aria-label="Tutup notifikasi"
@@ -101,6 +108,16 @@ function ToastView({ toast, onDismiss, onRemoved }: ToastViewProps) {
       </button>
     </div>
   );
+}
+
+function ToastMark({ toast }: { toast: ToastItem }) {
+  if (toast.tone === 'order') {
+    return (
+      <span aria-hidden className={cx('size-3.5 shrink-0 rounded-full border-3', toast.marker)} />
+    );
+  }
+  const { icon: Icon, iconClass } = toneStyles[toast.tone];
+  return <Icon size={20} aria-hidden className={cx('shrink-0', iconClass)} />;
 }
 
 export function useToast(): ShowToast {

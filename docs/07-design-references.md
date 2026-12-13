@@ -21,9 +21,11 @@ Animasi hanya sebagai umpan balik kecil, bukan pertunjukan. Target pengguna UMKM
 
 | Momen | Animasi |
 |---|---|
-| Angka stok berubah | Digit berputar ke angka baru (lihat NumberFlow) |
+| Angka stok berubah | Digit berputar ke angka baru (lihat NumberFlow), warnanya berkedip, dan selisihnya ("-2") melayang sebentar |
 | Layar atau panel baru muncul | Pudar dan geser singkat, sekitar 200 ms, cepat di awal lalu melambat |
-| Baris baru di Riwayat Stok | Sorotan tipis pinus muda yang hilang dalam sekitar 1 detik |
+| Baris baru di Riwayat Stok | Sorotan tipis pinus muda yang hilang dalam sekitar 2 detik |
+| Grafik Dasbor | Garis tergambar saat dibuka, bergerak halus saat angkanya berubah, dan hari yang naik berdenyut |
+| Hover | Rincian di grafik garis dan pie, baris bergeser halus, angka ringkasan dan ikon membesar sedikit |
 | Tombol ditekan | Sedikit mengecil sesaat |
 
 Semua animasi wajib menghormati pengaturan reduce motion. Landing page punya aturan animasi sendiri yang sedikit lebih hidup, lihat bagian Landing page di bawah.
@@ -45,6 +47,7 @@ Kandidat lama dicoret: ~~Fraunces + IBM Plex Sans + IBM Plex Mono~~, ~~Instrumen
 | 3 | NumberFlow | https://number-flow.barvian.me/ | Tidak | Animasi digit berputar, angka tabular, durasi dan easing | Angka stok di Dasbor, Produk, Detail Produk |
 | 4 | GitHub Actions (contoh repo publik) | https://github.com/vercel/next.js/actions | Tidak | Ikon status berhasil, gagal, berjalan yang kecil dan jelas | Badge status sinkron |
 | 5 | Linear Integrations | https://linear.app/integrations | Tidak | Kartu integrasi layanan pihak ketiga | Halaman Marketplace (kartu Shopee dan Tokopedia) |
+| 6 | shadcn/ui Charts (izin pemilik proyek, rombak Dasbor) | https://ui.shadcn.com/charts | Tidak | Garis bantu vertikal dan kartu rincian saat hover di grafik garis, tooltip irisan pie | Grafik Dasbor |
 
 Referensi nomor 3 sampai 5 hanya dipakai untuk komponen yang disebut di kolom terakhir, karena komponen itu tidak ada di video maupun gambar folder. Kalau URL nomor 4 atau 5 tidak bisa dibuka atau isinya tidak relevan, cari padanan publik yang setara dan catat penggantinya.
 
@@ -125,10 +128,11 @@ Peran warna di video dipetakan ke UIST: navy menjadi pinus tua, biru isian dan b
 | Token | Nilai | Dipakai untuk |
 |---|---|---|
 | `green-950` | `#052725` | Footer, bar paling bawah |
-| `green-900` | `#0B3B39` | Sidebar, seri grafik Shopee, seksi gelap landing, kartu paket unggulan |
+| `green-900` | `#0B3B39` | Sidebar, seksi gelap landing, kartu paket unggulan |
 | `green-800` | `#12514D` | Hover di atas pinus tua |
 | `green-700` | `#0F6E68` | Tombol utama, tautan, cincin fokus |
-| `green-500` | `#3F9A92` | Seri grafik Tokopedia (kontras 3,4:1 di atas putih) |
+| `chart-1` | `#D9603A` | Seri grafik Shopee |
+| `chart-2` | `#0F6E68` | Seri grafik Tokopedia |
 | `green-300` | `#9FD0CA` | Ikon dan penanda di atas pinus tua |
 | `green-100` | `#E0F0EE` | Latar lingkaran ikon, sorotan baris baru |
 | `ink-900` | `#102124` | Teks utama |
@@ -178,8 +182,11 @@ Easing: masuk `cubic-bezier(0.16, 1, 0.3, 1)`, keluar `cubic-bezier(0.7, 0, 0.84
 | Panel samping | Geser 24 px dan pudar, masuk 240 ms, keluar 180 ms |
 | Bottom sheet di HP | Naik dari bawah, masuk 280 ms, keluar 200 ms, latar gelap pudar 200 ms |
 | Notifikasi | Naik 12 px dan pudar 240 ms, keluar 160 ms, tutup sendiri setelah 5 detik |
-| Baris baru di Riwayat Stok | Latar `green-100` memudar selama 1000 ms |
-| Angka stok berubah | `@number-flow/react`, digit berputar 600 ms dengan kurva pegas bawaannya |
+| Baris baru di Riwayat Stok | Latar `green-100` memudar selama 1800 ms |
+| Angka stok berubah | `@number-flow/react`, digit berputar 900 ms dengan kurva pegas bawaannya. Warna angka berkedip hijau atau merah dan selisihnya melayang 3,2 detik |
+| Pesanan baru | Notifikasi di halaman mana pun dengan cincin warna tokonya, tutup setelah 5 detik |
+| Grafik garis | Tergambar 1100 ms, perubahan angka digerakkan 900 ms, titik hari ini berdenyut dua kali |
+| Pie chart | Irisan yang diarahkan terangkat 8 px dan yang lain meredup, 300 ms |
 | Landing: hover tombol | Warna bergeser dan naik 1 px, 150 ms |
 | Landing: hover kartu fitur | Naik 4 px, bayangan menebal, garis bawah limau 3 px, 200 ms |
 | Landing: hover galeri | Gambar membesar 2% di dalam bingkai, tombol panah limau, 300 ms |
@@ -196,5 +203,6 @@ Reduce motion: gerakan posisi dan skala dimatikan, perubahan warna dan pudar yan
 - Menu bawah HP: berlabel (variasi 5 di `NavBarPhone(2)`), tombol "Tambah produk" pil pinus di tengah (`NavBarPhone.png`), item kelima "Lainnya".
 - Tabel produk: `InventoryList(4)`. Di HP menjadi kartu seperti `PhoneTransactionHistory`.
 - Status sinkron: ikon 16 px dan teks berwarna tanpa latar (revisi setelah halaman contoh Fase 6, mengikuti referensi daftar produk yang memakai "✓ Published").
+- Grafik Dasbor: grafik garis dua seri tanpa titik per hari (titik hanya saat hover), legenda teks dengan cincin warna, dan pie chart porsi per toko. Digambar sendiri dengan SVG, tanpa library grafik.
 - Kartu marketplace: pola Linear.
 - Ikon: `lucide-react`.

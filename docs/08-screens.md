@@ -30,9 +30,10 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 
 ### Dasbor
 - Halaman awal setelah login (`/dasbor`), datanya dari `GET /api/dashboard`, diambil ulang setiap 3 detik
+- Judulnya sapaan "Halo, <nama usaha>" dengan tanggal hari ini dan penanda "Langsung"
 - Kalau ada listing gagal sinkron, kotak merah paling atas berisi daftarnya dan tombol "Coba lagi"
 - Satu kartu berisi empat angka yang dipisah garis: pesanan hari ini (dibanding kemarin), unit terjual 7 hari, produk perlu restok, listing gagal sinkron
-- Grafik unit terjual per hari per toko, dan porsi per toko, dalam satu kartu
+- Grafik garis unit terjual per hari per toko (rincian muncul saat diarahkan) dan pie chart porsi per toko, dalam satu kartu
 - Perkiraan stok habis (stok dibagi rata-rata terjual per hari), produk terlaris, dan status toko dalam satu kartu
 - Aktivitas stok terbaru, 6 baris, dengan tautan ke Riwayat Stok
 - Semua angka penjualan mengikuti batas history_days paket
@@ -89,3 +90,4 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 - Monitoring sinkronisasi tidak punya halaman sendiri, digabung ke Dasbor dan Detail Produk.
 - Kategori tidak punya halaman sendiri, dikelola dari form produk dan filter.
 - Riwayat Stok punya halaman sendiri karena menjadi bukti utama sinkronisasi saat demo.
+- Pesanan baru dari marketplace memunculkan notifikasi di halaman mana pun di dalam app.

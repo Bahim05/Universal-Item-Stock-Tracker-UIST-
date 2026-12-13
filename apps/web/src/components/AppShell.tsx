@@ -140,7 +140,7 @@ function Sidebar({ plan, onSignOut }: Omit<AppShellProps, 'children'>) {
                     to={item.to}
                     className={({ isActive }) =>
                       cx(
-                        'flex h-11 items-center gap-3 rounded-full px-4 text-small transition-colors duration-150',
+                        'group flex h-11 items-center gap-3 rounded-full px-4 text-small transition-colors duration-150',
                         isActive
                           ? 'bg-white font-medium text-green-900'
                           : 'text-ink-on-dark hover:bg-green-800 hover:text-white',
@@ -152,7 +152,10 @@ function Sidebar({ plan, onSignOut }: Omit<AppShellProps, 'children'>) {
                         <item.icon
                           size={18}
                           aria-hidden
-                          className={isActive ? 'text-green-700' : undefined}
+                          className={cx(
+                            'transition-transform duration-200 ease-enter motion-ok:group-hover:scale-115',
+                            isActive && 'text-green-700',
+                          )}
                         />
                         {item.label}
                       </>

@@ -11,14 +11,11 @@
      warna UIST. Kelas seperti bg-blue-500 tidak akan menghasilkan apa-apa. */
   --color-*: initial;
 
-  /* Hijau pinus kebiruan. 900 untuk sidebar, 700 untuk aksi utama, 500 dan
-     900 untuk dua seri grafik (kontras >= 3:1 di atas putih dan satu sama
-     lain). */
+  /* Hijau pinus kebiruan. 900 untuk sidebar, 700 untuk aksi utama. */
   --color-green-950: #052725;
   --color-green-900: #0b3b39;
   --color-green-800: #12514d;
   --color-green-700: #0f6e68;
-  --color-green-500: #3f9a92;
   --color-green-300: #9fd0ca;
   --color-green-100: #e0f0ee;
 
@@ -37,6 +34,12 @@
   --color-shell-top: #f6f8f9;
   --color-shell-mid: #e9eef0;
   --color-shell-bottom: #dceae8;
+
+  /* Dua seri grafik: Shopee koral, Tokopedia pinus. Keduanya kontras
+     >= 3:1 di atas putih, dan pasangan jingga-teal tetap terbedakan bagi
+     yang buta warna. */
+  --color-chart-1: #d9603a;
+  --color-chart-2: #0f6e68;
 
   /* Kotak inisial produk, dibedakan per kategori. */
   --color-tile-1: #e0f0ee;
@@ -107,7 +110,16 @@
   --animate-sheet-out: sheet-out 200ms var(--ease-exit) forwards;
   --animate-toast-in: toast-in 240ms var(--ease-enter);
   --animate-toast-out: fade-out 160ms var(--ease-exit) forwards;
-  --animate-row-flash: row-flash 1000ms var(--ease-standard);
+  --animate-row-flash: row-flash 1800ms var(--ease-standard);
+  /* Perubahan angka: tanda "+2" melayang dan warna angka berkedip. */
+  --animate-delta: delta-float 3200ms var(--ease-enter) both;
+  --animate-value-up: value-up 3200ms var(--ease-standard);
+  --animate-value-down: value-down 3200ms var(--ease-standard);
+  /* Grafik: garis tergambar sekali, titik hari ini berdenyut saat naik. */
+  --animate-draw: draw 1100ms var(--ease-enter) both;
+  --animate-ping-dot: ping-dot 1100ms ease-out 2 both;
+  --animate-pop: pop-in 220ms var(--ease-enter) both;
+  --animate-live: live 1600ms ease-in-out infinite;
 
   @keyframes panel-in {
     from {
@@ -143,8 +155,70 @@
     }
   }
   @keyframes row-flash {
-    from {
+    from,
+    30% {
       background-color: var(--color-green-100);
+    }
+  }
+  @keyframes delta-float {
+    0% {
+      opacity: 0;
+      transform: translateY(8px) scale(0.8);
+    }
+    9% {
+      opacity: 1;
+      transform: translateY(0) scale(1.15);
+    }
+    15% {
+      transform: scale(1);
+    }
+    86% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes value-up {
+    0%,
+    45% {
+      color: var(--color-success);
+    }
+  }
+  @keyframes value-down {
+    0%,
+    45% {
+      color: var(--color-danger);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes ping-dot {
+    from {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(3);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+  }
+  @keyframes live {
+    50% {
+      opacity: 0.3;
     }
   }
 }

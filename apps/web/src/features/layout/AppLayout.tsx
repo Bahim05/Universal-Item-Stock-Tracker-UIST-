@@ -5,6 +5,7 @@ import { AppShell } from '../../components/AppShell';
 import { api } from '../../lib/api';
 import { RequireAuth } from '../auth/RequireAuth';
 import { useSignOut } from '../auth/useSignOut';
+import { useOrderNotifications } from './useOrderNotifications';
 
 // Kunci cache TanStack Query untuk ringkasan paket. Halaman lain yang
 // mengubah pemakaian (menautkan produk, ganti paket) meminta kunci ini
@@ -24,6 +25,7 @@ export function AppLayout() {
 
 function SignedInShell() {
   const signOut = useSignOut();
+  useOrderNotifications();
   const billing = useQuery({
     queryKey: billingQueryKey,
     queryFn: () => api<BillingSummary>('/api/billing'),

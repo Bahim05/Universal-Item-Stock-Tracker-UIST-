@@ -89,6 +89,30 @@
       opacity: 0;
     }
   }
+  /* Tanda perubahan angka tetap muncul, tanpa bergerak. */
+  @keyframes delta-float {
+    0% {
+      opacity: 0;
+    }
+    10%,
+    85% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .animate-draw,
+  .animate-ping-dot,
+  .animate-live {
+    animation: none;
+  }
 
   .animate-panel-in,
   .animate-panel-out,

@@ -41,7 +41,8 @@ export function ProductThumb({
     <span
       aria-hidden
       className={cx(
-        'flex shrink-0 items-center justify-center rounded-md font-semibold',
+        // Membesar sedikit saat baris atau tautan induknya diarahkan.
+        'flex shrink-0 items-center justify-center rounded-md font-semibold transition-transform duration-200 ease-enter motion-ok:group-hover:scale-110',
         size === 'md' ? 'size-10 text-small' : 'size-14 text-title',
         tileFor(category),
       )}
@@ -103,7 +104,7 @@ export function StockCell({
   const level = stockLevel(stock, lowStockThreshold);
   return (
     <div className="flex shrink-0 flex-col items-end">
-      <StockNumber value={stock} level={level} className={className} />
+      <StockNumber value={stock} level={level} className={className} deltaSide="left" />
       {level !== 'normal' && (
         <span className={cx('text-caption', level === 'out' ? 'text-danger' : 'text-warning')}>
           {stock < 0 ? 'Minus (oversell)' : levelNote[level]}

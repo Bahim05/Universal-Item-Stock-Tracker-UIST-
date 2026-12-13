@@ -137,6 +137,19 @@ Keputusan kecil:
 - **Gambar produk belum ada**, diganti kotak inisial berwarna per kategori.
 - **Pesan gagal sinkron** menjadi "Gagal menghubungi marketplace" tanpa "coba lagi nanti", supaya tidak bertentangan dengan tombol "Coba lagi".
 
+## Grafik dan animasi Dasbor (selesai)
+
+Permintaan pemilik proyek setelah melihat hasil rombak: grafik garis, pie chart, lebih banyak animasi saat ada pesanan dan hover. Kartu angka dan tiga kartu bawah dipertahankan, tanpa ikon tambahan dan tanpa penanda toko di bagian atas.
+
+Pengecekan: `pnpm lint`, `pnpm typecheck`, build web, dan detector impeccable lolos (tidak ada perubahan backend). Diuji di browser dengan pengguna uji sementara (dihapus sesudahnya): hover grafik dan pie, pesanan dipicu lewat skrip saat Dasbor terbuka (angka, grafik, pie, dan notifikasi berubah), tampilan 375 px.
+
+Keputusan kecil:
+- **Grafik digambar sendiri dengan SVG** (`SalesLineChart.tsx`, `ShopPie.tsx`), tanpa library grafik. Batas sumbu dihitung dari angka tertinggi dengan ruang 15%, supaya garis tidak terpotong.
+- **Shopee koral (`chart-1`), Tokopedia pinus (`chart-2`)**, hanya dipakai di grafik dan cincin notifikasi.
+- **Notifikasi pesanan baru** (`useOrderNotifications`) membaca `GET /api/movements?reason=marketplace_order&from=<hari ini>` setiap 3 detik, jadi tidak perlu endpoint baru.
+- **Perubahan angka** (`useValueChange`) berlaku untuk semua `StockNumber`, jadi Produk, Detail Produk, Marketplace, dan Simulasi ikut menampilkan selisihnya.
+- **Grafik hanya bergerak karena pesanan.** Stok keluar manual bukan penjualan.
+
 ## Keputusan kecil selama Fase 6
 
 - **Catatan produk untuk skill impeccable ada di `docs/09-product-context.md`, bukan `PRODUCT.md` di root**, supaya root repo tetap rapi. Skill tidak membacanya otomatis, jadi di awal sesi desain file ini dibaca manual.
@@ -250,6 +263,7 @@ Belum tercatat di dokumen lain.
 - **Status Fase 7 di akhir sesi ini:** 7a, jalur demo, 7c (Dasbor), dan 7d (Paket, Akun, kelola kategori) selesai. Fase 7 belum selesai, jadi belum ada baris Fase 7 di tabel atas.
 - **Lanjutkan Fase 7 di sesi berikutnya: 7e, landing page dan PWA.** Mulai dengan rencana singkat dan minta persetujuan.
   - Alamat `/` masih diarahkan ke `/dasbor`. Ganti dengan landing page di `router.tsx`.
+  - Build web memberi peringatan: file `App` sekitar 505 KB (batas Vite 500 KB). Pertimbangkan memecahnya dengan `import()` saat memasang PWA.
   - Putuskan label `//` di atas judul seksi landing page (lihat "Belum diputuskan").
   - Sebelum merekam: bahas bagian "Dibahas sebelum merekam demo" di atas, lalu jalankan `pnpm db:seed`.
   - Pengaturan Supabase yang masih perlu diubah pemilik proyek: Site URL ke `http://localhost:5173` dan Redirect URLs `http://localhost:5173/**` (untuk email Daftar dan Lupa password).

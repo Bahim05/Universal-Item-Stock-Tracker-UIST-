@@ -1,5 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { type DashboardSummary, type FailedListing, MARKETPLACE_LABELS } from '@uist/shared';
+import {
+  type DashboardSummary,
+  type FailedListing,
+  MARKETPLACE_LABELS,
+  type Me,
+} from '@uist/shared';
 import { ArrowRight, CircleX, RotateCw } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
@@ -10,7 +15,7 @@ import { type StockLevel, StockNumber } from '../../components/StockNumber';
 import { useToast } from '../../components/Toast';
 import { api } from '../../lib/api';
 import { cx } from '../../lib/cx';
-import { formatNumber, formatWhen } from '../../lib/format';
+import { formatLongDate, formatNumber, formatWhen } from '../../lib/format';
 import { LIVE_REFRESH_MS } from '../../lib/query-client';
 import { useFlashOnChange } from '../../lib/use-flash-on-change';
 import { MovementCard } from '../history/movement-parts';
@@ -36,12 +41,7 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-heading font-semibold">Dasbor</h1>
-        <p className="max-w-[60ch] text-small text-ink-500">
-          Penjualan dan stok semua toko, diperbarui otomatis.
-        </p>
-      </header>
+      <Greeting />
 
       {dashboard.isPending ? (
         <div className="flex flex-col gap-5">
@@ -63,6 +63,28 @@ export function DashboardPage() {
         </>
       )}
     </div>
+  );
+}
+
+// Sapaan dengan nama usaha, tanggal, dan penanda bahwa angkanya diperbarui
+// otomatis.
+function Greeting() {
+  const me = useQuery({ queryKey: ['me'], queryFn: () => api<Me>('/api/me') });
+  const name = me.data?.businessName || me.data?.fullName;
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-heading font-semibold">{name ? `Halo, ${name}` : 'Halo'}</h1>
+        <p className="text-small text-ink-500">{formatLongDate(new Date())}</p>
+      </div>
+      <p
+        title={`Diperbarui otomatis setiap ${LIVE_REFRESH_MS / 1000} detik`}
+        className="flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1.5 text-caption font-medium text-ink-600"
+      >
+        <span aria-hidden className="size-2 animate-live rounded-full bg-success" />
+        Langsung
+      </p>
+    </header>
   );
 }
 
@@ -88,9 +110,17 @@ const kpiDividers = [
   cx(vertical, horizontal, 'md:after:hidden'),
 ];
 
+type Kpi = {
+  label: string;
+  value: number;
+  hint: string;
+  level?: StockLevel;
+  upIsBad?: boolean;
+};
+
 function KpiStrip({ summary }: { summary: DashboardSummary }) {
   const failed = summary.failedListings.length;
-  const items: { label: string; value: number; hint: string; level?: StockLevel }[] = [
+  const items: Kpi[] = [
     {
       label: 'Pesanan hari ini',
       value: summary.ordersToday,
@@ -106,14 +136,28 @@ function KpiStrip({ summary }: { summary: DashboardSummary }) {
       value: summary.lowStockCount,
       hint: 'produk menipis atau habis',
       level: summary.lowStockCount > 0 ? 'low' : 'normal',
+      upIsBad: true,
     },
     {
       label: 'Gagal sinkron',
       value: failed,
       hint: failed > 0 ? 'perlu dicoba lagi' : 'semua toko aman',
       level: failed > 0 ? 'out' : 'normal',
+      upIsBad: true,
     },
   ];
+  // Kotak angka yang berubah ikut disorot sebentar.
+  const flashRows = useMemo(
+    () =>
+      [
+        ['Pesanan hari ini', String(summary.ordersToday)],
+        ['Unit terjual', String(summary.unitsSold)],
+        ['Perlu restok', String(summary.lowStockCount)],
+        ['Gagal sinkron', String(failed)],
+      ] as const,
+    [summary.ordersToday, summary.unitsSold, summary.lowStockCount, failed],
+  );
+  const flashKeys = useFlashOnChange(flashRows);
 
   return (
     <section
@@ -123,10 +167,23 @@ function KpiStrip({ summary }: { summary: DashboardSummary }) {
       {items.map((item, i) => (
         <div
           key={item.label}
-          className={cx('relative flex flex-col gap-1 p-4 md:px-5', kpiDividers[i])}
+          className={cx(
+            'group relative flex flex-col gap-1 rounded-xl p-4 md:px-5',
+            kpiDividers[i],
+            flashKeys.has(item.label) && 'animate-row-flash',
+          )}
         >
-          <h2 className="text-small text-ink-600">{item.label}</h2>
-          <StockNumber value={item.value} level={item.level} className="text-stat" />
+          <h2 className="text-small text-ink-600 transition-colors duration-150 group-hover:text-ink-900">
+            {item.label}
+          </h2>
+          <div className="w-fit origin-left transition-transform duration-200 ease-enter motion-ok:group-hover:scale-110">
+            <StockNumber
+              value={item.value}
+              level={item.level}
+              upIsBad={item.upIsBad}
+              className="text-stat"
+            />
+          </div>
           <p className="text-caption text-ink-500">{item.hint}</p>
         </div>
       ))}

@@ -10,6 +10,12 @@ const dateTime = new Intl.DateTimeFormat('id-ID', {
 });
 
 const timeOnly = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
+const longDate = new Intl.DateTimeFormat('id-ID', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
 const dateOnly = new Intl.DateTimeFormat('id-ID', {
   day: 'numeric',
   month: 'short',
@@ -22,6 +28,11 @@ const number = new Intl.NumberFormat('id-ID');
 export function formatDate(value: string): string {
   const [year = 0, month = 1, day = 1] = value.split('-').map(Number);
   return dateOnly.format(new Date(year, month - 1, day));
+}
+
+// "Minggu, 13 Desember 2026".
+export function formatLongDate(date: Date): string {
+  return longDate.format(date);
 }
 
 export function formatDateTime(iso: string): string {

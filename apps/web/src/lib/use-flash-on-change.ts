@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
-const FLASH_MS = 1000;
+// Sama dengan durasi animate-row-flash di tokens.css.
+const FLASH_MS = 1800;
 
 /*
  * Menyorot baris yang baru muncul atau nilainya baru berubah, misalnya stok
- * yang turun karena pesanan masuk dari marketplace (docs/07: sorotan limau
- * yang hilang dalam 1 detik).
+ * yang turun karena pesanan masuk dari marketplace (docs/07: sorotan pinus
+ * muda yang memudar).
  *
  * `rows` adalah daftar [kunci, nilai]. Pemuatan pertama tidak disorot.
  * Kalau `resetKey` berubah (misalnya filter diganti), daftar dianggap baru
