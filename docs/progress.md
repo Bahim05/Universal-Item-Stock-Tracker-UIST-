@@ -227,6 +227,13 @@ Keputusan kecil:
 - **API tidak menulis file ke disk.** Foto unggahan ada di database, jadi disk Render Free yang hilang tidak berpengaruh.
 - **Daftar dan Lupa password belum jalan untuk umum** (email bawaan Supabase hanya ke anggota tim). Butuh SMTP sendiri.
 
+## Setelah deploy (13 Des 2026)
+
+Web hidup di https://uist-one.vercel.app dan API di https://universal-item-stock-tracker-uist.onrender.com. `WEB_ORIGIN`, Site URL, dan Redirect URLs sudah diisi. CORS sudah dicek dari luar; login akun demo belum dikonfirmasi.
+
+- **Foto tim dimuat dari bucket publik `team` di Supabase Storage** (permintaan pemilik proyek), supaya tetap tidak masuk git. Foto lokal di `apps/web/public/team/` hanya sumber unggahan.
+- **PWA belum dibuat** dan ditunda oleh pemilik proyek. `vite-plugin-pwa`, manifest, dan service worker belum ada.
+
 ## Rencana fase berikutnya (menunggu persetujuan)
 
 Urutan yang disarankan, satu baris per sesi:

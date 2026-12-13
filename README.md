@@ -101,6 +101,15 @@ Semua variabel `VITE_*` ikut terkirim ke browser, jadi jangan diisi secret key. 
    - **Site URL**: alamat Vercel.
    - **Redirect URLs**: `https://<alamat-vercel>/**` dan `http://localhost:5173/**`.
 
+### Foto tim
+
+Foto tim tidak masuk git, jadi disimpan di Supabase Storage:
+
+1. Storage > New bucket, nama `team`, aktifkan **Public bucket**.
+2. Unggah `ibrahim.webp`, `naila.webp`, dan `reihan.webp` ke bucket itu (nama file harus persis).
+
+Foto di bucket publik bisa dibuka siapa saja yang tahu alamatnya. Kalau bucket kosong, web menampilkan inisial.
+
 ### 4. Database dan data demo
 
 Versi online memakai project Supabase yang sama dengan development, jadi tabel dan data demonya sudah ada. Kalau ada migration baru atau data demo perlu diulang, jalankan dari laptop (memakai `apps/api/.env`):

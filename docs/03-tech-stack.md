@@ -25,7 +25,7 @@
 | Hosting web | Vercel | Menyajikan hasil build Vite, gratis untuk prototype |
 | Hosting API | Render (paket Free, Singapura) | Menjalankan proses Node biasa, bukan serverless. Paket Free tidur setelah 15 menit tanpa request |
 
-Ditunda sampai setelah prototype (lihat [06-roadmap.md](06-roadmap.md)): pg-boss (antrean job), Supabase Realtime, Supabase Storage.
+Ditunda sampai setelah prototype (lihat [06-roadmap.md](06-roadmap.md)): pg-boss (antrean job), Supabase Realtime, Supabase Storage untuk foto produk. Storage sudah dipakai untuk foto tim di landing page (bucket publik `team`, diunggah manual), tanpa library tambahan.
 
 ## Catatan Supabase
 

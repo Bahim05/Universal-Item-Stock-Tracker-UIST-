@@ -1,29 +1,35 @@
 import { type CSSProperties, useState } from 'react';
 import { cx } from '../../lib/cx';
+import { getEnv } from '../../lib/env';
 import { CONTAINER, SECTION } from './layout';
 import { Reveal } from './Reveal';
 import { SectionDivider } from './SectionDivider';
 import { SectionHeading } from './SectionHeading';
 
-// Foto tim ada di apps/web/public/team/ (tidak masuk git atas permintaan
-// pemilik proyek), dipotong 4:5 sesuai bingkai. Dengan foto tanpa latar,
+// Foto tim tidak masuk git atas permintaan pemilik proyek, jadi disimpan di
+// bucket publik "team" di Supabase Storage (diunggah lewat dashboard). Alamat
+// yang diawali "/" mengganti path apa pun yang terbawa di VITE_SUPABASE_URL.
+const teamPhoto = (file: string) =>
+  new URL(`/storage/v1/object/public/team/${file}`, getEnv().VITE_SUPABASE_URL).href;
+
+// Foto dipotong 4:5 sesuai bingkai. Dengan foto tanpa latar,
 // kepala menyembul di atas blok abu-abu. Urutannya diminta pemilik proyek:
 // Ibrahim, Naila, Reihan, semuanya sama besar.
 export const TEAM = [
   {
     name: 'Ibrahim Naufaltsaqif Handoko',
     role: 'Lead Developer & System Architect',
-    photo: '/team/ibrahim.webp',
+    photo: teamPhoto('ibrahim.webp'),
   },
   {
     name: 'Naila Ayu Farras Hanun',
     role: 'Product & Design Lead',
-    photo: '/team/naila.webp',
+    photo: teamPhoto('naila.webp'),
   },
   {
     name: 'Reihan Remigia Rihi',
     role: 'Quality & Operations Lead',
-    photo: '/team/reihan.webp',
+    photo: teamPhoto('reihan.webp'),
   },
 ];
 
@@ -58,8 +64,8 @@ export function TeamSection() {
 }
 
 function Member({ name, role, photo }: (typeof TEAM)[number]) {
-  // Build dari GitHub tidak membawa folder foto, jadi inisial dipakai
-  // sebagai gantinya.
+  // Inisial dipakai kalau foto gagal dimuat, misalnya bucket belum diisi
+  // atau project Supabase sedang di-pause.
   const [missing, setMissing] = useState(false);
   const initials = name
     .split(' ')
