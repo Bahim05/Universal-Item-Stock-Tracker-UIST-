@@ -85,7 +85,7 @@ const STORIES: Record<Mode, { name: string; scenes: Scene[] }> = {
 const MODES: Mode[] = ['tanpa', 'pakai'];
 // Lama tiap adegan. Sengaja cepat supaya capnya sudah muncul sebelum orang
 // menggulir lewat. Adegan terakhir lebih lama supaya sempat dibaca.
-const SCENE_MS = [1000, 1500, 2800];
+const SCENE_MS = [700, 1050, 2800];
 const LAST = SCENE_MS.length - 1;
 
 export function BeforeAfterSection() {

@@ -49,4 +49,3 @@ pnpm db:seed
 | [docs/07-design-references.md](docs/07-design-references.md) | Daftar referensi desain |
 | [docs/08-screens.md](docs/08-screens.md) | Daftar layar dan isinya |
 | [docs/09-product-context.md](docs/09-product-context.md) | Konteks produk untuk keputusan desain |
-| [CLAUDE.md](CLAUDE.md) | Aturan kerja untuk Claude Code |

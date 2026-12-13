@@ -4,7 +4,7 @@ Tiga situs ini hanya dipakai untuk komponen yang tidak ada di video dan gambar f
 
 ## NumberFlow (https://number-flow.barvian.me/)
 
-Untuk: angka stok yang berubah di Dasbor, Produk, dan Detail Produk. Tangkapan layar: `screenshots/numberflow.jpg`.
+Untuk: angka stok yang berubah di Dasbor, Produk, dan Detail Produk.
 
 - Komponen React `@number-flow/react`. Setiap digit berputar ke angka baru, dan digit yang tidak berubah diam.
 - Nilai bawaan yang terbaca dari komponen di halaman:
@@ -17,7 +17,7 @@ Untuk: angka stok yang berubah di Dasbor, Produk, dan Detail Produk. Tangkapan l
 
 ## GitHub Actions (https://github.com/vercel/next.js/actions)
 
-Untuk: badge status sinkron. Tangkapan layar: `screenshots/github-actions.jpg` (tema gelap, mengikuti pengaturan akun di browser).
+Untuk: badge status sinkron.
 
 - Setiap status memakai ikon 16 px dengan **bentuk berbeda**, bukan hanya warna berbeda:
   - berhasil: lingkaran terisi dengan centang (`check-circle-fill`), hijau `rgb(63, 185, 80)` di tema gelap
@@ -29,7 +29,7 @@ Untuk: badge status sinkron. Tangkapan layar: `screenshots/github-actions.jpg` (
 
 ## Linear Integrations (https://linear.app/integrations)
 
-Untuk: kartu Shopee dan Tokopedia di halaman Marketplace. Tangkapan layar: `screenshots/linear-integrations.jpg`.
+Untuk: kartu Shopee dan Tokopedia di halaman Marketplace.
 
 - Kartu 304×168 px, padding 20 px, sudut 12 px, garis 1 px yang sangat samar, tanpa bayangan.
 - Isi: logo 40 px di kotak bersudut, nama tebal, keterangan kecil "By Linear", lalu deskripsi dua baris di bawah.

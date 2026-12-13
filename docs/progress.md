@@ -8,7 +8,7 @@ Keputusan besar tetap dicatat di dokumen yang relevan (`docs/02` sampai `docs/06
 
 | Fase | Commit | Ringkasan |
 |---|---|---|
-| Dokumen rencana | `5b986bb` docs: tambah dokumen rencana proyek | README, CLAUDE.md, docs/01 sampai 07 |
+| Dokumen rencana | `5b986bb` docs: tambah dokumen rencana proyek | README, docs/01 sampai 07 |
 | 0. Fondasi | `9e195ee` chore: setup monorepo pnpm dengan TypeScript, Biome, dan Vitest | Monorepo `apps/web`, `apps/api`, `packages/shared`; `/health` di API; validasi env dengan Zod |
 | 1. Database | `24b031b` feat: tambah skema database, migration, dan seed | 9 tabel dengan RLS aktif, migration `0000_init`, seed paket dan akun demo yang bisa dijalankan ulang |
 | 2. Backend inti | `53e67b6` feat: tambah middleware auth, modul produk, kategori, dan inventory | Verifikasi JWT lewat JWKS, profil otomatis, CRUD kategori dan produk, stok masuk/keluar dengan ledger, riwayat stok |

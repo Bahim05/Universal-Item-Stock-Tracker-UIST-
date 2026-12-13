@@ -217,7 +217,7 @@ Easing: masuk `cubic-bezier(0.16, 1, 0.3, 1)`, keluar `cubic-bezier(0.7, 0, 0.84
 | Landing: seksi muncul | Isi naik dan pudar bergiliran (selang 90 ms), satu kali |
 | Landing: angka | Harga dan fakta produk berputar naik saat terlihat (1,4 detik) |
 | Landing: pita berjalan | Dua pita miring koral dan aqua, arahnya berlawanan, satu putaran 40 detik, berhenti saat diarahkan kursor |
-| Landing: cerita oversell | Satu panggung dengan tiga adegan per cerita (1, 1,5, dan 2,8 detik, mulai setelah panggungnya benar-benar terlihat): angka stok dua pembeli berubah, garis waktu terisi, lalu cap "Dibatalkan" atau "Aman". Habis satu cerita pindah ke cerita lain, ada tombol jeda. Reduce motion langsung ke adegan akhir tanpa berputar |
+| Landing: cerita oversell | Satu panggung dengan tiga adegan per cerita (0,7, 1,05, dan 2,8 detik, mulai setelah panggungnya benar-benar terlihat): angka stok dua pembeli berubah, garis waktu terisi, lalu cap "Dibatalkan" atau "Aman". Habis satu cerita pindah ke cerita lain, ada tombol jeda. Reduce motion langsung ke adegan akhir tanpa berputar |
 | Landing: kartu fitur | Buku stok tiga baris dengan sorotan yang turun mengikuti pesanan, angka restok, baris riwayat masuk, dan kartu status yang langsung memerah, bergetar, dan berkilat saat gagal (gagal pertama 0,5 detik setelah kartunya terlihat) |
 | Landing: galeri | Video layar asli akun demo, satu per tab, lanjut otomatis; garis bawah tab terisi mengikuti video, ada tombol jeda, diam saat reduce motion |
 | Landing: coba sendiri | Tombol pesan dan restok. Toko asal, UIST, lalu toko lain berubah berselang 550 ms |

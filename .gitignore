@@ -38,3 +38,11 @@ docs/references/Referensi UI/
 Meet Our Team/
 apps/web/public/team/
 
+
+# Aturan kerja lokal untuk Claude Code, tidak dipublikasikan
+CLAUDE.md
+
+# Tangkapan layar situs milik orang lain, hanya untuk dipakai lokal
+docs/references/screenshots/github-actions.jpg
+docs/references/screenshots/linear-integrations.jpg
+docs/references/screenshots/numberflow.jpg
