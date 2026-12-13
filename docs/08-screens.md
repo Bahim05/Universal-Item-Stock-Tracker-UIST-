@@ -30,16 +30,17 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 
 ### Dasbor
 - Halaman awal setelah login (`/dasbor`), datanya dari `GET /api/dashboard`, diambil ulang setiap 3 detik
-- Judulnya sapaan "Halo, <nama usaha>" dengan tanggal hari ini dan penanda "Langsung"
+- Judulnya sapaan "Halo, <nama usaha>" dengan tanggal hari ini
 - Kalau ada listing gagal sinkron, kotak merah paling atas berisi daftarnya dan tombol "Coba lagi"
 - Satu kartu berisi empat angka yang dipisah garis: pesanan hari ini (dibanding kemarin), unit terjual 7 hari, produk perlu restok, listing gagal sinkron
 - Grafik garis unit terjual per hari per toko (rincian muncul saat diarahkan) dan pie chart porsi per toko, dalam satu kartu
 - Perkiraan stok habis (stok dibagi rata-rata terjual per hari), produk terlaris, dan status toko dalam satu kartu
 - Aktivitas stok terbaru, 6 baris, dengan tautan ke Riwayat Stok
+- Daftar produk di Dasbor (gagal sinkron, perkiraan stok habis, terlaris, aktivitas) memakai foto produk
 - Semua angka penjualan mengikuti batas history_days paket
 
 ### Produk
-- Satu kartu: pencarian dan filter kategori, sekat garis, lalu tabel: produk, kategori, status Shopee, status Tokopedia, stok
+- Satu kartu: pencarian dan filter kategori, sekat garis, lalu tabel: foto dan nama produk, kategori, status Shopee, status Tokopedia, stok
 - Pilihan "Kelola kategori…" di akhir dropdown filter membuka panel ubah nama dan hapus kategori
 - Tombol "Tambah produk"
 
@@ -55,14 +56,14 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 - Kategori: pilih yang sudah ada atau ketik nama baru
 
 ### Riwayat Stok
-- Semua perubahan stok dari semua produk: waktu, produk, jenis perubahan, sumber (manual atau marketplace), jumlah, stok sesudahnya
+- Semua perubahan stok dari semua produk: waktu, foto dan nama produk, jenis perubahan, sumber (manual atau marketplace), jumlah, stok sesudahnya
 - Filter produk, jenis perubahan, "Dari tanggal", dan "Sampai tanggal" berjajar di dalam kartu tabel. Di HP dilipat di balik tombol "Filter"
 - Mengikuti batas history_days paket (`GET /api/movements`)
 - Diambil ulang setiap 3 detik, baris baru disorot
 
 ### Marketplace
 - Kartu Shopee dan Tokopedia: tombol Hubungkan atau Putuskan
-- Daftar barang di tiap toko, dengan saran pencocokan SKU dan tombol Tautkan
+- Daftar barang di tiap toko (dengan foto), saran pencocokan SKU, dan tombol Tautkan
 - Peringatan saat menautkan: stok di marketplace akan diganti dengan stok UIST
 - Tidak ada tombol pesanan di sini: pesanan dibuat dari halaman Simulasi pembeli
 - Kalau kuota habis (403 `QUOTA_EXCEEDED`), pesan error disertai tautan ke halaman Paket
@@ -73,8 +74,8 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 - Tampilan bergaya UIST yang netral, tanpa logo, warna, atau tata letak resmi marketplace asli, dan tanpa tulisan "simulator". Menampilkan nama usaha penjual sebagai nama toko
 
 ### Simulasi pembeli (khusus demo)
-- Alamat `/simulasi`, di luar kerangka app tetapi wajib login, dibuka lewat penanda "Mode simulasi"
-- Dua kolom (Shopee dan Tokopedia): barang di tiap toko, stok toko, kolom jumlah, tombol Pesan
+- Alamat `/simulasi`, di luar kerangka app tetapi wajib login, dibuka dengan mengetik alamatnya (tidak ada tautan di dalam app)
+- Dua kolom (Shopee dan Tokopedia): foto barang di tiap toko, stok toko, kolom jumlah, tombol Pesan
 - Daftar pesanan terakhir, dengan keterangan kalau barangnya belum tertaut ke UIST
 - Dipakai di jendela sebelah UIST saat merekam
 

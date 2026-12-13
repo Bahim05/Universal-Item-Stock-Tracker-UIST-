@@ -168,7 +168,7 @@ Landing, mengecil di HP: `eyebrow` 16/24, `lead` 18/30, `card-title` 20/28 (600)
 - Skala jarak 4 px: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 120.
 - App: sidebar 256 px, jarak tepi isi 32 px (HP 16 px), isi kartu 20–24 px, baris tabel 64 px.
 - Landing: lebar isi 1200 px, jarak per seksi 120 px (HP 72 px), jarak antarkartu 32 px, pita berjalan 80 px.
-- Radius: 8 px (kotak centang, thumbnail, tombol ikon), 12 px (input, item FAQ, gambar galeri), 16 px (kartu, tabel), 24 px (bottom sheet, kartu daftar di HP), pil penuh (tombol, badge, chip).
+- Radius: 8 px (kotak centang, tombol ikon), foto produk tanpa sudut bulat (persegi, acuan daftar produk dari pemilik proyek), 12 px (input, item FAQ, gambar galeri), 16 px (kartu, tabel), 24 px (bottom sheet, kartu daftar di HP), pil penuh (tombol, badge, chip).
 - Bayangan kartu sangat tipis (`0 1px 2px` dan `0 8px 24px`, 6%). Panel, bottom sheet, dan notifikasi `0 16px 48px`, 16%.
 
 ### Animasi
@@ -206,3 +206,4 @@ Reduce motion: gerakan posisi dan skala dimatikan, perubahan warna dan pudar yan
 - Grafik Dasbor: grafik garis dua seri tanpa titik per hari (titik hanya saat hover), legenda teks dengan cincin warna, dan pie chart porsi per toko. Digambar sendiri dengan SVG, tanpa library grafik.
 - Kartu marketplace: pola Linear.
 - Ikon: `lucide-react`.
+- Foto produk: kotak persegi berlatar abu muda dengan foto PNG transparan. 64 px di Produk dan Marketplace (48 px di bawah 1280 px), 48 px di Riwayat, Dasbor, dan halaman pembeli, 96 px di Detail Produk. Sumbernya di [references/foto-produk.md](references/foto-produk.md). Produk tanpa foto memakai inisial namanya.

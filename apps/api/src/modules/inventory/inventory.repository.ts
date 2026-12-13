@@ -103,6 +103,7 @@ export function listAllMovements(
       createdAt: stockMovements.createdAt,
       productName: products.name,
       productSku: products.sku,
+      productImagePath: products.imagePath,
       marketplace: marketplaceConnections.marketplace,
     })
     .from(stockMovements)

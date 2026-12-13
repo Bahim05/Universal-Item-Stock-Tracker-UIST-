@@ -99,9 +99,9 @@ export function ProductsPage() {
       header: 'Produk',
       cell: (p) => (
         <Link to={`/produk/${p.id}`} className="group flex items-center gap-3">
-          <ProductThumb name={p.name} category={categoryOf(p.categoryId)} />
+          <ProductThumb name={p.name} category={categoryOf(p.categoryId)} image={p.imagePath} />
           <span className="min-w-0">
-            <span className="block truncate text-body font-medium text-ink-900 group-hover:underline">
+            <span className="block text-body font-medium text-ink-900 group-hover:underline">
               {p.name}
             </span>
             <span className="block text-caption text-ink-500">{p.sku}</span>
@@ -112,7 +112,7 @@ export function ProductsPage() {
     {
       key: 'category',
       header: 'Kategori',
-      className: 'hidden lg:table-cell',
+      className: 'hidden xl:table-cell',
       cell: (p) => categoryText(p.categoryId),
     },
     ...SHOP_COLUMNS.map((marketplace) => ({
@@ -212,7 +212,11 @@ export function ProductsPage() {
                 <Link to={`/produk/${p.id}`} className="flex w-full flex-col gap-3">
                   <span className="flex items-start justify-between gap-3">
                     <span className="flex min-w-0 items-center gap-3">
-                      <ProductThumb name={p.name} category={categoryOf(p.categoryId)} />
+                      <ProductThumb
+                        name={p.name}
+                        category={categoryOf(p.categoryId)}
+                        image={p.imagePath}
+                      />
                       <span className="min-w-0">
                         <span className="block text-body font-medium text-ink-900">{p.name}</span>
                         <span className="block text-caption text-ink-500">

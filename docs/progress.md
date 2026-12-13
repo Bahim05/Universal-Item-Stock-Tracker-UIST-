@@ -150,6 +150,16 @@ Keputusan kecil:
 - **Perubahan angka** (`useValueChange`) berlaku untuk semua `StockNumber`, jadi Produk, Detail Produk, Marketplace, dan Simulasi ikut menampilkan selisihnya.
 - **Grafik hanya bergerak karena pesanan.** Stok keluar manual bukan penjualan.
 
+## Foto produk dan label (selesai)
+
+- Penanda "Mode simulasi" dan "Langsung" dihapus (permintaan pemilik proyek). Halaman pembeli dibuka dengan mengetik `/simulasi`.
+- Foto contoh di `apps/web/public/products/` dari Unsplash, latar dibuang menjadi PNG transparan. Sumber di `docs/references/foto-produk.md`.
+- Gambar produk demo diisi seed (`products.image_path`), gambar barang toko dari katalog simulator. Akun demo yang sudah ada diisi langsung tanpa seed ulang.
+- Seed tidak lagi menimpa nama dan nama usaha akun demo yang sudah diubah; hanya paket yang dikembalikan ke Gratis.
+- Kotak foto persegi bersudut tajam, mengikuti daftar produk acuan pemilik proyek.
+- Foto juga tampil di Riwayat Stok dan Dasbor. Endpoint riwayat dan Dasbor kini mengirim `products.image_path`.
+- Di 1024 px, tabel Produk dan Riwayat sempat meluber dan filter Riwayat terjepit; diperbaiki (kolom Kategori tampil mulai 1280 px, filter 2 baris di bawah 1280 px).
+
 ## Keputusan kecil selama Fase 6
 
 - **Catatan produk untuk skill impeccable ada di `docs/09-product-context.md`, bukan `PRODUCT.md` di root**, supaya root repo tetap rapi. Skill tidak membacanya otomatis, jadi di awal sesi desain file ini dibaca manual.

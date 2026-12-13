@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { cx } from '../../lib/cx';
 import { formatNumber, formatWhen } from '../../lib/format';
 import { useFlashOnChange } from '../../lib/use-flash-on-change';
+import { ProductThumb } from '../products/parts';
 
 // Tiga ringkasan dalam satu kartu: perkiraan stok habis, produk terlaris,
 // dan status toko. Sekat garisnya tidak menyentuh tepi kartu.
@@ -70,11 +71,19 @@ function Forecasts({ summary }: { summary: DashboardSummary }) {
               flashKeys.has(f.productId) && 'animate-row-flash',
             )}
           >
-            <Link to={`/produk/${f.productId}`} className="group min-w-0">
-              <span className="line-clamp-2 text-small font-medium group-hover:underline">
-                {f.productName}
+            <Link
+              to={`/produk/${f.productId}`}
+              className="group flex min-w-0 flex-1 items-center gap-3"
+            >
+              <ProductThumb name={f.productName} image={f.imagePath} size="sm" />
+              <span className="min-w-0">
+                <span className="line-clamp-2 text-small font-medium group-hover:underline">
+                  {f.productName}
+                </span>
+                <span className="block text-caption text-ink-500">
+                  sisa {formatNumber(f.stock)}
+                </span>
               </span>
-              <span className="block text-caption text-ink-500">sisa {formatNumber(f.stock)}</span>
             </Link>
             <span
               className={cx(
@@ -112,28 +121,31 @@ function TopProducts({ summary }: { summary: DashboardSummary }) {
       {summary.topProducts.map((p) => (
         <li
           key={p.productId}
-          className="group flex flex-col gap-1.5 transition-transform duration-200 ease-enter motion-ok:hover:translate-x-1"
+          className="group flex items-center gap-3 transition-transform duration-200 ease-enter motion-ok:hover:translate-x-1"
         >
-          <div className="flex items-baseline justify-between gap-3">
-            <Link
-              to={`/produk/${p.productId}`}
-              className="line-clamp-2 text-small font-medium hover:underline"
+          <ProductThumb name={p.productName} image={p.imagePath} size="sm" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <div className="flex items-baseline justify-between gap-3">
+              <Link
+                to={`/produk/${p.productId}`}
+                className="line-clamp-2 text-small font-medium hover:underline"
+              >
+                {p.productName}
+              </Link>
+              <span className="shrink-0 font-num text-small whitespace-nowrap tabular-nums">
+                {formatNumber(p.units)} unit
+              </span>
+            </div>
+            <span
+              aria-hidden
+              className="h-1.5 rounded-full bg-green-100 transition-[height] duration-200 ease-enter motion-ok:group-hover:h-2.5"
             >
-              {p.productName}
-            </Link>
-            <span className="shrink-0 font-num text-small whitespace-nowrap tabular-nums">
-              {formatNumber(p.units)} unit
+              <span
+                className="block h-full rounded-full bg-green-700 transition-[width] duration-700 ease-enter"
+                style={{ width: `${(p.units / first.units) * 100}%` }}
+              />
             </span>
           </div>
-          <span
-            aria-hidden
-            className="h-1.5 rounded-full bg-green-100 transition-[height] duration-200 ease-enter motion-ok:group-hover:h-2.5"
-          >
-            <span
-              className="block h-full rounded-full bg-green-700 transition-[width] duration-700 ease-enter"
-              style={{ width: `${(p.units / first.units) * 100}%` }}
-            />
-          </span>
         </li>
       ))}
     </ol>

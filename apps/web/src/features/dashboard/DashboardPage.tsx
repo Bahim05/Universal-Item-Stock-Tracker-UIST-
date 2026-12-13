@@ -20,6 +20,7 @@ import { LIVE_REFRESH_MS } from '../../lib/query-client';
 import { useFlashOnChange } from '../../lib/use-flash-on-change';
 import { MovementCard } from '../history/movement-parts';
 import { useRetryListing } from '../products/api';
+import { ProductThumb } from '../products/parts';
 import { InsightsCard } from './InsightsCard';
 import { SalesCard } from './SalesCard';
 
@@ -66,24 +67,14 @@ export function DashboardPage() {
   );
 }
 
-// Sapaan dengan nama usaha, tanggal, dan penanda bahwa angkanya diperbarui
-// otomatis.
+// Sapaan dengan nama usaha dan tanggal hari ini.
 function Greeting() {
   const me = useQuery({ queryKey: ['me'], queryFn: () => api<Me>('/api/me') });
   const name = me.data?.businessName || me.data?.fullName;
   return (
-    <header className="flex flex-wrap items-end justify-between gap-3">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-heading font-semibold">{name ? `Halo, ${name}` : 'Halo'}</h1>
-        <p className="text-small text-ink-500">{formatLongDate(new Date())}</p>
-      </div>
-      <p
-        title={`Diperbarui otomatis setiap ${LIVE_REFRESH_MS / 1000} detik`}
-        className="flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1.5 text-caption font-medium text-ink-600"
-      >
-        <span aria-hidden className="size-2 animate-live rounded-full bg-success" />
-        Langsung
-      </p>
+    <header className="flex flex-col gap-1">
+      <h1 className="text-heading font-semibold">{name ? `Halo, ${name}` : 'Halo'}</h1>
+      <p className="text-small text-ink-500">{formatLongDate(new Date())}</p>
     </header>
   );
 }
@@ -283,14 +274,20 @@ function FailedRow({ listing }: { listing: FailedListing }) {
 
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 py-3">
-      <div className="min-w-0">
-        <Link to={`/produk/${listing.productId}`} className="text-body font-medium hover:underline">
-          {listing.productName}
-        </Link>
-        <p className="text-caption text-ink-600">
-          {marketplace} · {formatWhen(listing.updatedAt)}
-          {listing.lastError && ` · ${listing.lastError}`}
-        </p>
+      <div className="flex min-w-0 items-center gap-3">
+        <ProductThumb name={listing.productName} image={listing.productImagePath} size="sm" />
+        <div className="min-w-0">
+          <Link
+            to={`/produk/${listing.productId}`}
+            className="text-body font-medium hover:underline"
+          >
+            {listing.productName}
+          </Link>
+          <p className="text-caption text-ink-600">
+            {marketplace} · {formatWhen(listing.updatedAt)}
+            {listing.lastError && ` · ${listing.lastError}`}
+          </p>
+        </div>
       </div>
       <Button
         size="sm"

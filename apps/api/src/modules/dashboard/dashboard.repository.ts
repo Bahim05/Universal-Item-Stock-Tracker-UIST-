@@ -9,6 +9,7 @@ export function listProductStocks(db: Db, userId: string) {
     .select({
       id: products.id,
       name: products.name,
+      imagePath: products.imagePath,
       stockOnHand: products.stockOnHand,
       lowStockThreshold: products.lowStockThreshold,
     })
@@ -24,6 +25,7 @@ export function listFailedListings(db: Db, userId: string) {
       productId: listings.productId,
       productName: products.name,
       productSku: products.sku,
+      productImagePath: products.imagePath,
       marketplace: marketplaceConnections.marketplace,
       shopName: marketplaceConnections.shopName,
       lastError: listings.lastError,

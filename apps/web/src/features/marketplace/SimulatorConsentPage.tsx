@@ -23,8 +23,7 @@ const permissions = [
  *
  * Tampilannya sengaja bergaya UIST yang netral, tanpa logo, warna, atau
  * tata letak resmi marketplace asli, supaya tidak meniru merek orang lain.
- * Bahwa ini simulasi dijelaskan oleh penanda "Mode simulasi" di app dan
- * secara lisan saat demo.
+ * Bahwa ini simulasi dijelaskan secara lisan saat demo.
  */
 export function SimulatorConsentPage() {
   const params = useParams();

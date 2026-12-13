@@ -14,6 +14,7 @@ import { useFlashOnChange } from '../../lib/use-flash-on-change';
 import { useShopItems, useSimulateOrder } from '../marketplace/api';
 import { itemKey, itemLabel } from '../marketplace/item-label';
 import { useConnections } from '../products/api';
+import { ProductThumb } from '../products/parts';
 
 type PlacedOrder = {
   orderRef: string;
@@ -37,9 +38,9 @@ const timeFormat = new Intl.DateTimeFormat('id-ID', {
  * akun ini. Marketplace simulasi mengurangi stok tokonya, lalu mengirim
  * webhook ke UIST, persis seperti marketplace asli.
  *
- * Dibuka di jendela terpisah (lewat penanda "Mode simulasi"), supaya saat
- * merekam layar UIST tetap bersih: penjual tidak pernah memesan barangnya
- * sendiri dari dalam app.
+ * Dibuka di jendela terpisah lewat alamat /simulasi, tanpa tautan di dalam
+ * app, supaya layar UIST tetap bersih: penjual tidak pernah memesan
+ * barangnya sendiri dari dalam app.
  */
 export function BuyerSimulationPage() {
   const connections = useConnections();
@@ -198,14 +199,17 @@ function ItemRow({
         flash && 'animate-row-flash',
       )}
     >
-      <div className="min-w-0 flex-1">
+      <ProductThumb name={item.name} image={item.imageUrl} size="sm" />
+      {/* Lebar minimal: di layar sempit, kolom jumlah dan tombol turun ke
+          baris bawah daripada menjepit nama barang. */}
+      <div className="min-w-36 flex-1">
         <p className="text-small font-medium">{itemLabel(item)}</p>
         <p className="text-caption text-ink-500">
           Stok <StockNumber value={item.stock} className="text-caption" />
           {item.linkedProductId ? '' : ' · belum tertaut ke UIST'}
         </p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-2">
         <label className="sr-only" htmlFor={`qty-${itemKey(item)}-${connection.id}`}>
           Jumlah {itemLabel(item)}
         </label>

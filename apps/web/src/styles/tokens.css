@@ -119,7 +119,6 @@
   --animate-draw: draw 1100ms var(--ease-enter) both;
   --animate-ping-dot: ping-dot 1100ms ease-out 2 both;
   --animate-pop: pop-in 220ms var(--ease-enter) both;
-  --animate-live: live 1600ms ease-in-out infinite;
 
   @keyframes panel-in {
     from {
@@ -214,11 +213,6 @@
     from {
       opacity: 0;
       transform: scale(0.5);
-    }
-  }
-  @keyframes live {
-    50% {
-      opacity: 0.3;
     }
   }
 }

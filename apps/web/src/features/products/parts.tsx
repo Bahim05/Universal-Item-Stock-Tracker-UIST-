@@ -20,17 +20,36 @@ function tileFor(category: string | undefined) {
   return tiles[sum % tiles.length];
 }
 
-// Gambar produk menyusul. Sementara itu kotak berisi inisial nama produk,
-// dua huruf pertama dari dua kata pertama.
+// Kotak foto bersudut tajam, mengikuti daftar produk acuan pemilik proyek.
+const thumbBase =
+  'flex shrink-0 items-center justify-center overflow-hidden transition-transform duration-200 ease-enter motion-ok:group-hover:scale-105';
+
+// Foto produk. Produk tanpa foto (buatan penjual, karena unggah foto belum
+// ada) memakai kotak berisi inisial dari dua kata pertama namanya. Kotaknya
+// membesar sedikit saat baris atau tautan induknya diarahkan.
 export function ProductThumb({
   name,
   category,
+  image,
   size = 'md',
 }: {
   name: string;
-  category: string | undefined;
-  size?: 'md' | 'lg';
+  category?: string;
+  image: string | null;
+  // sm untuk baris ringkas (riwayat dan Dasbor), md untuk daftar produk,
+  // lg untuk judul Detail Produk.
+  size?: 'sm' | 'md' | 'lg';
 }) {
+  // Di laptop kecil foto daftar produk mengecil supaya tabel muat.
+  const box = { sm: 'size-12', md: 'size-12 xl:size-16', lg: 'size-24' }[size];
+  if (image) {
+    return (
+      <span aria-hidden className={cx(thumbBase, box, 'bg-shell-mid')}>
+        {/* alt kosong: nama produk sudah tertulis di sebelahnya. */}
+        <img src={image} alt="" loading="lazy" className="size-full object-contain p-1.5" />
+      </span>
+    );
+  }
   const initials = name
     .split(/\s+/)
     .slice(0, 2)
@@ -41,9 +60,10 @@ export function ProductThumb({
     <span
       aria-hidden
       className={cx(
-        // Membesar sedikit saat baris atau tautan induknya diarahkan.
-        'flex shrink-0 items-center justify-center rounded-md font-semibold transition-transform duration-200 ease-enter motion-ok:group-hover:scale-110',
-        size === 'md' ? 'size-10 text-small' : 'size-14 text-title',
+        thumbBase,
+        box,
+        'font-semibold',
+        size === 'lg' ? 'text-title' : 'text-small',
         tileFor(category),
       )}
     >

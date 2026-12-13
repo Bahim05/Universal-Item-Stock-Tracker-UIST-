@@ -128,7 +128,7 @@ function ProductDetail({ productId }: { productId: string }) {
 
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
-          <ProductThumb name={data.name} category={category} size="lg" />
+          <ProductThumb name={data.name} category={category} image={data.imagePath} size="lg" />
           <div className="min-w-0">
             <h1 className="text-heading font-semibold">{data.name}</h1>
             <p className="text-small text-ink-500">

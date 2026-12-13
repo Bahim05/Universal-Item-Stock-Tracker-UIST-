@@ -21,6 +21,7 @@ import { formatNumber, formatWhen } from '../../lib/format';
 import { LIVE_REFRESH_MS } from '../../lib/query-client';
 import { useFlashOnChange } from '../../lib/use-flash-on-change';
 import { useProducts } from '../products/api';
+import { ProductThumb } from '../products/parts';
 import { Delta, MovementCard, ReasonLabel } from './movement-parts';
 
 type Filters = { productId: string; reason: '' | StockMovementReason; from: string; to: string };
@@ -83,11 +84,11 @@ export function HistoryPage() {
       </Button>
       <div
         className={cx(
-          'gap-3 md:grid md:grid-cols-2 lg:flex lg:items-center',
+          'gap-3 md:grid md:grid-cols-2 xl:flex xl:items-center',
           filterOpen ? 'grid' : 'hidden',
         )}
       >
-        <div className="lg:min-w-0 lg:flex-[2]">
+        <div className="xl:min-w-0 xl:flex-[2]">
           <SelectField
             label="Produk"
             hideLabel
@@ -102,7 +103,7 @@ export function HistoryPage() {
             ))}
           </SelectField>
         </div>
-        <div className="lg:min-w-0 lg:flex-[1.3]">
+        <div className="xl:min-w-0 xl:flex-[1.3]">
           <SelectField
             label="Jenis perubahan"
             hideLabel
@@ -117,7 +118,7 @@ export function HistoryPage() {
             ))}
           </SelectField>
         </div>
-        <div className="lg:w-48 lg:shrink-0">
+        <div className="xl:w-48 xl:shrink-0">
           <DateField
             label="Dari tanggal"
             value={filters.from}
@@ -125,7 +126,7 @@ export function HistoryPage() {
             onChange={(value) => set('from', value)}
           />
         </div>
-        <div className="lg:w-48 lg:shrink-0">
+        <div className="xl:w-48 xl:shrink-0">
           <DateField
             label="Sampai tanggal"
             value={filters.to}
@@ -137,7 +138,7 @@ export function HistoryPage() {
           variant="ghost"
           disabled={!hasFilter}
           onClick={() => setFilters(emptyFilters)}
-          className="md:col-span-2 lg:col-span-1"
+          className="md:col-span-2 xl:col-span-1"
         >
           Hapus filter
         </Button>
@@ -150,18 +151,21 @@ export function HistoryPage() {
       key: 'when',
       header: 'Waktu',
       cell: (m) => (
-        <span className="whitespace-nowrap text-ink-600">{formatWhen(m.createdAt)}</span>
+        <span className="text-ink-600 xl:whitespace-nowrap">{formatWhen(m.createdAt)}</span>
       ),
     },
     {
       key: 'product',
       header: 'Produk',
       cell: (m) => (
-        <Link to={`/produk/${m.productId}`} className="group block min-w-0">
-          <span className="block truncate font-medium text-ink-900 group-hover:underline">
-            {m.productName}
+        <Link to={`/produk/${m.productId}`} className="group flex items-center gap-3">
+          <ProductThumb name={m.productName} image={m.productImagePath} size="sm" />
+          <span className="min-w-0">
+            <span className="block font-medium text-ink-900 group-hover:underline">
+              {m.productName}
+            </span>
+            <span className="block text-caption text-ink-500">{m.productSku}</span>
           </span>
-          <span className="block text-caption text-ink-500">{m.productSku}</span>
         </Link>
       ),
     },

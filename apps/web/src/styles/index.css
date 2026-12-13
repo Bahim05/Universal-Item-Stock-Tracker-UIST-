@@ -109,8 +109,7 @@
   }
 
   .animate-draw,
-  .animate-ping-dot,
-  .animate-live {
+  .animate-ping-dot {
     animation: none;
   }
 

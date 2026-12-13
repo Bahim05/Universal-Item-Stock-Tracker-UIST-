@@ -18,6 +18,7 @@ import { cx } from '../../lib/cx';
 import { formatDateTime } from '../../lib/format';
 import { useFlashOnChange } from '../../lib/use-flash-on-change';
 import { useConnections, useProducts } from '../products/api';
+import { ProductThumb } from '../products/parts';
 import { ActionError } from './ActionError';
 import { useAuthorizeShop, useDisconnectShop, useShopItems } from './api';
 import { itemKey, itemLabel } from './item-label';
@@ -229,9 +230,12 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
       key: 'item',
       header: 'Barang di toko',
       cell: (i) => (
-        <span className="block min-w-0">
-          <span className="block text-body font-medium">{itemLabel(i)}</span>
-          <span className="block text-caption text-ink-500">SKU {i.sku ?? 'kosong'}</span>
+        <span className="group flex items-center gap-3">
+          <ProductThumb name={i.name} image={i.imageUrl} />
+          <span className="min-w-0">
+            <span className="block text-body font-medium">{itemLabel(i)}</span>
+            <span className="block text-caption text-ink-500">SKU {i.sku ?? 'kosong'}</span>
+          </span>
         </span>
       ),
     },
@@ -306,7 +310,8 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
           renderCard={(i) => (
             <div className="flex flex-col gap-3">
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
+                <ProductThumb name={i.name} image={i.imageUrl} size="sm" />
+                <div className="min-w-0 flex-1">
                   <p className="text-body font-medium">{itemLabel(i)}</p>
                   <p className="text-caption text-ink-500">SKU {i.sku ?? 'kosong'}</p>
                 </div>

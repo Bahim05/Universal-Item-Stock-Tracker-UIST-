@@ -15,6 +15,7 @@ import {
 import { Link } from 'react-router';
 import { cx } from '../../lib/cx';
 import { formatDelta, formatNumber, formatWhen } from '../../lib/format';
+import { ProductThumb } from '../products/parts';
 import { movementSource } from './movement-source';
 
 // Potongan tampilan satu baris riwayat stok. Dipakai halaman Riwayat Stok
@@ -34,7 +35,7 @@ export const sourceOf = (m: StockMovementRow) =>
 export function ReasonLabel({ movement }: { movement: StockMovementRow }) {
   const Icon = reasonIcon[movement.reason];
   return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+    <span className="inline-flex items-center gap-2 xl:whitespace-nowrap">
       <Icon size={16} aria-hidden className="shrink-0 text-ink-500" />
       <span>
         {STOCK_MOVEMENT_LABELS[movement.reason]}
@@ -59,19 +60,11 @@ export function Delta({ value }: { value: number }) {
   );
 }
 
-// Versi HP: satu kartu per perubahan, pola PhoneTransactionHistory.jpg.
+// Versi HP: satu baris per perubahan, pola PhoneTransactionHistory.jpg.
 export function MovementCard({ movement }: { movement: StockMovementRow }) {
-  const Icon = reasonIcon[movement.reason];
   return (
-    <Link to={`/produk/${movement.productId}`} className="flex items-center gap-3">
-      <span
-        className={cx(
-          'flex size-10 shrink-0 items-center justify-center rounded-full',
-          movement.delta > 0 ? 'bg-success-soft text-success' : 'bg-mist-50 text-ink-600',
-        )}
-      >
-        <Icon size={18} aria-hidden />
-      </span>
+    <Link to={`/produk/${movement.productId}`} className="group flex items-center gap-3">
+      <ProductThumb name={movement.productName} image={movement.productImagePath} size="sm" />
       <span className="min-w-0 flex-1">
         <span className="line-clamp-2 text-body font-medium">{movement.productName}</span>
         <span className="block text-caption text-ink-500">

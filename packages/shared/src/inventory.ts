@@ -40,6 +40,7 @@ export type StockMovement = {
 export type StockMovementRow = StockMovement & {
   productName: string;
   productSku: string;
+  productImagePath: string | null;
   marketplace: Marketplace | null;
 };
 

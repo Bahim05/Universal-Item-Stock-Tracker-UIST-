@@ -3,9 +3,9 @@ import { wibTime } from '../../lib/wib';
 import { type SalesRow, summarizeSales } from './dashboard.summary';
 
 const products = [
-  { id: 'kopi', name: 'Kopi', stockOnHand: 10 },
-  { id: 'kaos', name: 'Kaos', stockOnHand: 0 },
-  { id: 'gula', name: 'Gula', stockOnHand: 5 },
+  { id: 'kopi', name: 'Kopi', imagePath: null, stockOnHand: 10 },
+  { id: 'kaos', name: 'Kaos', imagePath: null, stockOnHand: 0 },
+  { id: 'gula', name: 'Gula', imagePath: null, stockOnHand: 5 },
 ];
 
 const row = (values: Partial<SalesRow>): SalesRow => ({

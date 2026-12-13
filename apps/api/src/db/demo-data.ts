@@ -1,7 +1,7 @@
 import type { SimulateOrderInput } from '@uist/shared';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { createAdapterResolver } from '../adapters';
-import type { SimulatedMarketplace } from '../adapters/simulator/catalog';
+import { PRODUCT_IMAGES, type SimulatedMarketplace } from '../adapters/simulator/catalog';
 import * as simulator from '../adapters/simulator/simulator.service';
 import type { WebhookDelivery } from '../adapters/simulator/webhook';
 import { applyStockChange } from '../modules/inventory/inventory.service';
@@ -34,6 +34,7 @@ type DemoCategory = 'Kopi' | 'Kaos' | 'Kemasan' | 'Tas' | 'Bahan';
 type DemoProduct = {
   sku: string;
   name: string;
+  image: string;
   category: DemoCategory;
   // Stok setelah seluruh riwayat demo, yang terlihat saat demo dimulai.
   stock: number;
@@ -45,6 +46,7 @@ type DemoProduct = {
 const demoProducts: DemoProduct[] = [
   {
     sku: 'KOPI-ROB-250',
+    image: PRODUCT_IMAGES.kopiRobusta,
     name: 'Kopi Bubuk Robusta Temanggung 250 g',
     category: 'Kopi',
     stock: 42,
@@ -52,6 +54,7 @@ const demoProducts: DemoProduct[] = [
   },
   {
     sku: 'KOPI-ARB-250',
+    image: PRODUCT_IMAGES.kopiArabika,
     name: 'Kopi Bubuk Arabika Gayo 250 g',
     category: 'Kopi',
     stock: 12,
@@ -59,6 +62,7 @@ const demoProducts: DemoProduct[] = [
   },
   {
     sku: 'KOPI-SUSU-1L',
+    image: PRODUCT_IMAGES.kopiSusu,
     name: 'Kopi Susu Gula Aren 1 Liter',
     category: 'Kopi',
     stock: 7,
@@ -66,6 +70,7 @@ const demoProducts: DemoProduct[] = [
   },
   {
     sku: 'KAOS-HTM-M',
+    image: PRODUCT_IMAGES.kaosHitam,
     name: 'Kaos Polos Katun Combed 30s Hitam M',
     category: 'Kaos',
     stock: 9,
@@ -73,6 +78,7 @@ const demoProducts: DemoProduct[] = [
   },
   {
     sku: 'KAOS-HTM-L',
+    image: PRODUCT_IMAGES.kaosHitam,
     name: 'Kaos Polos Katun Combed 30s Hitam L',
     category: 'Kaos',
     stock: 18,
@@ -80,6 +86,7 @@ const demoProducts: DemoProduct[] = [
   },
   {
     sku: 'KAOS-HTM-XL',
+    image: PRODUCT_IMAGES.kaosHitam,
     name: 'Kaos Polos Katun Combed 30s Hitam XL',
     category: 'Kaos',
     stock: 4,
@@ -87,6 +94,7 @@ const demoProducts: DemoProduct[] = [
   },
   {
     sku: 'PCH-KRF-250',
+    image: PRODUCT_IMAGES.pouchKraft,
     name: 'Standing Pouch Kraft Zipper 250 g isi 50',
     category: 'Kemasan',
     stock: 55,
@@ -94,6 +102,7 @@ const demoProducts: DemoProduct[] = [
   },
   {
     sku: 'CUP-8OZ-50',
+    image: PRODUCT_IMAGES.paperCup,
     name: 'Paper Cup Kopi 8 oz isi 50',
     category: 'Kemasan',
     stock: 45,
@@ -101,6 +110,7 @@ const demoProducts: DemoProduct[] = [
   },
   {
     sku: 'GULA-AREN-500',
+    image: PRODUCT_IMAGES.gulaAren,
     name: 'Gula Aren Cair 500 ml',
     category: 'Bahan',
     stock: 15,
@@ -108,6 +118,7 @@ const demoProducts: DemoProduct[] = [
   },
   {
     sku: 'TOTE-KNVS-NTR',
+    image: PRODUCT_IMAGES.totebag,
     name: 'Totebag Kanvas Natural Polos',
     category: 'Tas',
     stock: 8,
@@ -174,6 +185,11 @@ export async function seedDemoData(db: Db, userId: string, webOrigin: string, no
       // Stok awal dicatat bersama riwayat, dengan tanggal mundur.
       initialStock: 0,
     });
+    // Unggah gambar oleh pengguna belum ada, jadi seed mengisinya langsung.
+    await db
+      .update(products)
+      .set({ imagePath: p.image })
+      .where(and(eq(products.id, created.id), eq(products.userId, userId)));
     productIds.set(p.sku, created.id);
   }
   const productId = (sku: string) => {

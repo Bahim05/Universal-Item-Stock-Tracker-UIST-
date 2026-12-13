@@ -51,7 +51,7 @@ export function ResponsiveTable<T>({
       {/* Kalau layar sedang terlalu sempit, tabel digulir ke samping, bukan terpotong. */}
       <div className="hidden overflow-x-auto px-4 pt-3 pb-1 md:block md:px-5">
         {/* border-separate supaya pita judul kolom bisa bersudut bulat. */}
-        <table className="w-full min-w-[680px] border-separate border-spacing-0 text-left">
+        <table className="w-full min-w-[600px] border-separate border-spacing-0 text-left">
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr>
@@ -60,7 +60,7 @@ export function ResponsiveTable<T>({
                   key={col.key}
                   scope="col"
                   className={cx(
-                    'h-10 bg-mist-50 px-3 text-caption font-medium whitespace-nowrap text-ink-500',
+                    'h-10 bg-mist-50 px-2 text-caption font-medium whitespace-nowrap text-ink-500 xl:px-3',
                     'first:rounded-l-md first:pl-4 last:rounded-r-md last:pr-4',
                     col.align === 'right' && 'text-right',
                     col.className,
@@ -86,7 +86,7 @@ export function ResponsiveTable<T>({
                     <td
                       key={col.key}
                       className={cx(
-                        'border-b border-line px-3 py-3 align-middle text-small first:pl-4 last:pr-4',
+                        'border-b border-line px-2 py-2 align-middle text-small first:pl-4 last:pr-4 xl:px-3',
                         col.align === 'right' && 'text-right',
                         col.className,
                       )}

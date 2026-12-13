@@ -8,6 +8,7 @@ export type FailedListing = {
   productId: string;
   productName: string;
   productSku: string;
+  productImagePath: string | null;
   marketplace: Marketplace;
   shopName: string;
   lastError: string | null;
@@ -20,13 +21,19 @@ export type DailySales = {
   units: Partial<Record<Marketplace, number>>;
 };
 
-export type TopProduct = { productId: string; productName: string; units: number };
+export type TopProduct = {
+  productId: string;
+  productName: string;
+  imagePath: string | null;
+  units: number;
+};
 
 // Perkiraan hari sampai stok habis: sisa stok dibagi rata-rata unit terjual
 // per hari dalam periode. daysLeft 0 berarti stok sudah habis.
 export type StockForecast = {
   productId: string;
   productName: string;
+  imagePath: string | null;
   stock: number;
   daysLeft: number;
 };

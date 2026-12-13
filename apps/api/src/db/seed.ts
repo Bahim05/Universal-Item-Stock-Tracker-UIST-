@@ -138,10 +138,12 @@ async function main() {
       businessName: 'Toko Demo UIST',
       planId: freePlan.id,
     };
+    // Nama dan nama usaha yang sudah diubah di halaman Akun dipertahankan;
+    // hanya paket yang dikembalikan ke Gratis.
     await db
       .insert(profiles)
       .values(demoProfile)
-      .onConflictDoUpdate({ target: profiles.id, set: demoProfile });
+      .onConflictDoUpdate({ target: profiles.id, set: { planId: freePlan.id } });
     console.log('Akun demo dan profilnya siap (paket Gratis).');
 
     const demo = await seedDemoData(db, demoUserId, env.WEB_ORIGIN);

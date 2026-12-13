@@ -15,7 +15,12 @@ export type SalesRow = {
   marketplace: Marketplace | null;
 };
 
-export type ProductStock = { id: string; name: string; stockOnHand: number };
+export type ProductStock = {
+  id: string;
+  name: string;
+  imagePath: string | null;
+  stockOnHand: number;
+};
 
 const TOP_PRODUCTS = 3;
 const FORECASTS = 4;
@@ -63,18 +68,24 @@ export function summarizeSales(
     ),
   }));
 
-  const names = new Map(products.map((p) => [p.id, p.name]));
+  const byId = new Map(products.map((p) => [p.id, p]));
   const topProducts: TopProduct[] = [...byProduct]
     .flatMap(([productId, units]) => {
-      const productName = names.get(productId);
-      return productName && units > 0 ? [{ productId, productName, units }] : [];
+      const product = byId.get(productId);
+      if (!product || units <= 0) return [];
+      return [{ productId, productName: product.name, imagePath: product.imagePath, units }];
     })
     .sort((a, b) => b.units - a.units || a.productName.localeCompare(b.productName))
     .slice(0, TOP_PRODUCTS);
 
   const forecasts: StockForecast[] = products
     .flatMap((p) => {
-      const forecast = { productId: p.id, productName: p.name, stock: p.stockOnHand };
+      const forecast = {
+        productId: p.id,
+        productName: p.name,
+        imagePath: p.imagePath,
+        stock: p.stockOnHand,
+      };
       if (p.stockOnHand <= 0) return [{ ...forecast, daysLeft: 0 }];
       const perDay = (byProduct.get(p.id) ?? 0) / period.days;
       // Produk tanpa penjualan tidak bisa diperkirakan.
