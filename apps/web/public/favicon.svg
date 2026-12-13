@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>UIST</title>
+  <!-- Simbol yang sama dengan components/Logo.tsx. Diberi latar pinus supaya
+       tetap terlihat di tab browser yang gelap maupun terang. -->
+  <rect width="512" height="512" rx="96" fill="#0b3b39"/>
+  <g transform="translate(64 81.6) scale(0.8)">
+    <polygon points="152,0 480,0 480,164 335,164 238,267 168,267 0,436 0,150" fill="#ffffff"/>
+    <polygon points="362,213 480,213 480,344 386,436 77,436 194,316 266,316" fill="#acd43b"/>
+  </g>
+</svg>

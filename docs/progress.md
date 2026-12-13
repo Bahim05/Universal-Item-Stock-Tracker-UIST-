@@ -229,9 +229,10 @@ Keputusan kecil:
 
 ## Setelah deploy (13 Des 2026)
 
-Web hidup di https://uist-one.vercel.app dan API di https://universal-item-stock-tracker-uist.onrender.com. `WEB_ORIGIN`, Site URL, dan Redirect URLs sudah diisi. CORS sudah dicek dari luar; login akun demo belum dikonfirmasi.
+Web hidup di https://uist-one.vercel.app dan API di https://universal-item-stock-tracker-uist.onrender.com. `WEB_ORIGIN`, Site URL, dan Redirect URLs sudah diisi. CORS sudah dicek dari luar, dan login akun demo sudah dicoba pemilik proyek. Data demo diisi ulang dengan `pnpm db:seed`; jalankan lagi sebelum laporan dinilai, karena paket Gratis hanya menampilkan 7 hari riwayat.
 
 - **Foto tim dimuat dari bucket publik `team` di Supabase Storage** (permintaan pemilik proyek), supaya tetap tidak masuk git. Foto lokal di `apps/web/public/team/` hanya sumber unggahan.
+- **Ikon tab** (`public/favicon.svg`): simbol logo versi putih seperti di web, di atas hijau pinus supaya terlihat di tab gelap maupun terang.
 - **PWA belum dibuat** dan ditunda oleh pemilik proyek. `vite-plugin-pwa`, manifest, dan service worker belum ada.
 
 ## Rencana fase berikutnya (menunggu persetujuan)
