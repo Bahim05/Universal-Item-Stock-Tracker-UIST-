@@ -11,7 +11,7 @@ UIST dibangun sebagai prototype untuk demo tugas dan portofolio. Prinsipnya: yan
 | FR-01 | Akun: daftar, masuk, keluar, lupa password (Supabase Auth) |
 | FR-02 | Produk: tambah, ubah, hapus, cari produk berbasis SKU, dengan stok induk |
 | FR-03 | Kategori: buat, ubah, hapus kategori milik pengguna |
-| FR-04 | Gambar produk: data seed memakai gambar contoh. Unggah foto oleh pengguna ditunda |
+| FR-04 | Gambar produk: data seed memakai gambar contoh, dan penjual bisa mengunggah foto produknya (PNG, JPG, atau WebP, dikecilkan di browser) |
 | FR-05 | Koneksi marketplace: hubungkan satu toko per marketplace |
 | FR-06 | Pemetaan produk: tautkan produk ke listing di tiap marketplace, dibatasi kuota paket |
 | FR-07 | Sinkronisasi stok: pesanan dari satu marketplace mengurangi stok induk, lalu stok baru langsung didorong ke marketplace lain |
@@ -36,7 +36,7 @@ UIST dibangun sebagai prototype untuk demo tugas dan portofolio. Prinsipnya: yan
 | FR-16 | Impor seluruh katalog toko (paket Pro) |
 | FR-17 | Adapter Shopee dan Tokopedia asli |
 | FR-18 | Pembayaran langganan lewat payment gateway |
-| FR-19 | Unggah foto produk ke Supabase Storage |
+| FR-19 | Pindahkan foto produk unggahan ke Supabase Storage (sekarang di database) |
 
 ### Di luar cakupan
 

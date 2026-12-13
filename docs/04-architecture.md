@@ -69,6 +69,8 @@ Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token S
 | `GET /api/products?search=&categoryId=` | Daftar produk, cari berdasarkan nama atau SKU. Setiap produk membawa `listings: [{ marketplace, syncStatus }]` untuk kolom "Toko tertaut" |
 | `GET /api/products/:id`, `POST /api/products` | Detail dan tambah produk. Stok awal dicatat di ledger sebagai `adjustment` |
 | `PATCH /api/products/:id`, `DELETE /api/products/:id` | Ubah data produk (tanpa stok) dan hapus produk |
+| `PUT /api/products/:id/image`, `DELETE /api/products/:id/image` | Unggah (body berisi file gambar, maksimal 1 MB, jenis dicek dari isinya) dan hapus foto produk |
+| `GET /uploads/:id` | Foto unggahan, tanpa login |
 | `POST /api/products/:id/stock` | Stok masuk atau keluar dengan catatan. Stok baru langsung didorong ke semua listing produk itu |
 | `GET /api/products/:id/movements` | Riwayat stok, 100 terbaru, hanya dalam `history_days` paket pengguna. Data yang lebih lama tidak dihapus |
 | `GET /api/movements?productId=&reason=&from=&to=` | Riwayat Stok semua produk, 200 terbaru, dengan nama produk dan marketplace sumbernya (`null` untuk perubahan manual atau toko yang sudah diputuskan). Memakai batas `history_days` yang sama. Tanggal `YYYY-MM-DD` dibaca sebagai hari di zona WIB |

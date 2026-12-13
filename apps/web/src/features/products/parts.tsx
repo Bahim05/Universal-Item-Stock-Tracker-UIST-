@@ -2,6 +2,7 @@ import { type ListingSummary, MARKETPLACE_LABELS, type Marketplace } from '@uist
 import { StockNumber, stockLevel } from '../../components/StockNumber';
 import { SyncStatusLabel } from '../../components/SyncStatusLabel';
 import { cx } from '../../lib/cx';
+import { imageSrc } from '../../lib/image';
 
 // Potongan tampilan produk yang dipakai di beberapa halaman.
 
@@ -46,7 +47,12 @@ export function ProductThumb({
     return (
       <span aria-hidden className={cx(thumbBase, box, 'bg-shell-mid')}>
         {/* alt kosong: nama produk sudah tertulis di sebelahnya. */}
-        <img src={image} alt="" loading="lazy" className="size-full object-contain p-1.5" />
+        <img
+          src={imageSrc(image)}
+          alt=""
+          loading="lazy"
+          className="size-full object-contain p-1.5"
+        />
       </span>
     );
   }

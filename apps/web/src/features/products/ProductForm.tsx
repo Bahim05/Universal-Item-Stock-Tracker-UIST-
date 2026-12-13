@@ -9,6 +9,7 @@ import { type FormEvent, useState } from 'react';
 import { Alert } from '../../components/Alert';
 import { SelectField, TextField } from '../../components/Field';
 import { type FieldErrors, fieldErrors, withoutField } from '../../lib/form';
+import { type PhotoChange, PhotoField } from './PhotoField';
 
 export type ProductFormValues = {
   sku: string;
@@ -21,6 +22,7 @@ export type ProductFormValues = {
   // Hanya dipakai saat menambah produk. Stok produk lama diubah lewat
   // Stok Masuk dan Stok Keluar supaya tercatat di riwayat.
   initialStock: number;
+  photo: PhotoChange;
 };
 
 type ProductFormProps = {
@@ -60,6 +62,7 @@ export function ProductForm({
 }: ProductFormProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [categoryChoice, setCategoryChoice] = useState(product?.categoryId ?? '');
+  const [photo, setPhoto] = useState<PhotoChange>({ kind: 'keep' });
   const isNew = product === null;
   const wantsNewCategory = categoryChoice === NEW_CATEGORY;
 
@@ -91,7 +94,7 @@ export function ProductForm({
         return;
       }
       setErrors({});
-      onSubmit({ ...result.data, newCategoryName });
+      onSubmit({ ...result.data, newCategoryName, photo });
     } else {
       const result = productUpdateSchema.required().safeParse(input);
       if (!result.success || (newCategoryName === null && wantsNewCategory)) {
@@ -99,7 +102,7 @@ export function ProductForm({
         return;
       }
       setErrors({});
-      onSubmit({ ...result.data, newCategoryName, initialStock: 0 });
+      onSubmit({ ...result.data, newCategoryName, initialStock: 0, photo });
     }
   }
 
@@ -116,6 +119,11 @@ export function ProductForm({
       className="flex flex-col gap-6"
     >
       {serverError && <Alert tone="error">{serverError}</Alert>}
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-3 text-small font-semibold text-ink-600">Foto produk</legend>
+        <PhotoField current={product?.imagePath ?? null} change={photo} onChange={setPhoto} />
+      </fieldset>
+
       <fieldset className="flex flex-col gap-4">
         <legend className="mb-3 text-small font-semibold text-ink-600">Info produk</legend>
         <TextField

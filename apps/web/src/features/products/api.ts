@@ -133,6 +133,21 @@ export function useCreateProduct() {
   });
 }
 
+// Unggah (blob berisi gambar) atau hapus (null) foto produk.
+export function useProductImage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, blob }: { productId: string; blob: Blob | null }) =>
+      api<Product>(
+        `/api/products/${productId}/image`,
+        blob
+          ? { method: 'PUT', body: blob, headers: { 'Content-Type': blob.type } }
+          : { method: 'DELETE' },
+      ),
+    onSuccess: () => invalidateStock(queryClient),
+  });
+}
+
 export function useUpdateProduct(id: string) {
   const queryClient = useQueryClient();
   return useMutation({

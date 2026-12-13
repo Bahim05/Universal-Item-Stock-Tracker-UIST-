@@ -3,7 +3,13 @@ import { useEffect, useId, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Sheet } from '../../components/Sheet';
 import { useToast } from '../../components/Toast';
-import { useCategories, useCreateCategory, useCreateProduct, useUpdateProduct } from './api';
+import {
+  useCategories,
+  useCreateCategory,
+  useCreateProduct,
+  useProductImage,
+  useUpdateProduct,
+} from './api';
 import { ProductForm, type ProductFormValues } from './ProductForm';
 
 type ProductSheetProps = {
@@ -30,6 +36,7 @@ export function ProductSheet({ open, product, formKey, onClose, onSaved }: Produ
   // Hook dipanggil dengan id kosong untuk produk baru. Mutasinya hanya
   // dijalankan saat mengubah produk yang sudah ada.
   const updateProduct = useUpdateProduct(product?.id ?? '');
+  const productImage = useProductImage();
   const [serverError, setServerError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -60,7 +67,24 @@ export function ProductSheet({ open, product, formKey, onClose, onSaved }: Produ
             lowStockThreshold: values.lowStockThreshold,
             initialStock: values.initialStock,
           });
-      showToast('success', product ? 'Perubahan produk disimpan.' : `${saved.name} ditambahkan.`);
+      // Foto dikirim setelah produk tersimpan. Kalau foto gagal, produknya
+      // tetap tersimpan dan penjual diberi tahu.
+      let photoError: string | null = null;
+      if (values.photo.kind !== 'keep') {
+        try {
+          await productImage.mutateAsync({
+            productId: saved.id,
+            blob: values.photo.kind === 'new' ? values.photo.blob : null,
+          });
+        } catch (error) {
+          photoError = error instanceof Error ? error.message : 'Coba lagi nanti.';
+        }
+      }
+      if (photoError) {
+        showToast('error', `Produk tersimpan, tetapi foto gagal disimpan. ${photoError}`);
+      } else {
+        showToast('success', product ? 'Perubahan produk disimpan.' : `${saved.name} ditambahkan.`);
+      }
       onSaved?.(saved);
       onClose();
     } catch (error) {

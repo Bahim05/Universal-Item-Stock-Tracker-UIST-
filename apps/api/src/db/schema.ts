@@ -1,5 +1,6 @@
 import {
   boolean,
+  customType,
   integer,
   jsonb,
   pgEnum,
@@ -25,6 +26,12 @@ const updatedAt = () =>
     .notNull()
     .defaultNow()
     .$onUpdate(() => new Date());
+
+// Drizzle belum punya tipe bytea bawaan.
+const bytea = customType<{ data: Uint8Array; driverData: Buffer }>({
+  dataType: () => 'bytea',
+  toDriver: (value) => Buffer.from(value),
+});
 
 export const marketplaceEnum = pgEnum('marketplace', ['shopee', 'tokopedia', 'tiktok', 'lazada']);
 export const connectionStatusEnum = pgEnum('connection_status', [
@@ -118,6 +125,23 @@ export const products = pgTable(
   },
   (t) => [unique().on(t.userId, t.sku)],
 ).enableRLS();
+
+// Foto yang diunggah penjual. Disimpan di database untuk prototype (tanpa
+// layanan penyimpanan tambahan); ukurannya dibatasi. Satu foto per produk,
+// dan ikut terhapus bersama produknya.
+export const productImages = pgTable('product_images', {
+  id: id(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => profiles.id, { onDelete: 'cascade' }),
+  productId: uuid('product_id')
+    .notNull()
+    .unique()
+    .references(() => products.id, { onDelete: 'cascade' }),
+  contentType: text('content_type').notNull(),
+  data: bytea('data').notNull(),
+  createdAt: createdAt(),
+}).enableRLS();
 
 export const CONNECTION_SHOP_UNIQUE = 'marketplace_connections_shop_unique';
 

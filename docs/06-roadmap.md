@@ -62,7 +62,7 @@ Ditunda supaya prototype tidak over-engineered. Urutan di bawah tidak mengikat.
 | Enkripsi token marketplace | Token tiruan dari simulator disimpan apa adanya |
 | Verifikasi signature webhook (`verifyWebhook`, HMAC) | Tidak ada. Endpoint `/webhooks/:marketplace` publik, dan pesanan palsu hanya dipersulit oleh ID toko simulator 14 digit acak |
 | Parameter `state` OAuth saat menghubungkan toko: dibuat di `getAuthUrl`, disimpan untuk pengguna dan marketplace itu, dicek sekali pakai di callback. **Wajib sebelum adapter Shopee asli dipakai**, untuk mencegah connection CSRF (kode izin orang lain dikirim ke callback pengguna) | Tidak ada. Kedua langkah wajib login UIST, kode izin acak, sekali pakai, dan hangus dalam 5 menit, dan tokonya hanya toko simulator |
-| Unggah foto produk ke Supabase Storage | Seed memakai gambar contoh |
+| Foto unggahan di Supabase Storage | Foto disimpan di tabel `product_images`, maksimal 1 MB, disajikan lewat `/uploads/:id` |
 | Tabel `subscriptions` (riwayat langganan) | Kolom `plan_id` di `profiles` |
 | Menutup celah downgrade: upgrade, menautkan banyak produk, lalu downgrade tetap menyinkronkan semuanya. Misalnya dengan menolak downgrade selama pemakaian melebihi batas paket tujuan | Tidak ada. Upgrade masih simulasi, jadi celah ini tidak merugikan siapa pun |
 | Test untuk lapisan lain | Test hanya untuk logika perubahan stok dan kuota |

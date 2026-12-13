@@ -14,6 +14,7 @@ import { inventoryRoutes, movementsRoutes } from './modules/inventory/inventory.
 import { connectionsRoutes } from './modules/marketplace/connections.routes';
 import { listingsRoutes } from './modules/marketplace/listings.routes';
 import { categoriesRoutes } from './modules/products/categories.routes';
+import { productImageRoutes, uploadRoutes } from './modules/products/images.routes';
 import { productsRoutes } from './modules/products/products.routes';
 import { syncRoutes, webhookRoutes } from './modules/sync/sync.routes';
 
@@ -35,6 +36,9 @@ export function createApp(deps: AppDeps) {
   const adapters = createAdapterResolver({ db: deps.db, webOrigin: deps.webOrigin });
 
   app.get('/health', (c) => c.json({ status: 'ok', app: APP_NAME }));
+
+  // Foto produk yang diunggah, tanpa login (lihat images.routes.ts).
+  app.route('/uploads', uploadRoutes(deps.db));
 
   // Webhook pesanan dari marketplace, tanpa login (lihat sync.routes.ts).
   app.route('/webhooks', webhookRoutes(deps.db, adapters));
@@ -60,6 +64,7 @@ export function createApp(deps: AppDeps) {
     .route('/dashboard', dashboardRoutes(deps.db))
     .route('/categories', categoriesRoutes(deps.db))
     .route('/products', productsRoutes(deps.db))
+    .route('/products', productImageRoutes(deps.db))
     .route('/products', inventoryRoutes(deps.db, adapters))
     .route('/movements', movementsRoutes(deps.db))
     .route('/connections', connectionsRoutes(deps.db, adapters))

@@ -54,9 +54,23 @@ Menghapus akun di Supabase Auth ikut menghapus profil dan, lewat `ON DELETE CASC
 | category_id | uuid FK categories null | |
 | sku | text | unique (user_id, sku) |
 | name | text | |
-| image_path | text null | Untuk prototype: path gambar contoh dari seed |
+| image_path | text null | Gambar contoh dari seed (`/products/...`, disajikan web) atau foto unggahan (`/uploads/:id`, disajikan API) |
 | stock_on_hand | integer | Boleh negatif. Selalu diubah bersama `stock_movements` |
 | low_stock_threshold | integer | |
+
+### product_images
+
+Foto yang diunggah penjual, satu per produk. Ikut terhapus bersama produknya.
+
+| Kolom | Tipe | Catatan |
+|---|---|---|
+| id | uuid PK | Dipakai di alamat `/uploads/:id` |
+| user_id | uuid FK profiles | |
+| product_id | uuid FK products | unique |
+| content_type | text | `image/png`, `image/jpeg`, atau `image/webp`, ditentukan dari isi file |
+| data | bytea | Maksimal 1 MB |
+
+`GET /uploads/:id` tidak memakai login (tag `<img>` tidak bisa mengirim token), jadi query-nya tidak menyaring `user_id`. Siapa pun yang punya alamatnya bisa membuka foto itu, sama seperti foto produk di marketplace. ID-nya acak.
 
 ### marketplace_connections
 

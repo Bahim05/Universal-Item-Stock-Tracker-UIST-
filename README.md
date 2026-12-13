@@ -14,7 +14,13 @@ Butuh Node.js 24 dan pnpm.
 pnpm install
 ```
 
-Salin `apps/api/.env.example` menjadi `apps/api/.env` dan `apps/web/.env.example` menjadi `apps/web/.env`, lalu isi nilainya dari dashboard Supabase.
+Salin `apps/api/.env.example` menjadi `apps/api/.env` dan `apps/web/.env.example` menjadi `apps/web/.env`, lalu isi nilainya dari dashboard Supabase. Buat tabel database-nya:
+
+```powershell
+pnpm db:migrate
+```
+
+Lalu jalankan:
 
 ```powershell
 pnpm dev

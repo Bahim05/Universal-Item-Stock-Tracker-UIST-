@@ -32,3 +32,13 @@ export type ListingSummary = {
 export type ProductListItem = Product & {
   listings: ListingSummary[];
 };
+
+// Unggah foto produk: tipe yang diterima dan ukuran maksimum setelah
+// dikecilkan di browser.
+export const PRODUCT_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
+export type ProductImageType = (typeof PRODUCT_IMAGE_TYPES)[number];
+export const PRODUCT_IMAGE_MAX_BYTES = 1024 * 1024;
+
+// Foto unggahan disajikan API di alamat ini. Foto contoh (seed) disajikan
+// aplikasi web.
+export const UPLOAD_PATH_PREFIX = '/uploads/';

@@ -40,7 +40,7 @@ export function Sheet({ open, onClose, title, description, children, footer }: S
       // mengetik, dan Enter tidak menutup panel.
       dialog
         .querySelector<HTMLElement>(
-          'form input:not([type="hidden"]):not([type="radio"]), form select, form textarea',
+          'form input:not([type="hidden"]):not([type="radio"]):not([type="file"]), form select, form textarea',
         )
         ?.focus();
     } else if (!open && dialog.open) {

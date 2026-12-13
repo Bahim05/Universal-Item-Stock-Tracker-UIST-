@@ -160,6 +160,30 @@ Keputusan kecil:
 - Foto juga tampil di Riwayat Stok dan Dasbor. Endpoint riwayat dan Dasbor kini mengirim `products.image_path`.
 - Di 1024 px, tabel Produk dan Riwayat sempat meluber dan filter Riwayat terjepit; diperbaiki (kolom Kategori tampil mulai 1280 px, filter 2 baris di bawah 1280 px).
 
+## Unggah foto produk (selesai)
+
+Permintaan pemilik proyek; sebelumnya ditunda (FR-04, FR-19).
+
+Pengecekan: `pnpm lint`, `pnpm typecheck`, 61 test (4 baru di `images.service.test.ts`), build web, dan detector impeccable lolos. Diuji di browser dengan pengguna uji (dihapus sesudahnya): tambah produk dengan foto, lalu hapus fotonya lewat Ubah produk.
+
+- Disimpan di tabel baru `product_images` (migration `0003`, sudah diterapkan ke Supabase), bukan Supabase Storage, supaya tidak perlu layanan dan pengaturan baru. Pindah ke Storage dicatat sebagai FR-19.
+- Browser mengecilkan foto ke sisi terpanjang 640 px (WebP) lewat canvas, sekaligus membuang EXIF termasuk lokasi GPS. API membatasi 1 MB dan mengecek jenis dari isi file.
+- `GET /uploads/:id` publik dengan ID acak (tag `<img>` tidak bisa mengirim token).
+- `Sheet` tidak lagi memfokuskan input file tersembunyi.
+
+## Rencana fase berikutnya (menunggu persetujuan)
+
+Urutan yang disarankan, satu baris per sesi:
+
+1. **Persiapan demo (Fase 8) dan PWA.**
+   - Tombol "Batalkan pesanan" di halaman pembeli, supaya pengembalian stok saat pesanan batal bisa diperagakan.
+   - Saklar "gagalkan pengiriman berikutnya" di halaman pembeli (khusus simulator), supaya gagal sinkron dan "Coba lagi" bisa diperagakan.
+   - Tombol "kirim ulang webhook yang sama" untuk membuktikan stok tidak berkurang dua kali.
+   - PWA: `vite-plugin-pwa`, ikon dari logo, cache kerangka app, lalu coba pasang di laptop dan HP. Sekaligus pecah file `App` (505 KB).
+   - Catatan urutan rekaman demo.
+2. **Landing page (sisa Fase 7).** Sesi sendiri, mengikuti `docs/08` dan video referensi. Putuskan dulu label `//`.
+3. **Rilis (Fase 9).** Repo GitHub dan push, pilih hosting (API butuh proses yang terus menyala), Site URL dan Redirect URLs Supabase, README portofolio dengan tangkapan layar.
+
 ## Keputusan kecil selama Fase 6
 
 - **Catatan produk untuk skill impeccable ada di `docs/09-product-context.md`, bukan `PRODUCT.md` di root**, supaya root repo tetap rapi. Skill tidak membacanya otomatis, jadi di awal sesi desain file ini dibaca manual.
@@ -260,7 +284,7 @@ Belum tercatat di dokumen lain.
   1. Ganti sudut pandang ke sisi marketplace ("Panel demo marketplace", tombol "Kirim pesanan").
   2. Tampilan dibedakan dari UIST (tanpa logo, warna abu-abu netral).
   3. Halaman ini tidak ikut direkam; cukup jendela UIST.
-  4. Penanda "Mode simulasi" tidak lagi menjadi tautan ke `/simulasi`.
+  4. Sudah: penanda "Mode simulasi" dihapus dari app. Halaman ini dibuka dengan mengetik `/simulasi`.
 
 ## Belum diputuskan
 
@@ -270,8 +294,10 @@ Belum tercatat di dokumen lain.
 
 ## Catatan untuk sesi berikutnya
 
-- **Status Fase 7 di akhir sesi ini:** 7a, jalur demo, 7c (Dasbor), dan 7d (Paket, Akun, kelola kategori) selesai. Fase 7 belum selesai, jadi belum ada baris Fase 7 di tabel atas.
-- **Lanjutkan Fase 7 di sesi berikutnya: 7e, landing page dan PWA.** Mulai dengan rencana singkat dan minta persetujuan.
+- **Status di akhir sesi ini (13 Des 2026):** 7a, jalur demo, 7c, 7d, rombak UI, grafik dan animasi Dasbor, foto produk, dan unggah foto selesai dan di-commit. Alur demo utama sudah jalan. Fase 7 belum selesai (PWA dan landing page), jadi belum ada baris Fase 7 di tabel atas. Belum ada yang di-push.
+- **Belum bisa diperagakan:** gagal sinkron dan "Coba lagi" (simulator tidak pernah gagal), dan pembatalan pesanan (belum ada tombolnya). Keduanya ada di rencana nomor 1.
+- **Migration terakhir `0003_faithful_queen_noir`** sudah diterapkan ke Supabase.
+- **Lanjutkan dengan "Rencana fase berikutnya" di atas** setelah disetujui.
   - Alamat `/` masih diarahkan ke `/dasbor`. Ganti dengan landing page di `router.tsx`.
   - Build web memberi peringatan: file `App` sekitar 505 KB (batas Vite 500 KB). Pertimbangkan memecahnya dengan `import()` saat memasang PWA.
   - Putuskan label `//` di atas judul seksi landing page (lihat "Belum diputuskan").

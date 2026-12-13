@@ -54,6 +54,7 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 ### Form tambah dan ubah produk
 - Panel samping, bukan halaman sendiri
 - Kategori: pilih yang sudah ada atau ketik nama baru
+- Foto produk (opsional): pilih, ganti, atau hapus. Foto dikecilkan di browser sebelum diunggah
 
 ### Riwayat Stok
 - Semua perubahan stok dari semua produk: waktu, foto dan nama produk, jenis perubahan, sumber (manual atau marketplace), jumlah, stok sesudahnya
