@@ -179,7 +179,7 @@ Permintaan pemilik proyek: halaman Masuk terasa membosankan, lalu landing page. 
 - **Landing page di `/`** (`features/landing/`), urutan seksi di docs/08. Dimuat terpisah (`lazy` di `router.tsx`).
 - Daftar paket dipindah ke `PLANS` di `packages/shared`, dipakai seed dan landing. Teks fitur paket di `lib/plans.ts`, dipakai landing dan halaman Paket.
 - Foto Unsplash di `public/landing/` (sumber di `docs/references/foto-landing.md`).
-- **Belum:** `public/landing/app-*.webp` masih gambar penanda "Tangkapan layar menyusul". Ganti dengan tangkapan layar akun demo sebelum commit.
+- **Belum:** `public/landing/app-*.webp` masih gambar penanda "Tangkapan layar menyusul" (ikut di commit titik aman atas persetujuan pemilik proyek). Ganti dengan tangkapan layar akun demo: pemilik proyek login sendiri di jendela browser terpisah.
 
 Keputusan kecil:
 - **Warna landing memakai palet pinus**, limau hanya di logo, dan tanpa label `//` di atas judul seksi.
@@ -188,27 +188,31 @@ Keputusan kecil:
 - **Seksi tim dipakai lagi.** Foto tim tidak masuk git (`Meet Our Team/` dan `apps/web/public/team/` di `.gitignore`), jadi build dari GitHub menampilkan inisial.
 - **FAQ terus terang** bahwa Shopee dan Tokopedia masih simulasi.
 
-## Revisi landing page (direncanakan, belum dikerjakan)
+## Revisi kedua landing page (selesai dikerjakan, menunggu dicek pemilik proyek)
 
-Masukan pemilik proyek (13 Des 2026) atas versi pertama: animasi terlalu sedikit, warna membosankan (banyak latar putih polos), isi terlalu singkat dibanding landing page lain, ada ruang kosong di seksi fitur, tim perlu jabatan, dan kalimat "tampilannya menyesuaikan layar" jelek. Kerjakan ini lebih dulu daripada rencana di bawahnya.
+Masukan pemilik proyek setelah melihat revisi pertama: terlalu banyak kartu (ada kartu di dalam kartu), terlalu banyak sudut bulat, warna pink, kuning, dan biru muda terasa kontras dan tidak nyambung, plus banyak perubahan teks. Semua teks dan perubahan per foto dikerjakan, kecuali desain ulang kartu cerita "dua pembeli" yang menunggu pilihan sketsa (gantungan baju tanpa kartu, atau satu panggung besar).
 
-1. **Warna.** Tidak ada lagi seksi berlatar putih polos: selang-seling pinus tua, teal cerah bergradasi, mint, dan krem hangat, dengan aksen koral dan kuning hangat. Limau tetap hanya di logo (dulu ditolak) kecuali diminta. Pemisah antarseksi melengkung atau miring. Cek kontras teks.
-2. **Animasi jauh lebih banyak.** Judul pembuka muncul per kata, notifikasi "Pesanan baru" melayang di sekitar peragaan, cahaya latar bergerak, bar progres gulir, kartu muncul bertahap, angka berhitung naik, pita teks dua baris miring berlawanan arah, garis "Cara kerja" terisi mengikuti gulir, hover lebih hidup (miring, zoom, kilau). Hanya `transform` dan `opacity`, dan tetap hormati reduce motion. Ganti aturan "animasi tipis, tanpa bertingkat" di docs/07. Mulai dengan CSS dan IntersectionObserver; kalau butuh library (usulan: `motion`), tanya dulu.
-3. **Seksi fitur.** Ruang kosong di kanan judul diisi satu paragraf dan tombol "Coba gratis". Empat kartu rata diganti susunan bento: satu kartu besar berisi animasi sinkron, kartu lain berisi mini tampilan bergerak (angka stok berubah, baris riwayat masuk, tombol "Coba lagi").
-4. **Seksi baru (tanpa data karangan):**
-   - "Coba sendiri": tombol Pesan di Shopee, Pesan di Tokopedia, dan Restok; stok berubah di browser.
-   - "Sebelum dan sesudah UIST": cerita oversell tiga langkah.
-   - "Di balik layar": pesanan, webhook, stok UIST, toko lain, termasuk webhook ganda hanya dihitung sekali.
-   - "Untuk siapa": toko fashion, kopi dan minuman, kemasan dan kerajinan, memakai foto produk yang sudah ada.
-   - Tabel perbandingan paket.
-   - "Segera hadir": notifikasi, impor katalog, laporan penjualan, pembayaran, adapter asli, ditandai belum tersedia.
-   - FAQ ditambah. Testimoni hanya kalau ada hasil wawancara asli dengan izin.
-5. **Tim dengan jabatan** (usulan kata, menunggu selera pemilik proyek). Ibrahim di tengah, tiap kartu punya chip keahlian.
-   - Ibrahim: **Lead Developer & System Architect** (Pengembangan Sistem & Infrastruktur). "Yang membangun UIST dari nol: database, API, mesin sinkron stok, sampai tampilannya." Chip: TypeScript, React, Hono, PostgreSQL.
-   - Naila: **Product & Design Lead** (Riset Produk, Desain UI/UX & Pemasaran). "Suara penjual di dalam tim: meriset kebutuhan, merancang pengalaman, dan memperkenalkan UIST." Chip: Riset, UI/UX, Pemasaran.
-   - Reihan: **Quality & Operations Lead** (Quality Control Alur, Dokumentasi/Katalog & Keuangan). "Penjaga alur: menguji setiap langkah, merapikan katalog dan dokumentasi, serta mengatur keuangan." Chip: QA, Dokumentasi, Keuangan.
-6. **Ganti teks.** Kartu "Nyaman di HP" menjadi "Selalu di genggaman": "Cek stok kapan saja, dari HP saat packing atau dari laptop di rumah." Jawaban FAQ: "Bisa. Pantau dan atur stok dari HP kapan saja, tanpa perlu instal aplikasi."
-7. Sesudahnya: tangkapan layar asli untuk galeri, cek lebar 1440, 768, 375 px dan reduce motion, lalu perbarui docs/07 dan docs/08.
+Pengecekan: `pnpm lint`, `pnpm typecheck`, 61 test, build web, dan detector impeccable lolos. Dicek di 1440, 768, dan 375 px serta reduce motion, dan interaksi "Coba sendiri", kartu status gagal, garis "Cara kerja", FAQ, serta video galeri (main, pindah tab, jeda) dicoba.
+
+Keputusan kecil:
+- **Sudut 4 px, lebih sedikit kartu, dan gradasi lembut** (docs/07). Koral hanya tinggal untuk tanda keadaan buruk dan sedikit teks. Limau masuk landing atas permintaan pemilik proyek.
+- **Galeri jadi video** dari akun demo (docs/references/foto-landing.md). Perekaman membuat beberapa pesanan simulasi, jadi stok Kaos Hitam M di akun demo turun; `pnpm db:seed` mengembalikannya.
+- **Tombol pembuka "Buka Dasbor" dihapus** saat sudah login karena sama dengan tombol header. Pengunjung yang belum login tetap melihat "Coba gratis".
+- **Kalimat pengganti** "tanpa fitur yang tidak kamu pakai" menjadi "supaya kamu bisa fokus jualan" (diminta diganti, kata-katanya usulan).
+- **FAQ tanpa kartu samping:** judul di kiri, pertanyaan di kanan.
+
+## Revisi pertama landing page (13 Des 2026)
+
+Masukan pemilik proyek (13 Des 2026) atas versi pertama: animasi terlalu sedikit, warna membosankan (banyak latar putih polos), isi terlalu singkat, ada ruang kosong di seksi fitur, tim perlu jabatan, dan kalimat "tampilannya menyesuaikan layar" jelek. Semuanya dikerjakan. Urutan seksi terbaru ada di docs/08, warna dan animasi di docs/07.
+
+Pengecekan: `pnpm lint`, `pnpm typecheck`, 61 test, build web, dan detector impeccable lolos. Dicek di 1440, 1024, 768, dan 375 px serta reduce motion: tidak ada gulir ke samping dan konsol bersih. Interaksi yang dicoba: "Coba sendiri" sampai stok habis lalu restok, "Coba lagi", garis "Cara kerja", kiriman ganda di "Di balik layar", FAQ, galeri, dan menu HP.
+
+Keputusan kecil:
+- **Tanpa library animasi baru.** CSS, IntersectionObserver, dan NumberFlow yang sudah ada.
+- **Hook bersama baru** di `lib/`: `use-in-view`, `use-live` (peragaan hanya berjalan kalau terlihat dan tanpa reduce motion), `use-steps`, dan `use-tilt`. `SyncDemo` kini berhenti saat tidak terlihat, juga di halaman Masuk.
+- **Kartu tim hanya foto, nama, dan jabatan.** Kalimat deskripsi dan chip keahlian dari usulan tidak dipakai (permintaan pemilik proyek). Urutan Naila, Ibrahim, Reihan.
+- **"Coba sendiri" mulai dari stok 5** supaya keadaan habis cepat terlihat, dan tombolnya terkunci selama satu rangkaian sinkron berjalan.
+- **Testimoni tidak dibuat** karena belum ada hasil wawancara asli.
 
 ## Rencana fase berikutnya (menunggu persetujuan)
 
@@ -332,7 +336,7 @@ Belum tercatat di dokumen lain.
 
 ## Catatan untuk sesi berikutnya
 
-- **Status di akhir sesi ini (13 Des 2026):** 7a, jalur demo, 7c, 7d, rombak UI, grafik dan animasi Dasbor, foto produk, dan unggah foto selesai dan di-commit. Alur demo utama sudah jalan. Fase 7 belum selesai (PWA dan landing page), jadi belum ada baris Fase 7 di tabel atas. Belum ada yang di-push. Halaman Masuk dan landing page dibuat sesudahnya (lihat bagiannya di atas).
+- **Status di akhir sesi ini (13 Des 2026):** 7a, jalur demo, 7c, 7d, rombak UI, grafik dan animasi Dasbor, foto produk, dan unggah foto selesai dan di-commit. Alur demo utama sudah jalan. Halaman Masuk dan landing page versi pertama di-commit sebagai titik aman, lalu landing page direvisi (lihat bagiannya di atas). Fase 7 belum selesai (PWA dan gambar galeri), jadi belum ada baris Fase 7 di tabel atas. Belum ada yang di-push.
 - **Belum bisa diperagakan:** gagal sinkron dan "Coba lagi" (simulator tidak pernah gagal), dan pembatalan pesanan (belum ada tombolnya). Keduanya ada di rencana nomor 1.
 - **Migration terakhir `0003_faithful_queen_noir`** sudah diterapkan ke Supabase.
 - **Lanjutkan dengan "Rencana fase berikutnya" di atas** setelah disetujui.
@@ -353,3 +357,11 @@ Belum tercatat di dokumen lain.
 - **`apps/api/.env` sudah terisi dan bekerja.** Isinya: `DATABASE_URL` lewat session pooler (`aws-1-ap-southeast-1`, port 5432), `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, dan `DEMO_USER_*`.
 - **`apps/web/.env` sudah dibuat dan bekerja** (URL Supabase, publishable key, `VITE_API_URL`).
 - **Belum ada remote GitHub dan belum pernah push.**
+
+### Revisi ketiga landing page
+
+- Cerita "Dua pembeli, hanya satu yang tersisa" jadi satu panggung bertiga adegan (Tanpa UIST / Pakai UIST).
+- Semua titik di teks landing page dihapus (kecuali pemisah ribuan).
+- Cerita dua pembeli dan status sinkron dipercepat, dan baru mulai setelah elemennya benar-benar terlihat, supaya tidak terlewat saat digulir.
+- Tim: foto tanpa latar di atas blok abu-abu bergradasi setinggi 3/4 foto, teks rata kiri, grid diperkecil jadi paling lebar 800 px. Potongan dibuat ulang dari foto asli beresolusi penuh memakai bentuk dari file NoBG (disimpan di `apps/web/public/team/`, tidak masuk git). Foto asli Naila kecil (667x864), jadi paling lembut.
+- Sudah dicek: lint, typecheck, 61 test, build, detector impeccable, tampilan 1440/768/375 dan reduce motion, serta interaksi panggung cerita (tab, adegan, jeda), coba sendiri, status sinkron, video, dan FAQ.

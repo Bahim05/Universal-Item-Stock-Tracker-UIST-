@@ -1,109 +1,159 @@
-import { ArrowUpRight, X } from 'lucide-react';
+import { Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '../../lib/cx';
+import { useInView } from '../../lib/use-in-view';
+import { usePrefersReducedMotion } from '../../lib/use-reduced-motion';
 import { CONTAINER, SECTION } from './layout';
 import { Reveal } from './Reveal';
 import { SectionHeading } from './SectionHeading';
 
-// Tangkapan layar asli dari akun demo, bukan gambar tiruan.
-const SHOTS = [
-  { src: '/landing/app-dasbor.webp', title: 'Dasbor', text: 'Penjualan dan stok hari ini' },
-  { src: '/landing/app-produk.webp', title: 'Produk', text: 'Stok induk tiap barang' },
-  { src: '/landing/app-riwayat.webp', title: 'Riwayat stok', text: 'Semua perubahan tercatat' },
-  { src: '/landing/app-marketplace.webp', title: 'Marketplace', text: 'Toko yang terhubung' },
-];
+// Rekaman layar asli akun demo. Sampulnya bingkai dari video yang sama.
+const CLIPS = [
+  {
+    name: 'dasbor',
+    title: 'Dasbor',
+    text: 'Pesanan yang masuk langsung mengubah angka dan grafik',
+  },
+  { name: 'produk', title: 'Produk', text: 'Cari produk dan tambah yang baru dari satu halaman' },
+  {
+    name: 'riwayat',
+    title: 'Riwayat stok',
+    text: 'Setiap perubahan tercatat, termasuk pesanan dari toko',
+  },
+  {
+    name: 'marketplace',
+    title: 'Marketplace',
+    text: 'Saran tautan dari SKU, dengan peringatan sebelum menautkan',
+  },
+] as const;
 
-type Shot = (typeof SHOTS)[number];
+type Clip = (typeof CLIPS)[number];
 
 export function GallerySection() {
-  const [active, setActive] = useState<Shot | null>(null);
+  const [active, setActive] = useState(0);
+  // null berarti otomatis: main saat terlihat, diam saat reduce motion.
+  const [choice, setChoice] = useState<'play' | 'pause' | null>(null);
+  const reduceMotion = usePrefersReducedMotion();
+  const [frame, inView] = useInView<HTMLDivElement>({ rootMargin: '0px 0px -15% 0px' });
+  const progress = useRef<HTMLSpanElement>(null);
+  const playing = choice ? choice === 'play' : !reduceMotion;
+  const clip = CLIPS[active] ?? CLIPS[0];
 
   return (
-    <section id="tampilan" aria-labelledby="tampilan-judul" className={cx(SECTION, 'bg-paper')}>
-      <Reveal className={cx(CONTAINER, 'flex flex-col gap-12')}>
+    <section
+      id="tampilan"
+      aria-labelledby="tampilan-judul"
+      className={cx(SECTION, 'bg-cream-ledger')}
+    >
+      <Reveal className={cx(CONTAINER, 'flex flex-col items-center gap-8')}>
         <SectionHeading
           id="tampilan-judul"
-          title="Lihat tampilan"
-          accent="aplikasinya."
+          tone="cream"
+          title="Penasaran dengan"
+          accent="aplikasinya?"
           align="center"
         />
-        <ul className="grid gap-5 md:grid-cols-2 lg:gap-8">
-          {SHOTS.map((shot) => (
-            <li key={shot.src}>
-              <button
-                type="button"
-                onClick={() => setActive(shot)}
-                aria-label={`Perbesar tangkapan layar ${shot.title}`}
-                className="group flex w-full flex-col overflow-hidden rounded-lg border border-line bg-paper text-left shadow-card duration-300 motion-ok:transition-shadow hover:shadow-overlay"
-              >
-                <span className="block aspect-16/10 w-full overflow-hidden border-b border-line bg-mist-50">
-                  <img
-                    src={shot.src}
-                    alt=""
-                    width={1440}
-                    height={900}
-                    loading="lazy"
-                    className="size-full object-cover object-top motion-ok:transition-[scale] motion-ok:duration-300 motion-ok:group-hover:scale-[1.02]"
-                  />
-                </span>
-                <span className="flex items-center justify-between gap-4 p-5">
-                  <span className="flex flex-col">
-                    <span className="text-card-title font-semibold">{shot.title}</span>
-                    <span className="text-small text-ink-500">{shot.text}</span>
-                  </span>
-                  <span
-                    aria-hidden
-                    className="flex size-11 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700 transition-colors duration-300 group-hover:bg-green-700 group-hover:text-white"
-                  >
-                    <ArrowUpRight size={20} />
-                  </span>
-                </span>
-              </button>
-            </li>
+        <div
+          role="tablist"
+          aria-label="Halaman aplikasi"
+          className="flex flex-wrap justify-center gap-x-4 border-b border-green-950/15 sm:gap-x-8"
+        >
+          {CLIPS.map((item, index) => (
+            <button
+              key={item.name}
+              type="button"
+              role="tab"
+              id={`tab-${item.name}`}
+              aria-selected={index === active}
+              aria-controls="panel-galeri"
+              onClick={() => setActive(index)}
+              className={cx(
+                'relative h-12 px-1 text-small font-semibold whitespace-nowrap transition-colors duration-150 sm:text-body',
+                index === active ? 'text-green-950' : 'text-ink-500 hover:text-green-950',
+              )}
+            >
+              {item.title}
+              {/* Garis bawah terisi selama videonya berjalan. */}
+              {index === active && (
+                <span
+                  ref={progress}
+                  aria-hidden
+                  className="absolute inset-x-0 -bottom-px h-[3px] origin-left bg-green-700"
+                  style={{ transform: 'scaleX(0)' }}
+                />
+              )}
+            </button>
           ))}
-        </ul>
+        </div>
+
+        <div
+          ref={frame}
+          id="panel-galeri"
+          role="tabpanel"
+          aria-labelledby={`tab-${clip.name}`}
+          className="relative aspect-16/10 w-full max-w-[1080px] overflow-hidden rounded bg-paper shadow-overlay"
+        >
+          {/* key: ganti halaman memasang elemen video baru. */}
+          <ClipVideo
+            key={clip.name}
+            clip={clip}
+            play={inView && playing}
+            onProgress={(ratio) => {
+              if (progress.current) progress.current.style.transform = `scaleX(${ratio})`;
+            }}
+            // Selesai satu video, lanjut ke halaman berikutnya.
+            onEnded={() => setActive((current) => (current + 1) % CLIPS.length)}
+          />
+          <button
+            type="button"
+            onClick={() => setChoice(playing ? 'pause' : 'play')}
+            aria-label={playing ? 'Jeda video' : 'Putar video'}
+            className="absolute right-3 bottom-3 inline-flex size-11 items-center justify-center rounded-full bg-green-950/80 text-white shadow-overlay transition-colors duration-150 hover:bg-green-950"
+          >
+            {playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}
+          </button>
+        </div>
+        <p className="text-center text-small text-ink-600">{clip.text}</p>
       </Reveal>
-      <Lightbox shot={active} onClose={() => setActive(null)} />
     </section>
   );
 }
 
-// <dialog> bawaan browser: fokus terkunci di dalamnya dan tombol Esc menutup.
-function Lightbox({ shot, onClose }: { shot: Shot | null; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
+type ClipVideoProps = {
+  clip: Clip;
+  play: boolean;
+  onProgress: (ratio: number) => void;
+  onEnded: () => void;
+};
+
+function ClipVideo({ clip, play, onProgress, onEnded }: ClipVideoProps) {
+  const video = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (shot && !dialog.open) dialog.showModal();
-    if (!shot && dialog.open) dialog.close();
-  }, [shot]);
+    const element = video.current;
+    if (!element) return;
+    // play() bisa ditolak browser; sampulnya tetap tampil.
+    if (play) element.play().catch(() => {});
+    else element.pause();
+  }, [play]);
 
   return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      aria-label={shot ? `Tangkapan layar ${shot.title}` : undefined}
-      className="m-auto w-[min(1200px,calc(100vw-24px))] rounded-lg bg-paper p-2 backdrop:bg-green-950/85"
-    >
-      {shot && (
-        <figure className="flex flex-col gap-2">
-          <img src={shot.src} alt={`Halaman ${shot.title} di UIST`} className="w-full rounded-md" />
-          <figcaption className="flex items-center justify-between gap-4 pl-2">
-            <span className="text-small text-ink-600">
-              {shot.title}: {shot.text}
-            </span>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Tutup"
-              className="inline-flex size-11 items-center justify-center rounded-full text-ink-600 hover:bg-green-100"
-            >
-              <X size={20} aria-hidden />
-            </button>
-          </figcaption>
-        </figure>
-      )}
-    </dialog>
+    <video
+      ref={video}
+      src={`/landing/app-${clip.name}.mp4`}
+      poster={`/landing/app-${clip.name}.webp`}
+      width={1280}
+      height={800}
+      muted
+      playsInline
+      preload="metadata"
+      aria-label={`Rekaman halaman ${clip.title}. ${clip.text}`}
+      onTimeUpdate={(event) => {
+        const { currentTime, duration } = event.currentTarget;
+        if (duration) onProgress(currentTime / duration);
+      }}
+      onEnded={onEnded}
+      className="size-full object-cover"
+    />
   );
 }

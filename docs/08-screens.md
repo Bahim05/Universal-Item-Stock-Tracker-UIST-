@@ -4,21 +4,26 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 
 ## Tanpa login
 1. **Landing Page** (`/`), layar publik pertama. Arahan lengkap di bagian "Landing page" di [07-design-references.md](07-design-references.md). Kodenya di `apps/web/src/features/landing/`, satu file per seksi.
-   Urutan seksi mengikuti video `LandingPage.mp4`:
-   1. Header: logo, tautan ke seksi (Fitur, Cara kerja, Paket, Tim, FAQ), tombol "Masuk" dan "Coba gratis". Kalau sudah login, tombolnya "Buka Dasbor".
-   2. Pembuka: foto gudang stok yang diredupkan pinus, judul "Stok sama di semua marketplace.", tombol "Coba gratis" dan "Lihat cara kerja", dan peragaan sinkron stok.
-   3. Pita teks berjalan berisi nama fitur dan marketplace (diulang setelah "Cara kerja").
-   4. Masalah: kolase tiga foto dan penjelasan oversell. Angka di bawahnya hanya fakta produk: 2 marketplace, 4 paket, mulai Rp0.
-   5. Fitur utama dalam empat kartu: sinkron otomatis, stok masuk dan keluar, riwayat stok, status sinkron.
-   6. Cara kerja dalam empat langkah: daftar, hubungkan toko, tautkan produk, stok tersinkron.
-   7. Kenapa UIST (latar hijau tua): fokus satu pekerjaan, sederhana, harga terjangkau, nyaman di HP.
-   8. Galeri tangkapan layar asli akun demo: Dasbor, Produk, Riwayat Stok, Marketplace. Diklik untuk diperbesar.
-   9. Empat kartu paket dari `PLANS` di `packages/shared`. Starter disorot kartu gelap. Fitur yang belum dibuat diberi tanda "menyusul".
-   10. Tim: tiga anggota dengan foto (inisial kalau foto tidak ada).
-   11. FAQ buka-tutup, termasuk penjelasan bahwa Shopee dan Tokopedia masih simulasi, dengan kartu "Coba gratis" di sampingnya.
-   12. Penutup berfoto dengan tombol "Coba gratis", lalu footer (halaman, akun, nama tim, catatan simulasi).
+   Susunan awalnya mengikuti video `LandingPage.mp4`, lalu diperkaya pada revisi 13 Des. Latar tiap seksi selang-seling dengan pemisah melengkung atau miring:
+   1. Header: logo, tautan ke seksi (Fitur, Coba sendiri, Cara kerja, Paket, Tim, FAQ), tombol "Masuk" dan "Coba gratis". Kalau sudah login, tombolnya "Buka Dasbor". Di atasnya bar progres gulir.
+   2. Pembuka (foto gudang diredupkan pinus): judul "Stok sama di semua marketplace.", tombol "Coba gratis" dan "Lihat cara kerja", peragaan sinkron stok, dan notifikasi pesanan contoh yang melayang.
+   3. Dua pita teks miring (koral dan aqua).
+   4. Masalah (krem): kolase tiga foto, penjelasan oversell, dan empat fakta produk: 2 marketplace, 4 paket, 10 produk di paket Gratis, mulai Rp0.
+   5. "Dua pembeli, hanya satu yang tersisa" (pinus): satu panggung dengan foto kaos di tengah, Pembeli A (Shopee) dan Pembeli B (Tokopedia) di kiri dan kanan, garis waktu tiga adegan, dan tab "Tanpa UIST" (berakhir pesanan dibatalkan) atau "Pakai UIST" (aman). Di HP, foto di atas dan kedua pembeli berdampingan.
+   6. "Semua stok tersinkronisasi" (mint) dengan susunan bento: kartu besar buku stok yang berubah mengikuti pesanan, stok masuk dan keluar, riwayat stok, dan status sinkron yang memerah saat gagal.
+   7. Coba sendiri (aqua): tombol "Pesan di Shopee", "Pesan di Tokopedia", dan "Restok +10". Stok UIST dan kedua toko berubah di browser, angkanya langsung di latar tanpa kotak.
+   8. Cara kerja (krem): daftar, hubungkan toko, tautkan produk, stok tersinkron. Garisnya terisi saat digulir.
+   9. Di balik layar (pinus): pesanan, webhook, stok UIST, toko lain, termasuk kiriman ganda yang hanya dihitung sekali, dengan angka stok di tengah.
+   10. Untuk siapa (mint): toko fashion, kopi dan minuman, kemasan dan kerajinan, foto produk contoh tanpa kartu.
+   11. Kenapa UIST (aqua): fokus satu pekerjaan, sederhana, harga terjangkau, selalu di genggaman, dalam satu panel bersekat garis.
+   12. "Penasaran dengan aplikasinya?" (krem): video layar asli akun demo dengan tab Dasbor, Produk, Riwayat Stok, Marketplace.
+   13. Paket (mint): empat kartu dari `PLANS` di `packages/shared`, Starter disorot, lalu tabel perbandingan bersudut tajam. Fitur yang belum dibuat diberi tanda "menyusul".
+   14. Rencana Pengembangan (pinus): daftar notifikasi, impor katalog, laporan penjualan, pembayaran, dan sinkronisasi marketplace resmi, semuanya "Belum tersedia".
+   15. Tim (krem): foto tanpa latar di atas blok abu-abu bergradasi, nama dan jabatan rata kiri, berurutan Ibrahim, Naila, Reihan, sama besar (lebar grid paling banyak 800 px). Inisial kalau foto tidak ada.
+   16. FAQ (mint): judul di kiri, pertanyaan buka-tutup di kanan, termasuk penjelasan bahwa Shopee dan Tokopedia masih simulasi.
+   17. Penutup berfoto dengan tombol "Coba gratis", lalu footer (halaman, akun, nama tim, catatan simulasi).
 
-   Seksi di video yang tidak dipakai: penghargaan, formulir kontak, testimoni, pita angka statistik ("150+", "2000+"), blog, dan newsletter.
+   Seksi di video yang tidak dipakai: penghargaan, formulir kontak, testimoni, pita angka statistik ("150+", "2000+"), blog, dan newsletter. Testimoni baru boleh ditambahkan kalau ada hasil wawancara asli dengan izin.
 
    - Tanpa testimoni, jumlah pengguna, atau statistik karangan. Angka hanya fakta produk
    - Di HP: satu kolom, elemen ditumpuk, tombol selebar layar, tautan header pindah ke menu

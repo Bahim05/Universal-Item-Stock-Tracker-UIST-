@@ -38,7 +38,7 @@ Fokus pada satu pekerjaan, sinkronisasi stok, dengan tampilan sederhana dan harg
 ## Komitmen Merek
 
 - Nama: UIST (Universal Item Stock Tracker).
-- Arah visual yang sudah disepakati pemilik proyek ada di docs/07: karakter "buku stok", pinus (hijau kebiruan) sebagai warna utama, limau hanya di logo.
+- Arah visual yang sudah disepakati pemilik proyek ada di docs/07: karakter "buku stok", pinus (hijau kebiruan) sebagai warna utama, limau hanya di logo untuk app. Landing page boleh lebih berwarna (krem, mint, aqua, kuning, limau) dan lebih banyak gerak daripada app, dengan sedikit kartu dan sudut tajam.
 
 ## Bukti yang Tersedia
 

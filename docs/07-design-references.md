@@ -28,7 +28,7 @@ Animasi hanya sebagai umpan balik kecil, bukan pertunjukan. Target pengguna UMKM
 | Hover | Rincian di grafik garis dan pie, baris bergeser halus, angka ringkasan dan ikon membesar sedikit |
 | Tombol ditekan | Sedikit mengecil sesaat |
 
-Semua animasi wajib menghormati pengaturan reduce motion. Landing page punya aturan animasi sendiri yang sedikit lebih hidup, lihat bagian Landing page di bawah.
+Semua animasi wajib menghormati pengaturan reduce motion. Aturan di atas berlaku untuk app. Landing page sejak revisi 13 Des jauh lebih ramai, lihat bagian Landing page di bawah.
 
 ## Font
 
@@ -98,7 +98,8 @@ Sebagian besar gambar ini adalah konsep desain dengan warna yang tidak sesuai ar
 ### Landing page
 - `LandingPage/LandingPage.mp4`: **acuan utama tata letak landing page.** Pemilik proyek ingin landing page UIST dibuat sangat mirip dengan susunan dan nuansa video ini: urutan seksi, komposisi tiap seksi, pita teks berjalan, kartu, dan langkah "cara kerja" bernomor.
 - Yang **wajib diganti**:
-  - Warna biru diganti palet UIST yang sekarang (pinus, abu muda, putih). Limau dan gading dari rencana awal tidak dipakai; limau hanya ada di logo (diputuskan saat landing dibangun).
+  - Warna biru diganti palet UIST. Sejak revisi 13 Des tidak ada seksi berlatar putih polos: latarnya selang-seling pinus tua, aqua bergradasi, mint bertitik, dan krem bergaris, dengan aksen kuning dan limau, plus gradasi dan bayangan lembut supaya warnanya menyatu (lihat Palet). Limau dipakai di landing atas permintaan pemilik proyek; di app tetap hanya di logo. Koral hanya untuk tanda keadaan buruk.
+  - **Sedikit kartu dan sudut tajam** (revisi kedua 13 Des): sudut 4 px (tombol tetap pil), tidak ada kartu di dalam kartu, daftar dipisah garis, dan isi ditaruh langsung di latar kalau bisa.
   - Semua teks dan gambar diganti dengan konteks UIST: masalah oversell, sinkronisasi stok antarmarketplace, tangkapan layar app UIST, dan empat paket harga.
 - Label `//` di atas judul seksi (ada di video) tidak dipakai. Gantinya judul dua warna: kata terakhir berwarna pinus.
 - Galeri berisi tangkapan layar asli akun demo, bukan gambar tiruan.
@@ -106,16 +107,20 @@ Sebagian besar gambar ini adalah konsep desain dengan warna yang tidak sesuai ar
   - Seksi layanan menjadi fitur utama UIST.
   - Seksi portofolio atau "featured works" menjadi galeri tangkapan layar app UIST (Dasbor, Produk, Riwayat Stok, Marketplace).
   - Pita teks berjalan berisi nama fitur atau marketplace, misalnya "Sinkron stok, Shopee, Tokopedia, Riwayat stok".
-  - Seksi penghargaan dihapus. Seksi tim dipakai (permintaan pemilik proyek saat landing dibangun): tiga kartu foto 4:5 dengan nama, tanpa jabatan karangan.
+  - Seksi penghargaan dihapus. Seksi tim dipakai (permintaan pemilik proyek). Susunannya mengikuti referensi grid tim dari pemilik proyek: foto tanpa latar di atas blok abu-abu bergradasi setinggi 3/4 foto sehingga kepala menyembul, lalu nama dan jabatan rata kiri. Saat diarahkan, blok jadi kuning dan nama disorot.
   - Foto suasana jualan (gudang, kemas pesanan) dari Unsplash, dicatat di [references/foto-landing.md](references/foto-landing.md).
   - Formulir kontak diganti tombol "Coba gratis" dan FAQ.
+- **Teks landing page tanpa tanda titik** (permintaan pemilik proyek), termasuk elipsis dan titik tengah. Titik pemisah ribuan tetap. Kalimat majemuk dipecah jadi baris terpisah atau disambung koma.
 - **Dilarang mengarang data:** jangan menulis testimoni palsu, jumlah pengguna, atau statistik yang belum ada (seperti "2000+ klien"). Testimoni hanya boleh dari hasil survei atau wawancara sungguhan dengan izin, dan kalau belum ada, seksi testimoni dihapus. Angka di landing page hanya boleh fakta produk, misalnya jumlah paket atau marketplace yang didukung.
-- Animasi landing page lebih hidup daripada di dalam app, tapi tetap tipis:
-  - Efek hover pada tombol, kartu fitur, dan tangkapan layar: sedikit terangkat, bayangan menebal, atau warna bergeser.
-  - Setiap seksi boleh muncul dengan pudar dan geser singkat **satu kali** saat pertama kali terlihat, lalu diam. Tidak ada animasi yang menumpuk atau berulang setiap kali halaman digulir, dan tidak ada efek parallax berat.
-  - Pita teks berjalan bergerak pelan dan berhenti saat diarahkan kursor.
-  - Tetap menghormati reduce motion.
-- Tipografi, jarak, radius, dan animasi landing page mengikuti video. Hanya warna (biru diganti pinus) serta isinya yang diganti.
+- Animasi landing page sengaja banyak (revisi 13 Des, masukan pemilik proyek bahwa versi pertama terasa sepi):
+  - Isi muncul bergiliran saat seksinya pertama terlihat, **satu kali**, lalu diam. Tidak ada efek parallax berat.
+  - Peragaan yang berjalan sendiri (kartu fitur, pita, notifikasi contoh, jalur pesanan) berhenti saat tidak terlihat di layar.
+  - Gerak posisi hanya memakai `transform`/`translate`, `rotate`, `scale`, dan `opacity`.
+  - Hover: kartu terangkat atau miring mengikuti kursor, foto membesar, dan ada kilau yang menyapu.
+  - Pita teks bergerak pelan dan berhenti saat diarahkan kursor.
+  - Tetap menghormati reduce motion: semua gerak mati dan peragaan diam di keadaan sinkron.
+  - Cukup CSS dan IntersectionObserver, tanpa library animasi (angka berputar memakai NumberFlow yang sudah ada).
+- Tipografi, jarak, dan radius mengikuti video. Warna dan isinya diganti.
 
 ## Yang belum ada referensinya
 
@@ -161,6 +166,21 @@ Warna status (teks / latar), masing-masing dengan ikon berbentuk berbeda (pola G
 
 Semua pasangan teks dan latar lolos WCAG AA (paling rendah 4,68:1).
 
+Warna khusus landing page (revisi 13 Des):
+
+| Token | Nilai | Dipakai untuk |
+|---|---|---|
+| `cream-100`, `cream-200` | `#FBF0DD`, `#F3DDB6` | Seksi krem bergaris seperti buku stok, garis penghubung |
+| `mint-100`, `mint-200` | `#DAF3E7`, `#BCE6D2` | Seksi mint bertitik, kotak kecil |
+| `aqua-200` sampai `aqua-500` | `#BAF1E8`, `#86E3D4`, `#33C3B0` | Seksi aqua bergradasi, aksen |
+| `coral-200` sampai `coral-700` | `#FFD6C9`, `#FFAB90`, `#F5764F`, `#AB3A18` | Aksen hangat. `coral-700` untuk teks koral di latar terang |
+| `sun-200` sampai `sun-400` | `#FFE9AC`, `#FFD56B`, `#FFBF36` | Aksen kuning, sorotan judul di atas aqua, kata akhir judul di atas pinus |
+| `lime-100` sampai `lime-400` | `#EFF8CF`, `#DEF29C`, `#C6E760`, `#ACD43B` | Kartu fakta, tombol Restok, sorotan buku stok, kolom paket disarankan |
+| `danger-deep` | `#7A150D` | Ujung gelap kartu "gagal sinkron" |
+| `stone-200`, `stone-400` | `#E9E6E0`, `#BDB8AE` | Gradasi blok di belakang foto tim |
+
+Teks di atas aqua, koral, kuning, dan limau memakai `green-950` atau `ink-900`. `ink-600` tidak dipakai di atas aqua karena kontrasnya kurang.
+
 ### Skala teks
 
 App, ukuran tetap: `caption` 13/18, `small` 14/20, `body` 16/24, `title` 18/26 (600), `heading` 24/32 (600), `stat` 32/36 (Outfit 600).
@@ -192,17 +212,21 @@ Easing: masuk `cubic-bezier(0.16, 1, 0.3, 1)`, keluar `cubic-bezier(0.7, 0, 0.84
 | Pesanan baru | Notifikasi di halaman mana pun dengan cincin warna tokonya, tutup setelah 5 detik |
 | Grafik garis | Tergambar 1100 ms, perubahan angka digerakkan 900 ms, titik hari ini berdenyut dua kali |
 | Pie chart | Irisan yang diarahkan terangkat 8 px dan yang lain meredup, 300 ms |
-| Landing: hover tombol | Warna bergeser dan naik 1 px, 150 ms |
-| Landing: pembuka | Foto latar mengendap dari 108% (1,8 detik), teks naik sambil pudar 700 ms, sekali saat dibuka |
-| Landing: kolase | Penanda sinkron di tengah berputar pelan (6 detik per putaran) |
-| Landing: cara kerja | Garis penghubung memanjang 1 detik saat seksi muncul |
-| Landing: hover kartu fitur | Naik 4 px, bayangan menebal, garis bawah pinus 3 px, 200 ms |
-| Landing: hover galeri | Gambar membesar 2% di dalam bingkai, tombol panah pinus, 300 ms |
-| Landing: pita berjalan | Pita pinus (`green-700`) berteks putih, satu putaran 40 detik, berhenti saat diarahkan kursor |
+| Landing: bar gulir | Garis tipis kuning ke aqua di atas layar, mengikuti posisi gulir |
+| Landing: pembuka | Foto latar mengendap dari 108% (1,8 detik), judul muncul per kata (selang 110 ms), dua cahaya latar bergerak pelan, tiga notifikasi contoh melayang bergiliran (putaran 9 detik) |
+| Landing: seksi muncul | Isi naik dan pudar bergiliran (selang 90 ms), satu kali |
+| Landing: angka | Harga dan fakta produk berputar naik saat terlihat (1,4 detik) |
+| Landing: pita berjalan | Dua pita miring koral dan aqua, arahnya berlawanan, satu putaran 40 detik, berhenti saat diarahkan kursor |
+| Landing: cerita oversell | Satu panggung dengan tiga adegan per cerita (1, 1,5, dan 2,8 detik, mulai setelah panggungnya benar-benar terlihat): angka stok dua pembeli berubah, garis waktu terisi, lalu cap "Dibatalkan" atau "Aman". Habis satu cerita pindah ke cerita lain, ada tombol jeda. Reduce motion langsung ke adegan akhir tanpa berputar |
+| Landing: kartu fitur | Buku stok tiga baris dengan sorotan yang turun mengikuti pesanan, angka restok, baris riwayat masuk, dan kartu status yang langsung memerah, bergetar, dan berkilat saat gagal (gagal pertama 0,5 detik setelah kartunya terlihat) |
+| Landing: galeri | Video layar asli akun demo, satu per tab, lanjut otomatis; garis bawah tab terisi mengikuti video, ada tombol jeda, diam saat reduce motion |
+| Landing: coba sendiri | Tombol pesan dan restok. Toko asal, UIST, lalu toko lain berubah berselang 550 ms |
+| Landing: cara kerja | Garis penghubung terisi mengikuti gulir, tiap langkah menyala saat garisnya sampai |
+| Landing: di balik layar | Titik berjalan melewati empat tahap, lalu kiriman ganda ditolak di tahap webhook |
+| Landing: hover | Kartu terangkat, foto membesar, ikon berputar, kilau menyapu tombol, tumpukan foto produk menyebar, blok foto tim jadi kuning |
 | Landing: FAQ | Buka-tutup 240 ms, item terbuka berlatar hijau tua |
-| Landing: seksi muncul | Pudar dan geser naik 16 px, 500 ms, easing masuk. Hanya sekali saat pertama terlihat, tidak berulang saat digulir naik-turun, tanpa animasi bertingkat per elemen. Video tidak punya animasi ini, ditambahkan atas keputusan pemilik proyek |
 
-Reduce motion: gerakan posisi dan skala dimatikan, perubahan warna dan pudar yang membawa arti tetap 150 ms, angka stok langsung berganti, pita berjalan berhenti, dan animasi seksi muncul di landing mati total (seksi langsung tampil).
+Reduce motion: gerakan posisi dan skala dimatikan, perubahan warna dan pudar yang membawa arti tetap 150 ms, angka stok langsung berganti, pita berjalan berhenti, notifikasi contoh tidak tampil, peragaan diam di keadaan sinkron, dan isi seksi landing langsung tampil.
 
 ### Pola komponen
 

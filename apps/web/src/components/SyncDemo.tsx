@@ -1,6 +1,7 @@
 import { Pause, Play } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cx } from '../lib/cx';
+import { useInView } from '../lib/use-in-view';
 import { usePrefersReducedMotion } from '../lib/use-reduced-motion';
 import { StockNumber } from './StockNumber';
 import { SyncStatusLabel } from './SyncStatusLabel';
@@ -38,7 +39,9 @@ export function SyncDemo({ className }: { className?: string }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reduceMotion = usePrefersReducedMotion();
-  const running = !paused && !reduceMotion;
+  // Tidak berjalan selama tidak terlihat di layar.
+  const [rootRef, inView] = useInView<HTMLDivElement>();
+  const running = !paused && !reduceMotion && inView;
   const frame = (reduceMotion ? undefined : DEMO_FRAMES[index]) ?? IDLE_FRAME;
 
   useEffect(() => {
@@ -53,7 +56,7 @@ export function SyncDemo({ className }: { className?: string }) {
   return (
     // @container: ukuran di dalamnya mengikuti lebar peragaan ini, bukan lebar
     // layar, karena dipakai di panel Masuk dan di landing page.
-    <div className={cx('@container w-full max-w-[520px]', className)}>
+    <div ref={rootRef} className={cx('@container w-full max-w-[520px]', className)}>
       <p className="sr-only">
         Contoh cara kerja: stok Kaos Polos Hitam M sama di Shopee dan Tokopedia, dan ikut berubah di
         keduanya saat ada pesanan.

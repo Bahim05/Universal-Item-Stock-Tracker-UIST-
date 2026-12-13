@@ -1,31 +1,55 @@
-import { useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 import { cx } from '../../lib/cx';
 import { CONTAINER, SECTION } from './layout';
 import { Reveal } from './Reveal';
+import { SectionDivider } from './SectionDivider';
 import { SectionHeading } from './SectionHeading';
 
 // Foto tim ada di apps/web/public/team/ (tidak masuk git atas permintaan
-// pemilik proyek), sudah dipotong 4:5 sesuai bingkai kartu.
+// pemilik proyek), dipotong 4:5 sesuai bingkai. Dengan foto tanpa latar,
+// kepala menyembul di atas blok abu-abu. Urutannya diminta pemilik proyek:
+// Ibrahim, Naila, Reihan, semuanya sama besar.
 export const TEAM = [
-  { name: 'Naila Ayu Farras Hanun', photo: '/team/naila.webp' },
-  { name: 'Reihan Remigia Rihi', photo: '/team/reihan.webp' },
-  { name: 'Ibrahim Naufaltsaqif Handoko', photo: '/team/ibrahim.webp' },
+  {
+    name: 'Ibrahim Naufaltsaqif Handoko',
+    role: 'Lead Developer & System Architect',
+    photo: '/team/ibrahim.webp',
+  },
+  {
+    name: 'Naila Ayu Farras Hanun',
+    role: 'Product & Design Lead',
+    photo: '/team/naila.webp',
+  },
+  {
+    name: 'Reihan Remigia Rihi',
+    role: 'Quality & Operations Lead',
+    photo: '/team/reihan.webp',
+  },
 ];
 
 export function TeamSection() {
   return (
-    <section id="tim" aria-labelledby="tim-judul" className={cx(SECTION, 'bg-paper')}>
-      <Reveal className={cx(CONTAINER, 'flex flex-col gap-12')}>
-        <SectionHeading
-          id="tim-judul"
-          title="Kenalan dengan"
-          accent="tim kami."
-          description="Tiga mahasiswa Informatika Universitas Diponegoro yang membangun UIST."
-          align="center"
-        />
-        <ul className="mx-auto grid w-full max-w-[320px] gap-8 sm:max-w-[960px] sm:grid-cols-3">
-          {TEAM.map((member) => (
-            <MemberCard key={member.name} {...member} />
+    <section id="tim" aria-labelledby="tim-judul" className={cx(SECTION, 'bg-cream-ledger')}>
+      <SectionDivider shape="curve" className="text-green-900" />
+      <Reveal effect="none" className={cx(CONTAINER, 'flex flex-col gap-14')}>
+        <div className="reveal-item">
+          <SectionHeading
+            id="tim-judul"
+            tone="cream"
+            title="Kenalan dengan"
+            accent="tim kami!"
+            align="center"
+          />
+        </div>
+        <ul className="mx-auto grid w-full max-w-[272px] gap-10 sm:max-w-[800px] sm:grid-cols-3 sm:gap-5 lg:gap-8">
+          {TEAM.map((member, index) => (
+            <li
+              key={member.name}
+              className="reveal-item"
+              style={{ '--i': index + 1 } as CSSProperties}
+            >
+              <Member {...member} />
+            </li>
           ))}
         </ul>
       </Reveal>
@@ -33,7 +57,7 @@ export function TeamSection() {
   );
 }
 
-function MemberCard({ name, photo }: (typeof TEAM)[number]) {
+function Member({ name, role, photo }: (typeof TEAM)[number]) {
   // Build dari GitHub tidak membawa folder foto, jadi inisial dipakai
   // sebagai gantinya.
   const [missing, setMissing] = useState(false);
@@ -44,12 +68,18 @@ function MemberCard({ name, photo }: (typeof TEAM)[number]) {
     .join('');
 
   return (
-    <li className="group relative flex flex-col overflow-hidden rounded-lg border border-line bg-paper shadow-card">
-      <div className="aspect-4/5 overflow-hidden bg-green-100">
+    <article className="group flex flex-col gap-4">
+      <div className="relative aspect-4/5 overflow-hidden">
+        {/* Blok latar hanya tiga perempat tinggi foto, dan menyala saat
+            diarahkan. */}
+        <span
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-b from-stone-200 to-stone-400 transition-colors duration-300 group-hover:from-sun-200 group-hover:to-sun-400"
+        />
         {missing ? (
           <span
             aria-hidden
-            className="flex size-full items-center justify-center text-hero font-semibold text-green-700"
+            className="relative flex size-full items-center justify-center text-hero font-semibold text-green-900"
           >
             {initials}
           </span>
@@ -61,15 +91,20 @@ function MemberCard({ name, photo }: (typeof TEAM)[number]) {
             height={800}
             loading="lazy"
             onError={() => setMissing(true)}
-            className="size-full object-cover motion-ok:transition-[scale] motion-ok:duration-300 motion-ok:group-hover:scale-[1.04]"
+            className="relative size-full origin-bottom object-cover object-bottom motion-ok:transition-[scale] motion-ok:duration-500 motion-ok:group-hover:scale-105"
           />
         )}
       </div>
-      <h3 className="p-5 text-center text-title font-semibold text-balance">{name}</h3>
-      <span
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-green-700 transition-transform duration-200 group-hover:scale-x-100"
-      />
-    </li>
+      <div className="flex flex-col gap-1">
+        {/* Saat bersebelahan, nama yang panjang jadi dua baris, jadi tingginya
+            disamakan supaya jabatan ketiganya sejajar. */}
+        <h3 className="text-title font-semibold sm:min-h-[3.25rem]">
+          <span className="box-decoration-clone transition-colors duration-300 group-hover:bg-sun-300">
+            {name}
+          </span>
+        </h3>
+        <p className="text-small text-ink-600">{role}</p>
+      </div>
+    </article>
   );
 }

@@ -22,6 +22,78 @@
     repeating-linear-gradient(to bottom, transparent 0 31px, rgb(159 208 202 / 0.07) 31px 32px);
 }
 
+/* Latar seksi landing page. Krem bergaris seperti kertas buku stok, mint
+   bertitik seperti kertas grafik, dan aqua bergradasi terang. Cahaya lembut
+   di dalamnya memudar sebelum tepi, supaya pemisah antarseksi tetap menyatu. */
+@utility bg-cream-ledger {
+  background-color: var(--color-cream-100);
+  background-image:
+    radial-gradient(45% 45% at 12% 35%, rgb(255 213 107 / 0.3), transparent 70%),
+    radial-gradient(40% 45% at 88% 70%, rgb(198 231 96 / 0.22), transparent 70%),
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgb(171 58 24 / 0.07) 31px 32px);
+}
+@utility bg-mint-dots {
+  background-color: var(--color-mint-100);
+  background-image:
+    radial-gradient(rgb(15 110 104 / 0.14) 1.2px, transparent 1.4px),
+    radial-gradient(45% 40% at 85% 25%, rgb(134 227 212 / 0.45), transparent 70%),
+    radial-gradient(40% 40% at 10% 80%, rgb(222 242 156 / 0.55), transparent 70%);
+  background-size:
+    22px 22px,
+    100% 100%,
+    100% 100%;
+}
+@utility bg-aqua {
+  background-color: var(--color-aqua-300);
+  background-image:
+    radial-gradient(55% 70% at 8% 0%, var(--color-aqua-200), transparent 75%),
+    linear-gradient(160deg, var(--color-aqua-300), var(--color-aqua-500));
+}
+
+/* Isi yang muncul bergiliran saat seksinya terlihat. Pembungkusnya (Reveal)
+   memberi data-shown, dan --i menentukan urutan giliran. Dipasang di elemen
+   pembungkus, bukan di elemen yang punya efek hover sendiri, karena
+   transition di sini menimpa transition lain. */
+@utility reveal-item {
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 600ms var(--ease-enter) calc(var(--i, 0) * 90ms),
+      translate 700ms var(--ease-enter) calc(var(--i, 0) * 90ms);
+
+    [data-shown="false"] & {
+      opacity: 0;
+      translate: 0 32px;
+    }
+  }
+}
+
+/* Kilau yang menyapu permukaan saat diarahkan kursor. */
+@utility shine {
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 38%,
+      rgb(255 255 255 / 0.5) 50%,
+      transparent 62%
+    );
+    translate: -110% 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover::after {
+      translate: 110% 0;
+      transition: translate 800ms var(--ease-enter);
+    }
+  }
+}
+
 @layer base {
   html {
     background-color: var(--color-shell-mid);

@@ -19,7 +19,8 @@ export function LandingFooter({ signedIn }: { signedIn: boolean }) {
         <div className="flex flex-col items-start gap-4">
           <Logo tone="onDark" />
           <p className="max-w-[32ch] text-small text-ink-on-dark">
-            Universal Item Stock Tracker. Stok sama di semua marketplace.
+            <span className="block">Universal Item Stock Tracker</span>
+            <span className="block">Stok sama di semua marketplace</span>
           </p>
         </div>
 
@@ -65,8 +66,14 @@ export function LandingFooter({ signedIn }: { signedIn: boolean }) {
         </FooterColumn>
       </div>
       <div className="border-t border-white/10">
-        <p className={cx(CONTAINER, 'py-6 text-caption text-ink-on-dark')}>
-          © 2026 Tim UIST. Shopee dan Tokopedia di prototype ini hanya simulasi.
+        <p
+          className={cx(
+            CONTAINER,
+            'flex flex-wrap justify-between gap-x-8 gap-y-1 py-6 text-caption text-ink-on-dark',
+          )}
+        >
+          <span>© 2026 Tim UIST</span>
+          <span>Shopee dan Tokopedia di prototype ini hanya simulasi</span>
         </p>
       </div>
     </footer>
