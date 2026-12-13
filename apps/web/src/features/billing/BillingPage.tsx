@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { BillingSummary, Plan, PlanCode } from '@uist/shared';
+import type { BillingSummary, Plan } from '@uist/shared';
 import { Check, Info } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../../components/Button';
@@ -10,51 +10,15 @@ import { useToast } from '../../components/Toast';
 import { api } from '../../lib/api';
 import { cx } from '../../lib/cx';
 import { formatNumber } from '../../lib/format';
+import { FEATURED_PLAN, formatPrice, planFeatures } from '../../lib/plans';
 import { billingQueryKey } from '../layout/AppLayout';
-
-// Paket yang ditonjolkan dengan kartu gelap dan tombol limau: paket
-// berbayar termurah, langkah pertama yang wajar setelah kuota Gratis habis.
-const FEATURED_PLAN: PlanCode = 'starter';
 
 const SIMULATION_NOTE = 'Simulasi upgrade, belum ada pembayaran';
 
 // Marketplace yang dilayani simulator: Shopee dan Tokopedia.
 const SIMULATED_SHOPS = 2;
 
-const formatPrice = (price: number) => (price === 0 ? 'Rp0' : `Rp${formatNumber(price)}`);
 const limitText = (max: number | null) => (max === null ? 'Tak terbatas' : formatNumber(max));
-
-// Fitur paket untuk teks kartu. Notifikasi, impor, dan laporan belum dibuat
-// di prototype (docs/02, FR-14 sampai FR-16), jadi diberi tanda "menyusul"
-// supaya kartu tidak menjanjikan fitur yang belum ada.
-function planFeatures(plan: Plan): { text: string; later?: boolean }[] {
-  const features: { text: string; later?: boolean }[] = [
-    {
-      text:
-        plan.maxLinkedProducts === null
-          ? 'Produk tertaut tak terbatas'
-          : `${formatNumber(plan.maxLinkedProducts)} produk tertaut`,
-    },
-    {
-      text:
-        plan.maxConnections === null
-          ? 'Semua marketplace'
-          : `${formatNumber(plan.maxConnections)} toko marketplace`,
-    },
-    {
-      text:
-        plan.historyDays === null
-          ? 'Riwayat stok penuh'
-          : `Riwayat stok ${formatNumber(plan.historyDays)} hari`,
-    },
-    { text: 'Sinkronisasi stok otomatis' },
-  ];
-  if (plan.hasEmailNotification) features.push({ text: 'Notifikasi email', later: true });
-  if (plan.hasWhatsappNotification) features.push({ text: 'Notifikasi WhatsApp', later: true });
-  if (plan.canImportAll) features.push({ text: 'Impor seluruh toko', later: true });
-  if (plan.hasSalesReport) features.push({ text: 'Laporan penjualan', later: true });
-  return features;
-}
 
 export function BillingPage() {
   const queryClient = useQueryClient();

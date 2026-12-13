@@ -1,8 +1,8 @@
+import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { Logo } from '../../components/Logo';
-import { StockNumber } from '../../components/StockNumber';
-import { SyncStatusLabel } from '../../components/SyncStatusLabel';
+import { SyncDemo } from '../../components/SyncDemo';
 import { FullPageLoading } from '../layout/FullPageLoading';
 import { useAuth } from './AuthProvider';
 
@@ -18,8 +18,9 @@ type AuthLayoutProps = {
 
 /*
  * Layout halaman tanpa login, pola DesktopSignIn.jpg: visual di kiri dan
- * form di kanan. Fotonya diganti cuplikan tampilan UIST supaya pengunjung
- * langsung melihat apa yang dikerjakan app ini. Di HP hanya form.
+ * kartu form di kanan. Fotonya diganti peragaan sinkron stok supaya
+ * pengunjung langsung melihat apa yang dikerjakan app ini. Di HP panel
+ * kirinya menjadi pita pendek, dan form langsung terlihat.
  */
 export function AuthLayout({
   title,
@@ -38,64 +39,74 @@ export function AuthLayout({
   }
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <ProductPreview />
-      <main className="flex flex-col px-5 py-6 sm:px-10 lg:justify-center lg:py-12">
-        <div className="lg:hidden">
-          <Logo />
+    <div className="flex min-h-dvh flex-col lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <BrandPanel />
+
+      <header className="bg-ledger px-5 pt-6 pb-16 text-white lg:hidden">
+        <div className="mx-auto max-w-[440px]">
+          <div className="flex items-center justify-between gap-4">
+            <Logo tone="onDark" />
+            <BackHome />
+          </div>
+          <p className="mt-4 text-title font-semibold">Stok sama di semua marketplace.</p>
         </div>
-        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center gap-8 py-10 lg:flex-none lg:py-0">
+      </header>
+
+      <main className="flex flex-1 items-start justify-center px-5 pb-10 lg:items-center lg:py-10">
+        <div className="relative -mt-8 flex w-full max-w-[440px] flex-col gap-7 rounded-xl bg-paper p-6 shadow-card sm:p-10 lg:mt-0">
           <div className="flex flex-col gap-2">
-            <h1 className="text-heading font-semibold">{title}</h1>
-            <p className="text-small text-ink-500">{description}</p>
+            <h1 className="text-[2rem] leading-tight font-semibold tracking-tight text-balance sm:text-display">
+              {title}
+            </h1>
+            <p className="text-small text-pretty text-ink-500">{description}</p>
           </div>
           {children}
-          {footer && <div className="text-center text-small text-ink-600">{footer}</div>}
+          {footer && (
+            <div className="border-t border-line pt-6 text-center text-small text-ink-600">
+              {footer}
+            </div>
+          )}
         </div>
       </main>
     </div>
   );
 }
 
-// Cuplikan tampilan app, bukan data asli: satu produk yang stoknya sama di
-// dua toko. Menjelaskan inti UIST tanpa angka atau klaim karangan.
-function ProductPreview() {
+// Panel kiri di desktop. Menempel di layar (sticky) supaya tidak ikut
+// bergeser kalau form-nya lebih panjang dari layar.
+function BrandPanel() {
   return (
-    <aside className="relative hidden flex-col justify-between overflow-hidden bg-green-900 p-12 text-white lg:flex">
-      <Logo tone="onDark" />
-      <div className="flex max-w-md flex-col gap-10">
-        <div className="flex flex-col gap-4">
-          <p className="text-display font-semibold tracking-tight">
+    <aside className="bg-ledger hidden text-white short:gap-3 short:py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:gap-6 lg:overflow-y-auto lg:p-10 xl:p-14">
+      <div className="mx-auto flex w-full max-w-[520px] items-center justify-between gap-4">
+        <Logo tone="onDark" />
+        <BackHome />
+      </div>
+      <div className="mx-auto flex w-full max-w-[520px] flex-col gap-8 short:gap-5">
+        <div className="flex flex-col gap-4 short:gap-2">
+          <p className="text-hero font-semibold tracking-tight text-balance">
             Stok sama di semua marketplace.
           </p>
-          <p className="text-body text-ink-on-dark">
-            Pesanan masuk di satu toko, stok di toko lain ikut diperbarui. Tidak perlu lagi mengubah
-            angka satu per satu.
+          <p className="max-w-[46ch] text-body text-pretty text-ink-on-dark">
+            Saat pesanan masuk di salah satu marketplace, UIST akan otomatis menyesuaikan stok di
+            seluruh toko.
           </p>
         </div>
-        <div
-          aria-hidden
-          className="flex flex-col gap-4 rounded-lg bg-paper p-5 text-ink-900 shadow-overlay"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-body font-medium">Kaos Polos Hitam M</p>
-              <p className="text-caption text-ink-500">KAOS-HTM-M</p>
-            </div>
-            <div className="text-right">
-              <p className="text-caption text-ink-500">Stok</p>
-              <StockNumber value={64} className="text-heading" />
-            </div>
-          </div>
-          <div className="flex gap-4 border-t border-line pt-4">
-            <SyncStatusLabel status="synced" shop="Shopee" />
-            <SyncStatusLabel status="synced" shop="Tokopedia" />
-          </div>
-        </div>
+        <SyncDemo />
       </div>
-      <p className="text-caption text-ink-on-dark">
-        Proyek PKM-K Informatika Universitas Diponegoro
-      </p>
+      {/* Penyeimbang tinggi logo, supaya isi utama berada di tengah panel. */}
+      <div aria-hidden className="h-11" />
     </aside>
+  );
+}
+
+function BackHome() {
+  return (
+    <Link
+      to="/"
+      className="-mr-3 inline-flex h-11 items-center gap-2 rounded-full px-3 text-small font-medium text-ink-on-dark transition-colors duration-150 hover:bg-white/10 hover:text-white focus-visible:outline-green-300"
+    >
+      <ArrowLeft size={16} aria-hidden />
+      Kembali ke beranda
+    </Link>
   );
 }

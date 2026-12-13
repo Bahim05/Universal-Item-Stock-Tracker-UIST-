@@ -7,9 +7,9 @@ uist/
 ├── apps/
 │   ├── web/                   # Frontend PWA (React)
 │   │   ├── .env.example       # Variabel VITE_* (ikut terkirim ke browser, jangan isi rahasia)
-│   │   ├── public/            # File statis apa adanya (logo)
+│   │   ├── public/            # File statis apa adanya (logo, foto produk contoh, foto landing; team/ tidak masuk git)
 │   │   └── src/
-│   │       ├── features/      # auth, layout, products, marketplace, sync, billing, dashboard
+│   │       ├── features/      # auth, landing, layout, products, marketplace, sync, billing, dashboard
 │   │       ├── components/    # Komponen UI bersama (tombol, field, tabel responsif, panel, notifikasi, kerangka app)
 │   │       ├── lib/           # API client, Supabase client, env, cache TanStack Query, helper form
 │   │       └── styles/        # Design token (tokens.css, Tailwind v4 @theme) dan gaya dasar (index.css)

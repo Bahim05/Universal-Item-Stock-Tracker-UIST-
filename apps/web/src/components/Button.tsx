@@ -2,8 +2,16 @@ import { LoaderCircle, type LucideIcon } from 'lucide-react';
 import type { ButtonHTMLAttributes } from 'react';
 import { cx } from '../lib/cx';
 
-type Variant = 'primary' | 'dark' | 'inverse' | 'outline' | 'ghost' | 'danger';
-type Size = 'md' | 'sm';
+type Variant =
+  | 'primary'
+  | 'dark'
+  | 'inverse'
+  | 'outline'
+  | 'ghost'
+  | 'danger'
+  | 'outlineOnDark'
+  | 'ghostOnDark';
+type Size = 'lg' | 'md' | 'sm';
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant;
@@ -13,8 +21,8 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 // Pinus terisi hanya untuk aksi utama di satu layar. Aksi lain memakai
-// varian bergaris atau tanpa latar. "inverse" untuk tombol di atas latar
-// pinus tua.
+// varian bergaris atau tanpa latar. "inverse" dan varian berakhiran OnDark
+// untuk tombol di atas latar pinus tua.
 const variantClasses: Record<Variant, string> = {
   primary: 'bg-green-700 text-white hover:bg-green-800',
   dark: 'bg-green-900 text-white hover:bg-green-800',
@@ -22,14 +30,35 @@ const variantClasses: Record<Variant, string> = {
   outline: 'border border-line-strong bg-paper text-ink-900 hover:bg-mist-50',
   ghost: 'text-ink-900 hover:bg-green-100',
   danger: 'border border-danger/40 bg-paper text-danger hover:bg-danger-soft',
+  outlineOnDark: 'border border-white/40 text-white hover:bg-white/10',
+  ghostOnDark: 'text-white hover:bg-white/10',
 };
 
 // Tinggi 44 px memenuhi area sentuh minimal. Versi kecil 36 px hanya
-// untuk tempat padat seperti baris tabel di desktop.
+// untuk tempat padat seperti baris tabel di desktop. "lg" untuk ajakan
+// utama di landing page.
 const sizeClasses: Record<Size, string> = {
+  lg: 'h-12 gap-2 px-7 text-body',
   md: 'h-11 gap-2 px-5 text-body',
   sm: 'h-9 gap-1.5 px-3.5 text-small',
 };
+
+// Gaya tombol yang sama untuk tautan yang tampil sebagai tombol.
+export function buttonClassName(
+  variant: Variant = 'primary',
+  size: Size = 'md',
+  className?: string,
+): string {
+  return cx(
+    'inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap',
+    'transition-[background-color,border-color,color,transform,translate] duration-150 ease-standard',
+    'motion-ok:active:scale-[0.97] motion-ok:active:duration-100',
+    'disabled:cursor-not-allowed disabled:opacity-50',
+    variantClasses[variant],
+    sizeClasses[size],
+    className,
+  );
+}
 
 export function Button({
   variant = 'primary',
@@ -42,21 +71,13 @@ export function Button({
   type = 'button',
   ...rest
 }: ButtonProps) {
-  const iconSize = size === 'md' ? 18 : 16;
+  const iconSize = size === 'sm' ? 16 : 18;
   return (
     <button
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={cx(
-        'inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap',
-        'transition-[background-color,border-color,color,transform] duration-150 ease-standard',
-        'motion-ok:active:scale-[0.97] motion-ok:active:duration-100',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        variantClasses[variant],
-        sizeClasses[size],
-        className,
-      )}
+      className={buttonClassName(variant, size, className)}
       {...rest}
     >
       {loading ? (

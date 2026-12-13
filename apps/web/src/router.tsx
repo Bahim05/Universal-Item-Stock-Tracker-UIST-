@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter } from 'react-router';
 import { AccountPage } from './features/account/AccountPage';
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage';
 import { RequireAuth } from './features/auth/RequireAuth';
@@ -9,6 +9,7 @@ import { BillingPage } from './features/billing/BillingPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { HistoryPage } from './features/history/HistoryPage';
 import { AppLayout } from './features/layout/AppLayout';
+import { FullPageLoading } from './features/layout/FullPageLoading';
 import { MorePage } from './features/layout/MorePage';
 import { NotFoundPage } from './features/layout/NotFoundPage';
 import { ConnectCallbackPage } from './features/marketplace/ConnectCallbackPage';
@@ -21,8 +22,16 @@ import { BuyerSimulationPage } from './features/simulation/BuyerSimulationPage';
 // Daftar semua alamat halaman. Halaman di dalam AppLayout wajib login.
 // Alamat memakai bahasa Indonesia supaya sama dengan teks menu.
 export const router = createBrowserRouter([
-  // Landing page dibangun di 7e. Sementara itu alamat utama ke Dasbor.
-  { path: '/', element: <Navigate to="/dasbor" replace /> },
+  // Landing page publik. Dimuat terpisah (lazy): kodenya baru diunduh saat
+  // alamat ini dibuka, jadi tidak membebani pengguna app.
+  {
+    path: '/',
+    lazy: async () => {
+      const { LandingPage } = await import('./features/landing/LandingPage');
+      return { Component: LandingPage };
+    },
+    HydrateFallback: FullPageLoading,
+  },
   { path: '/masuk', element: <SignInPage /> },
   { path: '/daftar', element: <SignUpPage /> },
   { path: '/lupa-password', element: <ForgotPasswordPage /> },

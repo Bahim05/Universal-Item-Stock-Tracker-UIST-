@@ -90,6 +90,7 @@ Sebagian besar gambar ini adalah konsep desain dengan warna yang tidak sesuai ar
 
 ### Masuk dan daftar
 - `Sign Log in/DesktopSignIn.jpg`: dua sisi, visual hangat di kiri dan form di kanan, tombol hijau. Ganti foto dengan visual produk UIST.
+  - **Diterapkan (rombak halaman Masuk):** panel kiri pinus tua bergaris tipis seperti buku stok dengan judul besar dan peragaan sinkron stok (satu produk dengan foto, stok UIST, lalu kartu Shopee dan Tokopedia). Form di kartu putih bersudut 24 px di kanan, kolom password punya tombol mata. Di bawah 1024 px panel menjadi pita pendek berisi logo dan satu kalimat, tanpa peragaan.
 
 ### Tampilan kosong
 - `TampilanKosong/DesktopEmptyState.jpg`: ilustrasi kecil, satu kalimat penjelasan, dan dua tombol aksi.
@@ -97,13 +98,16 @@ Sebagian besar gambar ini adalah konsep desain dengan warna yang tidak sesuai ar
 ### Landing page
 - `LandingPage/LandingPage.mp4`: **acuan utama tata letak landing page.** Pemilik proyek ingin landing page UIST dibuat sangat mirip dengan susunan dan nuansa video ini: urutan seksi, komposisi tiap seksi, pita teks berjalan, kartu, dan langkah "cara kerja" bernomor.
 - Yang **wajib diganti**:
-  - Warna biru diganti palet UIST (hijau tua, hijau limau sebagai aksen, latar putih gading).
+  - Warna biru diganti palet UIST yang sekarang (pinus, abu muda, putih). Limau dan gading dari rencana awal tidak dipakai; limau hanya ada di logo (diputuskan saat landing dibangun).
   - Semua teks dan gambar diganti dengan konteks UIST: masalah oversell, sinkronisasi stok antarmarketplace, tangkapan layar app UIST, dan empat paket harga.
+- Label `//` di atas judul seksi (ada di video) tidak dipakai. Gantinya judul dua warna: kata terakhir berwarna pinus.
+- Galeri berisi tangkapan layar asli akun demo, bukan gambar tiruan.
 - Penyesuaian seksi:
   - Seksi layanan menjadi fitur utama UIST.
   - Seksi portofolio atau "featured works" menjadi galeri tangkapan layar app UIST (Dasbor, Produk, Riwayat Stok, Marketplace).
   - Pita teks berjalan berisi nama fitur atau marketplace, misalnya "Sinkron stok, Shopee, Tokopedia, Riwayat stok".
-  - Seksi tim dan penghargaan dihapus.
+  - Seksi penghargaan dihapus. Seksi tim dipakai (permintaan pemilik proyek saat landing dibangun): tiga kartu foto 4:5 dengan nama, tanpa jabatan karangan.
+  - Foto suasana jualan (gudang, kemas pesanan) dari Unsplash, dicatat di [references/foto-landing.md](references/foto-landing.md).
   - Formulir kontak diganti tombol "Coba gratis" dan FAQ.
 - **Dilarang mengarang data:** jangan menulis testimoni palsu, jumlah pengguna, atau statistik yang belum ada (seperti "2000+ klien"). Testimoni hanya boleh dari hasil survei atau wawancara sungguhan dengan izin, dan kalau belum ada, seksi testimoni dihapus. Angka di landing page hanya boleh fakta produk, misalnya jumlah paket atau marketplace yang didukung.
 - Animasi landing page lebih hidup daripada di dalam app, tapi tetap tipis:
@@ -111,7 +115,7 @@ Sebagian besar gambar ini adalah konsep desain dengan warna yang tidak sesuai ar
   - Setiap seksi boleh muncul dengan pudar dan geser singkat **satu kali** saat pertama kali terlihat, lalu diam. Tidak ada animasi yang menumpuk atau berulang setiap kali halaman digulir, dan tidak ada efek parallax berat.
   - Pita teks berjalan bergerak pelan dan berhenti saat diarahkan kursor.
   - Tetap menghormati reduce motion.
-- Tipografi, jarak, radius, dan animasi landing page mengikuti video. Hanya warna (biru diganti hijau tua dan hijau limau) serta isinya yang diganti.
+- Tipografi, jarak, radius, dan animasi landing page mengikuti video. Hanya warna (biru diganti pinus) serta isinya yang diganti.
 
 ## Yang belum ada referensinya
 
@@ -161,7 +165,7 @@ Semua pasangan teks dan latar lolos WCAG AA (paling rendah 4,68:1).
 
 App, ukuran tetap: `caption` 13/18, `small` 14/20, `body` 16/24, `title` 18/26 (600), `heading` 24/32 (600), `stat` 32/36 (Outfit 600).
 
-Landing, mengecil di HP: `eyebrow` 16/24, `lead` 18/30, `card-title` 20/28 (600), `h2` 32 sampai 48 px (tinggi baris 1,2, 600), `h1` 40 sampai 60 px (tinggi baris 1,15, 600), `marquee` 22 sampai 28 px (600).
+Landing, mengecil di HP: `lead` 18/30, `card-title` 20/28 (600), `h2` 32 sampai 48 px (tinggi baris 1,2, 600), `h1` 40 sampai 60 px (tinggi baris 1,15, 600), `marquee` 22 sampai 28 px (600). Judul pembuka dan panel halaman Masuk memakai token `text-hero` (36 sampai 56 px).
 
 ### Jarak, radius, bayangan
 
@@ -183,14 +187,18 @@ Easing: masuk `cubic-bezier(0.16, 1, 0.3, 1)`, keluar `cubic-bezier(0.7, 0, 0.84
 | Bottom sheet di HP | Naik dari bawah, masuk 280 ms, keluar 200 ms, latar gelap pudar 200 ms |
 | Notifikasi | Naik 12 px dan pudar 240 ms, keluar 160 ms, tutup sendiri setelah 5 detik |
 | Baris baru di Riwayat Stok | Latar `green-100` memudar selama 1800 ms |
+| Peragaan sinkron (Masuk, landing) | Pesanan di satu toko, aliran garis ke UIST lalu ke toko lain (700 ms per garis), satu pesanan sekitar 4 detik, berulang. Ada tombol jeda, dan diam saat reduce motion |
 | Angka stok berubah | `@number-flow/react`, digit berputar 900 ms dengan kurva pegas bawaannya. Warna angka berkedip hijau atau merah dan selisihnya melayang 3,2 detik |
 | Pesanan baru | Notifikasi di halaman mana pun dengan cincin warna tokonya, tutup setelah 5 detik |
 | Grafik garis | Tergambar 1100 ms, perubahan angka digerakkan 900 ms, titik hari ini berdenyut dua kali |
 | Pie chart | Irisan yang diarahkan terangkat 8 px dan yang lain meredup, 300 ms |
 | Landing: hover tombol | Warna bergeser dan naik 1 px, 150 ms |
-| Landing: hover kartu fitur | Naik 4 px, bayangan menebal, garis bawah limau 3 px, 200 ms |
-| Landing: hover galeri | Gambar membesar 2% di dalam bingkai, tombol panah limau, 300 ms |
-| Landing: pita berjalan | Pita limau, satu putaran 40 detik, berhenti saat diarahkan kursor |
+| Landing: pembuka | Foto latar mengendap dari 108% (1,8 detik), teks naik sambil pudar 700 ms, sekali saat dibuka |
+| Landing: kolase | Penanda sinkron di tengah berputar pelan (6 detik per putaran) |
+| Landing: cara kerja | Garis penghubung memanjang 1 detik saat seksi muncul |
+| Landing: hover kartu fitur | Naik 4 px, bayangan menebal, garis bawah pinus 3 px, 200 ms |
+| Landing: hover galeri | Gambar membesar 2% di dalam bingkai, tombol panah pinus, 300 ms |
+| Landing: pita berjalan | Pita pinus (`green-700`) berteks putih, satu putaran 40 detik, berhenti saat diarahkan kursor |
 | Landing: FAQ | Buka-tutup 240 ms, item terbuka berlatar hijau tua |
 | Landing: seksi muncul | Pudar dan geser naik 16 px, 500 ms, easing masuk. Hanya sekali saat pertama terlihat, tidak berulang saat digulir naik-turun, tanpa animasi bertingkat per elemen. Video tidak punya animasi ini, ditambahkan atas keputusan pemilik proyek |
 

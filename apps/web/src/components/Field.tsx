@@ -1,10 +1,11 @@
-import { ChevronDown, type LucideIcon } from 'lucide-react';
+import { ChevronDown, Eye, EyeOff, type LucideIcon } from 'lucide-react';
 import {
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
   useId,
   useRef,
+  useState,
 } from 'react';
 import { cx } from '../lib/cx';
 import { formatDate } from '../lib/format';
@@ -67,9 +68,13 @@ export function TextField({
   hideLabel,
   icon: Icon,
   className,
+  type,
   ...rest
 }: TextFieldProps) {
   const id = useId();
+  // Kolom password punya tombol mata untuk memeriksa ketikan.
+  const [revealed, setRevealed] = useState(false);
+  const isPassword = type === 'password';
   return (
     <FieldShell id={id} label={label} hint={hint} error={error} hideLabel={hideLabel}>
       <div className="relative">
@@ -82,16 +87,29 @@ export function TextField({
         )}
         <input
           id={id}
+          type={isPassword && revealed ? 'text' : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? `${id}-message` : undefined}
           className={cx(
             controlClasses,
-            Icon ? 'pr-3.5 pl-10' : 'px-3.5',
+            Icon ? 'pl-10' : 'pl-3.5',
+            isPassword ? 'pr-12' : 'pr-3.5',
             error ? 'border-danger' : 'border-line-strong',
             className,
           )}
           {...rest}
         />
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setRevealed((value) => !value)}
+            aria-label={revealed ? 'Sembunyikan password' : 'Tampilkan password'}
+            title={revealed ? 'Sembunyikan password' : 'Tampilkan password'}
+            className="absolute top-1/2 right-0.5 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-sm text-ink-500 transition-colors duration-150 hover:text-ink-900"
+          >
+            {revealed ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+          </button>
+        )}
       </div>
     </FieldShell>
   );

@@ -1,3 +1,4 @@
+import { PLANS } from '@uist/shared';
 import { z } from 'zod';
 import { authAdmin as callAuthAdmin } from './auth-admin';
 import { createDb } from './client';
@@ -20,58 +21,6 @@ const seedEnvSchema = z.object({
   // Hanya dipakai simulator untuk menyusun alamat callback izin toko.
   WEB_ORIGIN: z.url().default('http://localhost:5173'),
 });
-
-// Nilai paket dari docs/01-product.md. null berarti tak terbatas atau penuh.
-const planSeeds = [
-  {
-    code: 'free',
-    name: 'Gratis',
-    priceMonthly: 0,
-    maxLinkedProducts: 10,
-    maxConnections: 2,
-    historyDays: 7,
-    canImportAll: false,
-    hasEmailNotification: false,
-    hasWhatsappNotification: false,
-    hasSalesReport: false,
-  },
-  {
-    code: 'starter',
-    name: 'Starter',
-    priceMonthly: 49_000,
-    maxLinkedProducts: 50,
-    maxConnections: 2,
-    historyDays: 30,
-    canImportAll: false,
-    hasEmailNotification: true,
-    hasWhatsappNotification: false,
-    hasSalesReport: false,
-  },
-  {
-    code: 'basic',
-    name: 'Basic',
-    priceMonthly: 79_000,
-    maxLinkedProducts: 150,
-    maxConnections: 3,
-    historyDays: null,
-    canImportAll: false,
-    hasEmailNotification: true,
-    hasWhatsappNotification: false,
-    hasSalesReport: false,
-  },
-  {
-    code: 'pro',
-    name: 'Pro',
-    priceMonthly: 149_000,
-    maxLinkedProducts: null,
-    maxConnections: null,
-    historyDays: null,
-    canImportAll: true,
-    hasEmailNotification: true,
-    hasWhatsappNotification: true,
-    hasSalesReport: true,
-  },
-] satisfies (typeof plans.$inferInsert)[];
 
 type SeedEnv = z.infer<typeof seedEnvSchema>;
 
@@ -121,10 +70,10 @@ async function main() {
   const { db, close } = createDb(env.DATABASE_URL);
 
   try {
-    for (const plan of planSeeds) {
+    for (const plan of PLANS) {
       await db.insert(plans).values(plan).onConflictDoUpdate({ target: plans.code, set: plan });
     }
-    console.log(`Paket: ${planSeeds.length} paket siap.`);
+    console.log(`Paket: ${PLANS.length} paket siap.`);
 
     const freePlan = await db.query.plans.findFirst({ where: (p, { eq }) => eq(p.code, 'free') });
     if (!freePlan) {

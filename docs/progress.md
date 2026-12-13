@@ -171,6 +171,45 @@ Pengecekan: `pnpm lint`, `pnpm typecheck`, 61 test (4 baru di `images.service.te
 - `GET /uploads/:id` publik dengan ID acak (tag `<img>` tidak bisa mengirim token).
 - `Sheet` tidak lagi memfokuskan input file tersembunyi.
 
+## Halaman Masuk dan landing page (menunggu dicek pemilik proyek)
+
+Permintaan pemilik proyek: halaman Masuk terasa membosankan, lalu landing page. Persiapan demo dan PWA menunggu sesudahnya.
+
+- **Halaman Masuk:** panel peragaan sinkron (`components/SyncDemo.tsx`, data contoh di `sync-demo-frames.ts`), kartu form, tombol tampilkan password, dan tautan "Kembali ke beranda".
+- **Landing page di `/`** (`features/landing/`), urutan seksi di docs/08. Dimuat terpisah (`lazy` di `router.tsx`).
+- Daftar paket dipindah ke `PLANS` di `packages/shared`, dipakai seed dan landing. Teks fitur paket di `lib/plans.ts`, dipakai landing dan halaman Paket.
+- Foto Unsplash di `public/landing/` (sumber di `docs/references/foto-landing.md`).
+- **Belum:** `public/landing/app-*.webp` masih gambar penanda "Tangkapan layar menyusul". Ganti dengan tangkapan layar akun demo sebelum commit.
+
+Keputusan kecil:
+- **Warna landing memakai palet pinus**, limau hanya di logo, dan tanpa label `//` di atas judul seksi.
+- **Peragaan berjalan sendiri di browser** tanpa memanggil API. Tombol jeda hanya ikon, dan diam kalau reduce motion aktif.
+- **Teks "Proyek PKM-K" dihapus** dari halaman Masuk dan tidak dipakai di landing (permintaan pemilik proyek).
+- **Seksi tim dipakai lagi.** Foto tim tidak masuk git (`Meet Our Team/` dan `apps/web/public/team/` di `.gitignore`), jadi build dari GitHub menampilkan inisial.
+- **FAQ terus terang** bahwa Shopee dan Tokopedia masih simulasi.
+
+## Revisi landing page (direncanakan, belum dikerjakan)
+
+Masukan pemilik proyek (13 Des 2026) atas versi pertama: animasi terlalu sedikit, warna membosankan (banyak latar putih polos), isi terlalu singkat dibanding landing page lain, ada ruang kosong di seksi fitur, tim perlu jabatan, dan kalimat "tampilannya menyesuaikan layar" jelek. Kerjakan ini lebih dulu daripada rencana di bawahnya.
+
+1. **Warna.** Tidak ada lagi seksi berlatar putih polos: selang-seling pinus tua, teal cerah bergradasi, mint, dan krem hangat, dengan aksen koral dan kuning hangat. Limau tetap hanya di logo (dulu ditolak) kecuali diminta. Pemisah antarseksi melengkung atau miring. Cek kontras teks.
+2. **Animasi jauh lebih banyak.** Judul pembuka muncul per kata, notifikasi "Pesanan baru" melayang di sekitar peragaan, cahaya latar bergerak, bar progres gulir, kartu muncul bertahap, angka berhitung naik, pita teks dua baris miring berlawanan arah, garis "Cara kerja" terisi mengikuti gulir, hover lebih hidup (miring, zoom, kilau). Hanya `transform` dan `opacity`, dan tetap hormati reduce motion. Ganti aturan "animasi tipis, tanpa bertingkat" di docs/07. Mulai dengan CSS dan IntersectionObserver; kalau butuh library (usulan: `motion`), tanya dulu.
+3. **Seksi fitur.** Ruang kosong di kanan judul diisi satu paragraf dan tombol "Coba gratis". Empat kartu rata diganti susunan bento: satu kartu besar berisi animasi sinkron, kartu lain berisi mini tampilan bergerak (angka stok berubah, baris riwayat masuk, tombol "Coba lagi").
+4. **Seksi baru (tanpa data karangan):**
+   - "Coba sendiri": tombol Pesan di Shopee, Pesan di Tokopedia, dan Restok; stok berubah di browser.
+   - "Sebelum dan sesudah UIST": cerita oversell tiga langkah.
+   - "Di balik layar": pesanan, webhook, stok UIST, toko lain, termasuk webhook ganda hanya dihitung sekali.
+   - "Untuk siapa": toko fashion, kopi dan minuman, kemasan dan kerajinan, memakai foto produk yang sudah ada.
+   - Tabel perbandingan paket.
+   - "Segera hadir": notifikasi, impor katalog, laporan penjualan, pembayaran, adapter asli, ditandai belum tersedia.
+   - FAQ ditambah. Testimoni hanya kalau ada hasil wawancara asli dengan izin.
+5. **Tim dengan jabatan** (usulan kata, menunggu selera pemilik proyek). Ibrahim di tengah, tiap kartu punya chip keahlian.
+   - Ibrahim: **Lead Developer & System Architect** (Pengembangan Sistem & Infrastruktur). "Yang membangun UIST dari nol: database, API, mesin sinkron stok, sampai tampilannya." Chip: TypeScript, React, Hono, PostgreSQL.
+   - Naila: **Product & Design Lead** (Riset Produk, Desain UI/UX & Pemasaran). "Suara penjual di dalam tim: meriset kebutuhan, merancang pengalaman, dan memperkenalkan UIST." Chip: Riset, UI/UX, Pemasaran.
+   - Reihan: **Quality & Operations Lead** (Quality Control Alur, Dokumentasi/Katalog & Keuangan). "Penjaga alur: menguji setiap langkah, merapikan katalog dan dokumentasi, serta mengatur keuangan." Chip: QA, Dokumentasi, Keuangan.
+6. **Ganti teks.** Kartu "Nyaman di HP" menjadi "Selalu di genggaman": "Cek stok kapan saja, dari HP saat packing atau dari laptop di rumah." Jawaban FAQ: "Bisa. Pantau dan atur stok dari HP kapan saja, tanpa perlu instal aplikasi."
+7. Sesudahnya: tangkapan layar asli untuk galeri, cek lebar 1440, 768, 375 px dan reduce motion, lalu perbarui docs/07 dan docs/08.
+
 ## Rencana fase berikutnya (menunggu persetujuan)
 
 Urutan yang disarankan, satu baris per sesi:
@@ -179,9 +218,9 @@ Urutan yang disarankan, satu baris per sesi:
    - Tombol "Batalkan pesanan" di halaman pembeli, supaya pengembalian stok saat pesanan batal bisa diperagakan.
    - Saklar "gagalkan pengiriman berikutnya" di halaman pembeli (khusus simulator), supaya gagal sinkron dan "Coba lagi" bisa diperagakan.
    - Tombol "kirim ulang webhook yang sama" untuk membuktikan stok tidak berkurang dua kali.
-   - PWA: `vite-plugin-pwa`, ikon dari logo, cache kerangka app, lalu coba pasang di laptop dan HP. Sekaligus pecah file `App` (505 KB).
+   - PWA: `vite-plugin-pwa`, ikon dari logo, cache kerangka app, lalu coba pasang di laptop dan HP. 
    - Catatan urutan rekaman demo.
-2. **Landing page (sisa Fase 7).** Sesi sendiri, mengikuti `docs/08` dan video referensi. Putuskan dulu label `//`.
+2. ~~Landing page~~ selesai, lihat bagian di atas.
 3. **Rilis (Fase 9).** Repo GitHub dan push, pilih hosting (API butuh proses yang terus menyala), Site URL dan Redirect URLs Supabase, README portofolio dengan tangkapan layar.
 
 ## Keputusan kecil selama Fase 6
@@ -288,23 +327,18 @@ Belum tercatat di dokumen lain.
 
 ## Belum diputuskan
 
-- **Label `//` di atas judul seksi landing page.** Video referensi memakainya, tapi skill impeccable melarang label di atas judul (eyebrow). Diputuskan saat landing page dibangun di Fase 7.
 - **Penyedia hosting backend dan frontend.** Backend harus proses yang terus menyala.
 - **Format notifikasi WhatsApp.** Setelah prototype.
 
 ## Catatan untuk sesi berikutnya
 
-- **Status di akhir sesi ini (13 Des 2026):** 7a, jalur demo, 7c, 7d, rombak UI, grafik dan animasi Dasbor, foto produk, dan unggah foto selesai dan di-commit. Alur demo utama sudah jalan. Fase 7 belum selesai (PWA dan landing page), jadi belum ada baris Fase 7 di tabel atas. Belum ada yang di-push.
+- **Status di akhir sesi ini (13 Des 2026):** 7a, jalur demo, 7c, 7d, rombak UI, grafik dan animasi Dasbor, foto produk, dan unggah foto selesai dan di-commit. Alur demo utama sudah jalan. Fase 7 belum selesai (PWA dan landing page), jadi belum ada baris Fase 7 di tabel atas. Belum ada yang di-push. Halaman Masuk dan landing page dibuat sesudahnya (lihat bagiannya di atas).
 - **Belum bisa diperagakan:** gagal sinkron dan "Coba lagi" (simulator tidak pernah gagal), dan pembatalan pesanan (belum ada tombolnya). Keduanya ada di rencana nomor 1.
 - **Migration terakhir `0003_faithful_queen_noir`** sudah diterapkan ke Supabase.
 - **Lanjutkan dengan "Rencana fase berikutnya" di atas** setelah disetujui.
-  - Alamat `/` masih diarahkan ke `/dasbor`. Ganti dengan landing page di `router.tsx`.
-  - Build web memberi peringatan: file `App` sekitar 505 KB (batas Vite 500 KB). Pertimbangkan memecahnya dengan `import()` saat memasang PWA.
-  - Putuskan label `//` di atas judul seksi landing page (lihat "Belum diputuskan").
   - Sebelum merekam: bahas bagian "Dibahas sebelum merekam demo" di atas, lalu jalankan `pnpm db:seed`.
   - Pengaturan Supabase yang masih perlu diubah pemilik proyek: Site URL ke `http://localhost:5173` dan Redirect URLs `http://localhost:5173/**` (untuk email Daftar dan Lupa password).
   - Pakai komponen di `apps/web/src/components` dan token di `apps/web/src/styles/tokens.css`.
-  - Landing page mengikuti urutan seksi di `docs/08-screens.md` dan aturan animasi di docs/07, termasuk seksi muncul sekali 500 ms.
   - Di awal sesi desain, baca `docs/09-product-context.md` dan `docs/references/` karena skill impeccable tidak menemukannya sendiri.
   - Detector impeccable dijalankan lewat `scripts/impeccable detect <folder>` di folder skill impeccable. Untuk file `.tsx` hanya aturan regex yang berjalan.
 - **Pegangan untuk Fase 7:** layar tautkan produk wajib memberi tahu bahwa stok di marketplace akan diganti stok UIST (dicatat di docs/06).

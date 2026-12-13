@@ -33,3 +33,8 @@ desktop.ini
 
 # Referensi desain milik orang lain, hanya untuk dipakai lokal
 docs/references/Referensi UI/
+
+# Foto anggota tim: dipakai di komputer lokal, tidak boleh masuk git
+Meet Our Team/
+apps/web/public/team/
+

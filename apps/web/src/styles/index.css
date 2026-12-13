@@ -9,6 +9,18 @@
 /* Varian Tailwind untuk gaya yang hanya berlaku saat reduce motion mati.
    Contoh: motion-ok:active:scale-[0.97]. */
 @custom-variant motion-ok (@media (prefers-reduced-motion: no-preference));
+/* Layar rendah (laptop kecil): jarak dirapatkan supaya panel tidak terpotong. */
+@custom-variant short (@media (max-height: 760px));
+
+/* Latar pinus tua bergaris tipis seperti halaman buku stok, dengan cahaya
+   lembut di sudut kanan atas. Dipakai di panel halaman Masuk dan bagian
+   gelap landing page. */
+@utility bg-ledger {
+  background-color: var(--color-green-900);
+  background-image:
+    radial-gradient(90% 60% at 100% 0%, rgb(15 110 104 / 0.6), transparent 70%),
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgb(159 208 202 / 0.07) 31px 32px);
+}
 
 @layer base {
   html {
@@ -30,6 +42,13 @@
       fixed;
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+  }
+
+  /* Tautan ke seksi di landing page menggulir halus, kecuali reduce motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has([data-landing]) {
+      scroll-behavior: smooth;
+    }
   }
 
   /* Bagian browser yang tidak kita gambar tetap mengikuti palet. */

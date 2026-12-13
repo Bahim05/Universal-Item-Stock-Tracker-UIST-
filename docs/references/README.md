@@ -8,6 +8,8 @@ Hasil mempelajari referensi di [docs/07-design-references.md](../07-design-refer
 | [gambar-referensi-ui.md](gambar-referensi-ui.md) | Pola dari setiap gambar di folder `Referensi UI/` |
 | [situs-komponen.md](situs-komponen.md) | NumberFlow, GitHub Actions, dan Linear Integrations, hanya untuk komponennya |
 | [font-angka.md](font-angka.md) | Kenapa Poppins butuh font pendamping untuk angka stok |
+| [foto-produk.md](foto-produk.md) | Sumber dan lisensi foto produk contoh |
+| [foto-landing.md](foto-landing.md) | Sumber dan lisensi foto landing page, serta aturan foto tim |
 | `screenshots/` | Tangkapan layar situs referensi dan perbandingan font |
 
 ## Sumber gaya (keputusan Fase 6)

@@ -3,25 +3,26 @@
 Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "barang").
 
 ## Tanpa login
-1. **Landing Page** (`/`), layar publik pertama. Arahan lengkap di bagian "Landing page" di [07-design-references.md](07-design-references.md). Dibangun di Fase 7.
+1. **Landing Page** (`/`), layar publik pertama. Arahan lengkap di bagian "Landing page" di [07-design-references.md](07-design-references.md). Kodenya di `apps/web/src/features/landing/`, satu file per seksi.
    Urutan seksi mengikuti video `LandingPage.mp4`:
-   1. Header: logo, tautan ke seksi (Fitur, Cara kerja, Paket, FAQ), tombol "Masuk" dan "Coba gratis".
-   2. Pembuka berlatar hijau tua: judul besar soal stok yang sama di semua marketplace, satu kalimat penjelasan, tombol "Coba gratis" dan "Lihat cara kerja", tangkapan layar app UIST.
-   3. Pita teks berjalan berisi nama fitur dan marketplace, misalnya "Sinkron stok, Shopee, Tokopedia, Riwayat stok".
-   4. Masalah (pengganti seksi "About"): stok yang diperbarui manual menyebabkan oversell, pembatalan, dan penalti dari marketplace. Di samping teks ada kolase tangkapan layar app. Angka di bawahnya hanya fakta produk, misalnya "2 marketplace", "4 paket", "mulai Rp0".
-   5. Fitur utama (pengganti seksi "Services") dalam kartu: sinkronisasi stok otomatis, stok masuk dan keluar, riwayat stok, status sinkron dengan tombol coba lagi.
-   6. Cara kerja dalam langkah bernomor: daftar, hubungkan toko, tautkan produk, stok tersinkron saat pesanan masuk.
-   7. Kenapa UIST (pengganti seksi "Why choose us", latar hijau tua): fokus pada satu pekerjaan, tampilan sederhana untuk seller mikro, harga terjangkau, bisa dipakai di HP. Tanpa klaim yang belum terbukti.
-   8. Galeri tangkapan layar app (pengganti "Featured works"): Dasbor, Produk, Riwayat Stok, Marketplace.
-   9. Empat kartu paket (Gratis, Starter, Basic, Pro) sesuai [01-product.md](01-product.md). Paket unggulan memakai kartu gelap dengan tombol limau.
-   10. FAQ dalam bentuk daftar yang bisa dibuka-tutup, dengan kartu "Coba gratis" di sampingnya.
-   11. Penutup berlatar hijau tua dengan tombol "Coba gratis", lalu footer (navigasi, kontak tim, keterangan proyek PKM-K).
+   1. Header: logo, tautan ke seksi (Fitur, Cara kerja, Paket, Tim, FAQ), tombol "Masuk" dan "Coba gratis". Kalau sudah login, tombolnya "Buka Dasbor".
+   2. Pembuka: foto gudang stok yang diredupkan pinus, judul "Stok sama di semua marketplace.", tombol "Coba gratis" dan "Lihat cara kerja", dan peragaan sinkron stok.
+   3. Pita teks berjalan berisi nama fitur dan marketplace (diulang setelah "Cara kerja").
+   4. Masalah: kolase tiga foto dan penjelasan oversell. Angka di bawahnya hanya fakta produk: 2 marketplace, 4 paket, mulai Rp0.
+   5. Fitur utama dalam empat kartu: sinkron otomatis, stok masuk dan keluar, riwayat stok, status sinkron.
+   6. Cara kerja dalam empat langkah: daftar, hubungkan toko, tautkan produk, stok tersinkron.
+   7. Kenapa UIST (latar hijau tua): fokus satu pekerjaan, sederhana, harga terjangkau, nyaman di HP.
+   8. Galeri tangkapan layar asli akun demo: Dasbor, Produk, Riwayat Stok, Marketplace. Diklik untuk diperbesar.
+   9. Empat kartu paket dari `PLANS` di `packages/shared`. Starter disorot kartu gelap. Fitur yang belum dibuat diberi tanda "menyusul".
+   10. Tim: tiga anggota dengan foto (inisial kalau foto tidak ada).
+   11. FAQ buka-tutup, termasuk penjelasan bahwa Shopee dan Tokopedia masih simulasi, dengan kartu "Coba gratis" di sampingnya.
+   12. Penutup berfoto dengan tombol "Coba gratis", lalu footer (halaman, akun, nama tim, catatan simulasi).
 
-   Seksi di video yang dihapus: penghargaan, formulir kontak, testimoni, tim, pita angka statistik ("150+", "2000+"), blog, dan langganan newsletter. Blog dan newsletter dihapus karena belum ada isinya.
+   Seksi di video yang tidak dipakai: penghargaan, formulir kontak, testimoni, pita angka statistik ("150+", "2000+"), blog, dan newsletter.
 
-   - Tanpa testimoni, jumlah pengguna, atau statistik karangan. Angka hanya fakta produk, seperti jumlah paket dan marketplace yang didukung
+   - Tanpa testimoni, jumlah pengguna, atau statistik karangan. Angka hanya fakta produk
    - Di HP: satu kolom, elemen ditumpuk, tombol selebar layar, tautan header pindah ke menu
-2. **Masuk** (`/masuk`)
+2. **Masuk** (`/masuk`), dengan tautan "Kembali ke beranda". Desktop: panel kiri berjudul "Stok sama di semua marketplace." dengan peragaan sinkron stok, form di kartu kanan. Di HP panel menjadi pita pendek. Layout yang sama dipakai Daftar, Lupa password, dan Atur password baru
 3. **Daftar** (`/daftar`). Kalau Supabase meminta konfirmasi email, tampil pesan "Cek email kamu"
 4. **Lupa password** (`/lupa-password`). Pesan setelah kirim sama untuk email terdaftar maupun tidak
 5. **Atur password baru** (`/atur-password`), tujuan tautan di email lupa password
