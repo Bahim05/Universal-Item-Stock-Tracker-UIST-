@@ -8,7 +8,12 @@ const envSchema = z.object({
   VITE_SUPABASE_PUBLISHABLE_KEY: z
     .string('VITE_SUPABASE_PUBLISHABLE_KEY wajib diisi')
     .min(1, 'VITE_SUPABASE_PUBLISHABLE_KEY wajib diisi'),
-  VITE_API_URL: z.url('VITE_API_URL harus berupa alamat URL').default('http://localhost:3000'),
+  // Path API selalu diawali "/", jadi "/" di ujung alamat dibuang supaya
+  // hasil gabungannya tidak menjadi "//api".
+  VITE_API_URL: z
+    .url('VITE_API_URL harus berupa alamat URL')
+    .default('http://localhost:3000')
+    .transform((value) => new URL(value).origin),
 });
 
 export type Env = z.infer<typeof envSchema>;

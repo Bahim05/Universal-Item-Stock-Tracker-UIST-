@@ -5,7 +5,9 @@ import { z } from 'zod';
 // bukan gagal diam-diam saat fitur tertentu dipakai.
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
-  WEB_ORIGIN: z.url(),
+  // Aturan CORS membandingkan alamat ini persis dengan header Origin dari
+  // browser, yang tidak pernah berakhiran "/".
+  WEB_ORIGIN: z.url().transform((value) => new URL(value).origin),
   // Hanya ambil bagian dasar alamat. Dashboard Supabase kadang menampilkan
   // alamat Data API yang berakhiran /rest/v1/, dan path itu tidak dipakai di sini.
   SUPABASE_URL: z.url().transform((value) => new URL(value).origin),

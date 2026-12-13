@@ -18,6 +18,11 @@ describe('parseEnv', () => {
     expect(env.SUPABASE_URL).toBe('https://contoh.supabase.co');
   });
 
+  it('membuang "/" di ujung WEB_ORIGIN supaya cocok dengan header Origin', () => {
+    const env = parseEnv({ ...validEnv, WEB_ORIGIN: 'https://uist.vercel.app/' });
+    expect(env.WEB_ORIGIN).toBe('https://uist.vercel.app');
+  });
+
   it('menolak env yang kosong dengan pesan yang menyebut nama variabel', () => {
     expect(() => parseEnv({})).toThrow(/SUPABASE_URL/);
   });

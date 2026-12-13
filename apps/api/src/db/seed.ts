@@ -19,7 +19,10 @@ const seedEnvSchema = z.object({
   DEMO_USER_EMAIL: z.email(),
   DEMO_USER_PASSWORD: z.string().min(8),
   // Hanya dipakai simulator untuk menyusun alamat callback izin toko.
-  WEB_ORIGIN: z.url().default('http://localhost:5173'),
+  WEB_ORIGIN: z
+    .url()
+    .default('http://localhost:5173')
+    .transform((value) => new URL(value).origin),
 });
 
 type SeedEnv = z.infer<typeof seedEnvSchema>;

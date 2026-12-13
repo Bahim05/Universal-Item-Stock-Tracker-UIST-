@@ -214,6 +214,19 @@ Keputusan kecil:
 - **"Coba sendiri" mulai dari stok 5** supaya keadaan habis cepat terlihat, dan tombolnya terkunci selama satu rangkaian sinkron berjalan.
 - **Testimoni tidak dibuat** karena belum ada hasil wawancara asli.
 
+## Persiapan deploy (13 Des 2026)
+
+Web ke Vercel, API ke Render Free (Singapura), database project Supabase yang sama. Langkah dan environment variable ada di README bagian Deploy. Deploy-nya sendiri dilakukan pemilik proyek di dashboard dan belum dicoba.
+
+Pengecekan: `pnpm build`, `pnpm typecheck`, `pnpm lint`, dan 62 test (1 baru di `env.test.ts`) lolos. Web di-build dari clone bersih, dan API dijalankan dengan `start` setelah install mode produksi, lalu `/health` menjawab.
+
+Keputusan kecil:
+- **`tsx` pindah ke `dependencies`**, karena install mode produksi melewati devDependencies.
+- **`engines.node` menjadi `24.x`**, supaya hosting tidak memilih versi mayor yang lebih baru.
+- **`WEB_ORIGIN` dan `VITE_API_URL` dipangkas menjadi origin**, supaya "/" di ujung tidak merusak CORS atau alamat API.
+- **API tidak menulis file ke disk.** Foto unggahan ada di database, jadi disk Render Free yang hilang tidak berpengaruh.
+- **Daftar dan Lupa password belum jalan untuk umum** (email bawaan Supabase hanya ke anggota tim). Butuh SMTP sendiri.
+
 ## Rencana fase berikutnya (menunggu persetujuan)
 
 Urutan yang disarankan, satu baris per sesi:
@@ -331,7 +344,6 @@ Belum tercatat di dokumen lain.
 
 ## Belum diputuskan
 
-- **Penyedia hosting backend dan frontend.** Backend harus proses yang terus menyala.
 - **Format notifikasi WhatsApp.** Setelah prototype.
 
 ## Catatan untuk sesi berikutnya
@@ -356,7 +368,7 @@ Belum tercatat di dokumen lain.
 - **`pnpm test` butuh internet dan `apps/api/.env`.** Kalau `.env` tidak ada, test inventory dilewati.
 - **`apps/api/.env` sudah terisi dan bekerja.** Isinya: `DATABASE_URL` lewat session pooler (`aws-1-ap-southeast-1`, port 5432), `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, dan `DEMO_USER_*`.
 - **`apps/web/.env` sudah dibuat dan bekerja** (URL Supabase, publishable key, `VITE_API_URL`).
-- **Belum ada remote GitHub dan belum pernah push.**
+- **Repo sudah di GitHub** (remote `origin`).
 
 ### Revisi ketiga landing page
 

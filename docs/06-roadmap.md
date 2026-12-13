@@ -25,6 +25,7 @@ UIST adalah prototype untuk demo tugas dan portofolio. Yang terlihat saat demo d
 - Perubahan stok memakai `SELECT ... FOR UPDATE` atau `UPDATE` atomik di dalam transaksi, tanpa kolom `version`.
 - Batas riwayat paket hanya menyembunyikan data di tampilan.
 - API butuh hosting yang prosesnya terus menyala, bukan serverless.
+- Rilis: web di Vercel, API di Render paket Free (Singapura), database tetap project Supabase yang sama dengan development. Paket Free tidur saat sepi, diterima untuk prototype.
 - Backend memverifikasi JWT Supabase secara lokal lewat JWKS dengan fungsi bawaan Hono, dengan cache kunci 10 menit (lihat [03-tech-stack.md](03-tech-stack.md)).
 - Profil dibuat oleh middleware di setiap request yang lolos auth, dengan `INSERT ... ON CONFLICT DO NOTHING`.
 - Test stok memakai database Supabase yang sama, dengan pengguna uji sementara `test+<acak>@uist.test`. Test dilewati kalau `apps/api/.env` tidak ada.
@@ -70,5 +71,4 @@ Ditunda supaya prototype tidak over-engineered. Urutan di bawah tidak mengikat.
 
 ## Belum diputuskan
 
-- Penyedia hosting backend dan frontend
 - Format notifikasi WhatsApp (setelah prototype)

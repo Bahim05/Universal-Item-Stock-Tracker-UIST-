@@ -39,7 +39,7 @@ Folder dibuat saat fase yang membutuhkannya dimulai, bukan sekaligus di awal.
 
 Environment variable dipisah per app. Semua variabel berawalan `VITE_` dimasukkan Vite ke kode yang dikirim ke browser, jadi file `.env` milik web hanya boleh berisi nilai publik. Kunci rahasia hanya ada di `.env` milik api.
 
-`packages/shared` diekspor langsung dari file `.ts` (tanpa langkah build). Vite dan tsx bisa membaca TypeScript langsung. Cara build API untuk production diputuskan saat rilis.
+`packages/shared` diekspor langsung dari file `.ts` (tanpa langkah build). Vite dan tsx bisa membaca TypeScript langsung. API di hosting juga dijalankan dengan tsx, tanpa langkah build (`pnpm --filter @uist/api start`).
 
 ## Lapisan di backend
 
@@ -174,4 +174,6 @@ Keterbatasan yang diterima untuk prototype:
 
 ## Hosting
 
-API butuh hosting dengan proses yang terus menyala (bukan serverless), supaya nanti bisa menjalankan antrean job dan karena koneksi database dipakai terus-menerus. Pilihan penyedia diputuskan di fase rilis.
+API butuh hosting dengan proses yang terus menyala (bukan serverless), supaya nanti bisa menjalankan antrean job dan karena koneksi database dipakai terus-menerus. Web di Vercel, API di Render (lihat bagian Deploy di README).
+
+Render memakai paket Free: prosesnya biasa (bukan serverless), tetapi tidur setelah 15 menit tanpa request dan butuh sekitar 1 menit untuk bangun. Ini diterima untuk prototype karena belum ada antrean job. Begitu antrean job dipasang, API perlu paket yang tidak tidur.

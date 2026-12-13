@@ -14,7 +14,7 @@
 | Animasi angka | @number-flow/react | Digit stok berputar ke angka baru, menghormati reduce motion |
 | Login di browser | @supabase/supabase-js | Klien resmi Supabase Auth: masuk, daftar, lupa password, dan memperbarui token sendiri. Di frontend hanya dipakai untuk Auth, data tetap lewat API Hono |
 | Backend | Node.js + Hono + @hono/node-server | Framework ringan dan eksplisit, dibuat untuk TypeScript. `@hono/node-server` adalah adapter resmi supaya Hono berjalan di Node |
-| Menjalankan TS saat development | tsx (devDependency) | Menjalankan file `.ts` langsung dan restart otomatis saat file berubah. Dipilih daripada fitur TypeScript bawaan Node karena fitur bawaan mewajibkan ekstensi `.ts` di setiap import dan tidak mendukung `enum` |
+| Menjalankan TS | tsx | Menjalankan file `.ts` langsung, di development (restart otomatis saat file berubah) dan di hosting (tanpa langkah build, sehingga masuk `dependencies`). Dipilih daripada fitur TypeScript bawaan Node karena fitur bawaan mewajibkan ekstensi `.ts` di setiap import dan tidak mendukung `enum` |
 | Validasi | Zod | Aturan validasi ditulis sekali di `packages/shared`, dipakai frontend dan backend. Juga dipakai untuk memvalidasi environment variable |
 | Database | PostgreSQL di Supabase | Database relasional untuk data stok yang harus konsisten |
 | Akses database | Drizzle ORM + drizzle-kit (devDependency) | Sintaks mirip SQL. drizzle-kit membuat file SQL migration dari skema TypeScript dan menerapkannya ke database, jadi setiap perubahan skema tercatat di git |
@@ -22,6 +22,8 @@
 | Autentikasi | Supabase Auth | Login di frontend, backend memverifikasi token (JWT) secara lokal dengan fungsi JWKS bawaan Hono, tanpa library tambahan (lihat Catatan Supabase) |
 | Testing | Vitest | Satu tool test untuk frontend dan backend |
 | Lint dan format | Biome | Satu tool untuk lint dan format |
+| Hosting web | Vercel | Menyajikan hasil build Vite, gratis untuk prototype |
+| Hosting API | Render (paket Free, Singapura) | Menjalankan proses Node biasa, bukan serverless. Paket Free tidur setelah 15 menit tanpa request |
 
 Ditunda sampai setelah prototype (lihat [06-roadmap.md](06-roadmap.md)): pg-boss (antrean job), Supabase Realtime, Supabase Storage.
 
