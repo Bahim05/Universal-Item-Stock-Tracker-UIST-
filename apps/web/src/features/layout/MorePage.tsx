@@ -22,7 +22,7 @@ export function MorePage() {
       <ul className="overflow-hidden rounded-lg border border-line bg-paper">
         {links.map((link) => (
           <li key={link.to} className="border-b border-line last:border-b-0">
-            <Link to={link.to} className="flex items-center gap-4 px-4 py-3.5 hover:bg-ivory-50">
+            <Link to={link.to} className="flex items-center gap-4 px-4 py-3.5 hover:bg-mist-50">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
                 <link.icon size={20} aria-hidden />
               </span>

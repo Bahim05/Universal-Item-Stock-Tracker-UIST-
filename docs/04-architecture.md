@@ -63,7 +63,7 @@ Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token S
 | `GET /api/billing` | Paket aktif dan pemakaiannya: `{ plan, usage: { linkedProducts, connections } }`. Batasnya dibaca dari `plan` (null = tak terbatas) |
 | `GET /api/billing/plans` | Semua paket, urut harga |
 | `POST /api/billing/plan` | Ganti paket `{ planCode }` (simulasi, tanpa pembayaran). Upgrade dan downgrade selalu berhasil. Balasannya sama dengan `GET /api/billing` |
-| `GET /api/dashboard` | Ringkasan Dasbor: `totalProducts`, `lowStockCount` (stok <= batas menipis), `failedListings` (listing berstatus `failed` beserta produk dan toko), dan `recentMovements` (8 perubahan terbaru lewat `listAllMovements`, jadi ikut batas `history_days`) |
+| `GET /api/dashboard` | Ringkasan Dasbor: hitungan produk dan yang perlu restok, `failedListings`, 6 aktivitas terbaru, penjualan 7 hari (pesanan hari ini dan kemarin, unit per hari per marketplace, produk terlaris, perkiraan stok habis), dan status tiap toko. Riwayat dibaca lewat service inventory, jadi ikut batas `history_days` |
 | `GET /api/categories`, `POST /api/categories` | Daftar dan tambah kategori |
 | `PATCH /api/categories/:id`, `DELETE /api/categories/:id` | Ubah dan hapus kategori. Produknya tidak ikut terhapus |
 | `GET /api/products?search=&categoryId=` | Daftar produk, cari berdasarkan nama atau SKU. Setiap produk membawa `listings: [{ marketplace, syncStatus }]` untuk kolom "Toko tertaut" |
@@ -94,7 +94,7 @@ Semua route di bawah `/api` wajib membawa header `Authorization: Bearer <token S
 | marketplace | Koneksi toko, listing, pemetaan produk |
 | sync | Webhook masuk, dorong stok ke marketplace, log, coba lagi. `push.service.ts` tidak mengimpor inventory supaya inventory bisa memanggilnya tanpa import melingkar |
 | billing | Paket, pengecekan kuota, upgrade simulasi. Service lain memanggil `assertCanLinkProduct`, `assertCanConnect`, dan `getHistoryDays` |
-| dashboard | Ringkasan Dasbor. Hanya membaca: hitungan produk dan listing gagal dari repository sendiri, aktivitas terbaru dari service inventory |
+| dashboard | Ringkasan Dasbor. Hanya membaca: produk, listing gagal, dan toko dari repository sendiri, riwayat dari service inventory. Perhitungan penjualan ada di `dashboard.summary.ts` (fungsi murni) |
 | demo | Endpoint simulasi pesanan, hanya aktif di demo mode |
 
 ## Adapter marketplace

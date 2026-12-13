@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from '../lib/cx';
+import { TableCard } from './TableCard';
 
 export type Column<T> = {
   key: string;
@@ -15,17 +16,21 @@ type ResponsiveTableProps<T> = {
   rows: T[];
   columns: Column<T>[];
   getKey: (row: T) => string;
-  // Isi satu kartu untuk layar HP (di bawah 768 px).
+  // Isi satu baris untuk layar HP (di bawah 768 px).
   renderCard: (row: T) => ReactNode;
   caption: string;
   empty: ReactNode;
-  // Baris yang baru berubah diberi sorotan limau yang memudar.
+  // Pencarian atau filter yang menyatu dengan tabel dalam satu kartu.
+  toolbar?: ReactNode;
+  // Keterangan di bawah tabel, misalnya jumlah yang ditampilkan.
+  footer?: ReactNode;
+  // Baris yang baru berubah diberi sorotan yang memudar.
   flashKeys?: ReadonlySet<string>;
 };
 
-// Satu data, dua bentuk: tabel di desktop dan daftar kartu di HP. Keduanya
-// ada di halaman, dan CSS memilih mana yang tampil. Ini lebih sederhana
-// daripada membaca lebar layar di JavaScript.
+// Satu data, dua bentuk: tabel di desktop dan daftar di HP. Keduanya ada di
+// halaman, dan CSS memilih mana yang tampil. Ini lebih sederhana daripada
+// membaca lebar layar di JavaScript.
 export function ResponsiveTable<T>({
   rows,
   columns,
@@ -33,26 +38,30 @@ export function ResponsiveTable<T>({
   renderCard,
   caption,
   empty,
+  toolbar,
+  footer,
   flashKeys,
 }: ResponsiveTableProps<T>) {
   if (rows.length === 0) {
-    return <div className="rounded-lg border border-line bg-paper">{empty}</div>;
+    return <TableCard toolbar={toolbar}>{empty}</TableCard>;
   }
 
   return (
-    <>
+    <TableCard toolbar={toolbar} footer={footer}>
       {/* Kalau layar sedang terlalu sempit, tabel digulir ke samping, bukan terpotong. */}
-      <div className="hidden overflow-x-auto rounded-lg border border-line bg-paper md:block">
-        <table className="w-full min-w-[720px] border-collapse text-left">
+      <div className="hidden overflow-x-auto px-4 pt-3 pb-1 md:block md:px-5">
+        {/* border-separate supaya pita judul kolom bisa bersudut bulat. */}
+        <table className="w-full min-w-[680px] border-separate border-spacing-0 text-left">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-line bg-ivory-50">
+            <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
                   scope="col"
                   className={cx(
-                    'h-11 px-4 text-caption font-medium text-ink-500 first:pl-5 last:pr-5',
+                    'h-10 bg-mist-50 px-3 text-caption font-medium whitespace-nowrap text-ink-500',
+                    'first:rounded-l-md first:pl-4 last:rounded-r-md last:pr-4',
                     col.align === 'right' && 'text-right',
                     col.className,
                   )}
@@ -69,7 +78,7 @@ export function ResponsiveTable<T>({
                 <tr
                   key={key}
                   className={cx(
-                    'h-16 border-b border-line transition-colors duration-150 last:border-b-0 hover:bg-ivory-50',
+                    'h-16 transition-colors duration-150 hover:bg-mist-50 [&:last-child>td]:border-b-0',
                     flashKeys?.has(key) && 'animate-row-flash',
                   )}
                 >
@@ -77,7 +86,7 @@ export function ResponsiveTable<T>({
                     <td
                       key={col.key}
                       className={cx(
-                        'px-4 py-3 align-middle text-small first:pl-5 last:pr-5',
+                        'border-b border-line px-3 py-3 align-middle text-small first:pl-4 last:pr-4',
                         col.align === 'right' && 'text-right',
                         col.className,
                       )}
@@ -92,22 +101,16 @@ export function ResponsiveTable<T>({
         </table>
       </div>
 
-      <ul aria-label={caption} className="flex flex-col gap-3 md:hidden">
+      <ul aria-label={caption} className="flex flex-col divide-y divide-line px-4 md:hidden">
         {rows.map((row) => {
           const key = getKey(row);
           return (
-            <li
-              key={key}
-              className={cx(
-                'rounded-xl border border-line bg-paper p-4',
-                flashKeys?.has(key) && 'animate-row-flash',
-              )}
-            >
+            <li key={key} className={cx('py-4', flashKeys?.has(key) && 'animate-row-flash')}>
               {renderCard(row)}
             </li>
           );
         })}
       </ul>
-    </>
+    </TableCard>
   );
 }

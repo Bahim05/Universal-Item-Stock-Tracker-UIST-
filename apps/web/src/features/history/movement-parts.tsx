@@ -67,14 +67,14 @@ export function MovementCard({ movement }: { movement: StockMovementRow }) {
       <span
         className={cx(
           'flex size-10 shrink-0 items-center justify-center rounded-full',
-          movement.delta > 0 ? 'bg-success-soft text-success' : 'bg-ivory-50 text-ink-600',
+          movement.delta > 0 ? 'bg-success-soft text-success' : 'bg-mist-50 text-ink-600',
         )}
       >
         <Icon size={18} aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-body font-medium">{movement.productName}</span>
-        <span className="block truncate text-caption text-ink-500">
+        <span className="line-clamp-2 text-body font-medium">{movement.productName}</span>
+        <span className="block text-caption text-ink-500">
           {STOCK_MOVEMENT_LABELS[movement.reason]} · {sourceOf(movement)} ·{' '}
           {formatWhen(movement.createdAt)}
         </span>

@@ -1,5 +1,5 @@
-import type { Product, ProductListItem } from '@uist/shared';
-import { CircleX, Package, PackageSearch, Pencil, Plus, Search, TriangleAlert } from 'lucide-react';
+import { MARKETPLACE_LABELS, type Product, type ProductListItem } from '@uist/shared';
+import { PackageSearch, Pencil, Plus, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Button, IconButton } from '../../components/Button';
@@ -7,16 +7,17 @@ import { SelectField, TextField } from '../../components/Field';
 import { LoadError } from '../../components/LoadError';
 import { type Column, ResponsiveTable } from '../../components/ResponsiveTable';
 import { Skeleton } from '../../components/Skeleton';
-import { StatCard } from '../../components/StatCard';
-import { stockLevel } from '../../components/StockNumber';
 import { useFlashOnChange } from '../../lib/use-flash-on-change';
 import { useCategories, useProducts } from './api';
 import { CategorySheet } from './CategorySheet';
 import { ProductSheet } from './ProductSheet';
-import { ProductThumb, ShopStatuses, StockCell } from './parts';
+import { ProductThumb, ShopCell, ShopStatuses, StockCell } from './parts';
 
 // Nilai khusus di dropdown filter untuk membuka panel Kelola kategori.
 const MANAGE_CATEGORIES = '__kelola__';
+
+// Satu kolom per marketplace yang dilayani simulator.
+const SHOP_COLUMNS = ['shopee', 'tokopedia'] as const;
 
 export function ProductsPage() {
   const products = useProducts();
@@ -35,7 +36,7 @@ export function ProductsPage() {
     setPanelOpen(true);
   }
 
-  // Tombol limau di menu bawah HP membuka /produk?tambah=1. Panel tambah
+  // Tombol tambah di menu bawah HP membuka /produk?tambah=1. Panel tambah
   // dibuka, lalu parameter itu dihapus dari alamat supaya panel tidak
   // terbuka lagi saat halaman dimuat ulang.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -55,7 +56,7 @@ export function ProductsPage() {
     : '';
 
   // Baris produk yang baru ditambah, diubah, atau stoknya berubah (misalnya
-  // karena pesanan dari marketplace) disorot limau sebentar.
+  // karena pesanan dari marketplace) disorot sebentar.
   const flashRows = useMemo(
     () =>
       products.data?.map(
@@ -84,14 +85,11 @@ export function ProductsPage() {
     );
   }, [list, search, activeCategory]);
 
-  const lowCount = list.filter(
-    (p) => stockLevel(p.stockOnHand, p.lowStockThreshold) !== 'normal',
-  ).length;
-  const failedCount = list.filter((p) => p.listings.some((l) => l.syncStatus === 'failed')).length;
   const linkedCount = list.filter((p) => p.listings.length > 0).length;
 
+  const categoryOf = (id: string | null) => (id ? categoryName.get(id) : undefined);
   const categoryText = (id: string | null) => {
-    const name = id ? categoryName.get(id) : undefined;
+    const name = categoryOf(id);
     return name ? <span>{name}</span> : <span className="text-ink-500">Tanpa kategori</span>;
   };
 
@@ -101,7 +99,7 @@ export function ProductsPage() {
       header: 'Produk',
       cell: (p) => (
         <Link to={`/produk/${p.id}`} className="group flex items-center gap-3">
-          <ProductThumb />
+          <ProductThumb name={p.name} category={categoryOf(p.categoryId)} />
           <span className="min-w-0">
             <span className="block truncate text-body font-medium text-ink-900 group-hover:underline">
               {p.name}
@@ -117,7 +115,11 @@ export function ProductsPage() {
       className: 'hidden lg:table-cell',
       cell: (p) => categoryText(p.categoryId),
     },
-    { key: 'shops', header: 'Toko tertaut', cell: (p) => <ShopStatuses listings={p.listings} /> },
+    ...SHOP_COLUMNS.map((marketplace) => ({
+      key: marketplace,
+      header: MARKETPLACE_LABELS[marketplace],
+      cell: (p: ProductListItem) => <ShopCell listings={p.listings} marketplace={marketplace} />,
+    })),
     {
       key: 'stock',
       header: 'Stok',
@@ -145,7 +147,7 @@ export function ProductsPage() {
             Stok induk semua produk. Angka ini yang dikirim ke setiap toko yang tertaut.
           </p>
         </div>
-        {/* Di HP tombol ini diganti tombol limau di tengah menu bawah. */}
+        {/* Di HP tombol ini diganti tombol tambah di tengah menu bawah. */}
         <div className="hidden md:block">
           <Button icon={Plus} onClick={() => openPanel(null)}>
             Tambah produk
@@ -156,115 +158,86 @@ export function ProductsPage() {
       {products.isError ? (
         <LoadError error={products.error} onRetry={() => products.refetch()} />
       ) : (
-        <>
-          <div className="grid grid-cols-3 gap-2 md:gap-4">
-            <StatCard
-              label="Total produk"
-              value={list.length}
-              hint={`${linkedCount} tertaut ke marketplace`}
-              icon={Package}
-              highlight
-            />
-            <StatCard
-              label="Stok menipis"
-              value={lowCount}
-              hint="Termasuk yang habis atau minus"
-              icon={TriangleAlert}
-              level={lowCount > 0 ? 'low' : 'normal'}
-            />
-            <StatCard
-              label="Gagal sinkron"
-              value={failedCount}
-              hint="Produk dengan toko yang gagal diperbarui"
-              icon={CircleX}
-              level={failedCount > 0 ? 'out' : 'normal'}
-            />
-          </div>
-
-          <section aria-label="Daftar produk" className="flex flex-col gap-4">
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <div className="sm:flex-1">
-                <TextField
-                  label="Cari produk"
-                  hideLabel
-                  type="search"
-                  icon={Search}
-                  placeholder="Cari nama atau SKU"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
-              <div className="sm:w-56">
-                <SelectField
-                  label="Filter kategori"
-                  hideLabel
-                  value={activeCategory}
-                  onChange={(e) => {
-                    // Pilihan terakhir bukan filter, melainkan pintu ke panel
-                    // Kelola kategori. Filter yang aktif tidak berubah.
-                    if (e.target.value === MANAGE_CATEGORIES) {
-                      setManageOpen(true);
-                      return;
-                    }
-                    setCategoryFilter(e.target.value);
-                  }}
-                >
-                  <option value="">Semua kategori</option>
-                  {(categories.data ?? []).map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                  <option value={MANAGE_CATEGORIES}>Kelola kategori…</option>
-                </SelectField>
-              </div>
-            </div>
-
-            {products.isPending ? (
-              <ListSkeleton />
-            ) : (
-              <ResponsiveTable
-                rows={visible}
-                columns={columns}
-                getKey={(p) => p.id}
-                caption="Daftar produk"
-                flashKeys={flashKeys}
-                renderCard={(p) => (
-                  <Link to={`/produk/${p.id}`} className="flex w-full flex-col gap-3">
-                    <span className="flex items-start justify-between gap-3">
-                      <span className="flex min-w-0 items-center gap-3">
-                        <ProductThumb />
-                        <span className="min-w-0">
-                          <span className="block text-body font-medium text-ink-900">{p.name}</span>
-                          <span className="block text-caption text-ink-500">
-                            {p.sku} · {categoryText(p.categoryId)}
-                          </span>
+        <section aria-label="Daftar produk">
+          {products.isPending ? (
+            <ListSkeleton />
+          ) : (
+            <ResponsiveTable
+              rows={visible}
+              columns={columns}
+              getKey={(p) => p.id}
+              caption="Daftar produk"
+              flashKeys={flashKeys}
+              toolbar={
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <div className="sm:flex-1">
+                    <TextField
+                      label="Cari produk"
+                      hideLabel
+                      type="search"
+                      icon={Search}
+                      placeholder="Cari nama atau SKU"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                    />
+                  </div>
+                  <div className="sm:w-56">
+                    <SelectField
+                      label="Filter kategori"
+                      hideLabel
+                      value={activeCategory}
+                      onChange={(e) => {
+                        // Pilihan terakhir bukan filter, melainkan pintu ke
+                        // panel Kelola kategori. Filter aktif tidak berubah.
+                        if (e.target.value === MANAGE_CATEGORIES) {
+                          setManageOpen(true);
+                          return;
+                        }
+                        setCategoryFilter(e.target.value);
+                      }}
+                    >
+                      <option value="">Semua kategori</option>
+                      {(categories.data ?? []).map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                      <option value={MANAGE_CATEGORIES}>Kelola kategori…</option>
+                    </SelectField>
+                  </div>
+                </div>
+              }
+              footer={`Menampilkan ${visible.length} dari ${list.length} produk · ${linkedCount} tertaut ke marketplace`}
+              renderCard={(p) => (
+                <Link to={`/produk/${p.id}`} className="flex w-full flex-col gap-3">
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="flex min-w-0 items-center gap-3">
+                      <ProductThumb name={p.name} category={categoryOf(p.categoryId)} />
+                      <span className="min-w-0">
+                        <span className="block text-body font-medium text-ink-900">{p.name}</span>
+                        <span className="block text-caption text-ink-500">
+                          {p.sku} · {categoryText(p.categoryId)}
                         </span>
                       </span>
-                      <StockCell stock={p.stockOnHand} lowStockThreshold={p.lowStockThreshold} />
                     </span>
-                    <ShopStatuses listings={p.listings} />
-                  </Link>
-                )}
-                empty={
-                  <EmptyState
-                    filtered={hasFilter}
-                    onReset={() => {
-                      setSearch('');
-                      setCategoryFilter('');
-                    }}
-                    onAdd={() => openPanel(null)}
-                  />
-                }
-              />
-            )}
-            {visible.length > 0 && (
-              <p className="text-small text-ink-500">
-                Menampilkan {visible.length} dari {list.length} produk
-              </p>
-            )}
-          </section>
-        </>
+                    <StockCell stock={p.stockOnHand} lowStockThreshold={p.lowStockThreshold} />
+                  </span>
+                  <ShopStatuses listings={p.listings} />
+                </Link>
+              )}
+              empty={
+                <EmptyState
+                  filtered={hasFilter}
+                  onReset={() => {
+                    setSearch('');
+                    setCategoryFilter('');
+                  }}
+                  onAdd={() => openPanel(null)}
+                />
+              }
+            />
+          )}
+        </section>
       )}
 
       <ProductSheet
@@ -285,7 +258,7 @@ export function ProductsPage() {
 
 function ListSkeleton() {
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-line bg-paper p-5">
+    <div className="flex flex-col gap-3 rounded-xl border border-line bg-paper p-5 shadow-card">
       {[0, 1, 2, 3, 4].map((i) => (
         <div key={i} className="flex items-center gap-3">
           <Skeleton className="size-10" />

@@ -22,6 +22,7 @@ import { Button, IconButton } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { LoadError } from '../../components/LoadError';
 import { Skeleton } from '../../components/Skeleton';
+import { StockNumber, stockLevel } from '../../components/StockNumber';
 import { SyncStatusLabel } from '../../components/SyncStatusLabel';
 import { useToast } from '../../components/Toast';
 import { cx } from '../../lib/cx';
@@ -38,7 +39,7 @@ import {
   useUnlinkListing,
 } from './api';
 import { ProductSheet } from './ProductSheet';
-import { ProductThumb, StockCell } from './parts';
+import { ProductThumb } from './parts';
 import { type StockDirection, StockSheet } from './StockSheet';
 
 export function ProductDetailPage() {
@@ -55,6 +56,18 @@ export function ProductDetailPage() {
     );
   }
   return <ProductDetail productId={id} />;
+}
+
+// Kalimat singkat apakah angka ini sudah sampai ke semua toko.
+function shopSummary(listings: ProductListing[] | undefined): string {
+  if (!listings) return '';
+  if (listings.length === 0) return 'Belum tertaut ke toko.';
+  const names = (list: ProductListing[]) =>
+    list.map((l) => MARKETPLACE_LABELS[l.marketplace]).join(' dan ');
+  const failed = listings.filter((l) => l.syncStatus !== 'synced');
+  return failed.length > 0
+    ? `Belum terkirim ke ${names(failed)}.`
+    : `Sama dengan stok di ${names(listings)}.`;
 }
 
 function BackLink() {
@@ -90,6 +103,7 @@ function ProductDetail({ productId }: { productId: string }) {
 
   const category = categories.data?.find((c) => c.id === data.categoryId)?.name;
   const linkedShops = listings.data?.length ?? 0;
+  const level = stockLevel(data.stockOnHand, data.lowStockThreshold);
 
   function openStock(next: StockDirection) {
     setDirection(next);
@@ -114,7 +128,7 @@ function ProductDetail({ productId }: { productId: string }) {
 
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
-          <ProductThumb size="lg" />
+          <ProductThumb name={data.name} category={category} size="lg" />
           <div className="min-w-0">
             <h1 className="text-heading font-semibold">{data.name}</h1>
             <p className="text-small text-ink-500">
@@ -141,24 +155,33 @@ function ProductDetail({ productId }: { productId: string }) {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <section
           aria-labelledby="stock-title"
-          className="flex flex-col gap-5 rounded-lg border border-line bg-paper p-5 shadow-card"
+          className="flex flex-col gap-4 rounded-xl border border-line bg-paper p-5 shadow-card"
         >
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex flex-col gap-1">
-              <h2 id="stock-title" className="text-small font-medium text-ink-600">
-                Stok saat ini
-              </h2>
-              <p className="text-caption text-ink-500">
-                Menipis kalau {formatNumber(data.lowStockThreshold)} atau kurang
-              </p>
-            </div>
-            <StockCell
-              stock={data.stockOnHand}
-              lowStockThreshold={data.lowStockThreshold}
-              className="text-display"
+          <h2 id="stock-title" className="text-small font-medium text-ink-600">
+            Stok saat ini
+          </h2>
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <StockNumber
+              value={data.stockOnHand}
+              level={level}
+              className="text-[4.5rem] leading-none"
             />
+            {level !== 'normal' && (
+              <span
+                className={cx(
+                  'text-body font-medium',
+                  level === 'out' ? 'text-danger' : 'text-warning',
+                )}
+              >
+                {data.stockOnHand < 0 ? 'Minus (oversell)' : level === 'out' ? 'Habis' : 'Menipis'}
+              </span>
+            )}
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <p className="text-small text-ink-500">
+            {shopSummary(listings.data)} Menipis kalau {formatNumber(data.lowStockThreshold)} atau
+            kurang.
+          </p>
+          <div className="mt-1 grid gap-3 sm:grid-cols-2">
             <Button icon={ArrowDownToLine} onClick={() => openStock('in')}>
               Stok masuk
             </Button>
@@ -227,7 +250,7 @@ function ListingsSection({ listings, onLink }: { listings: ListingsQuery; onLink
   return (
     <section
       aria-labelledby="listings-title"
-      className="flex flex-col gap-4 rounded-lg border border-line bg-paper p-5 shadow-card"
+      className="flex flex-col gap-4 rounded-xl border border-line bg-paper p-5 shadow-card"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 id="listings-title" className="text-title font-semibold">
@@ -309,12 +332,17 @@ function ListingRow({ listing, onUnlink }: { listing: ProductListing; onUnlink: 
             variant="dark"
             icon={RotateCw}
             loading={retry.isPending}
+            aria-label={`Coba lagi kirim stok ke ${MARKETPLACE_LABELS[listing.marketplace]}`}
             onClick={handleRetry}
           >
             Coba lagi
           </Button>
         )}
-        <IconButton icon={Unlink} label={`Lepas tautan ${listing.shopName}`} onClick={onUnlink} />
+        <IconButton
+          icon={Unlink}
+          label={`Lepas tautan ${MARKETPLACE_LABELS[listing.marketplace]}`}
+          onClick={onUnlink}
+        />
       </div>
     </li>
   );
@@ -335,8 +363,11 @@ function MovementsSection({
   );
 
   return (
-    <section aria-labelledby="movements-title" className="flex flex-col gap-4">
-      <div className="flex items-baseline justify-between gap-3">
+    <section
+      aria-labelledby="movements-title"
+      className="rounded-xl border border-line bg-paper shadow-card"
+    >
+      <div className="flex items-baseline justify-between gap-3 p-4 md:px-5">
         <h2 id="movements-title" className="text-title font-semibold">
           Riwayat stok
         </h2>
@@ -344,16 +375,19 @@ function MovementsSection({
           Semua riwayat
         </Link>
       </div>
+      <div aria-hidden className="mx-4 h-px bg-line md:mx-5" />
       {movements.isPending ? (
-        <Skeleton className="h-40 w-full" />
+        <Skeleton className="m-4 h-40" />
       ) : movements.isError ? (
-        <LoadError error={movements.error} onRetry={() => movements.refetch()} />
+        <div className="p-4">
+          <LoadError error={movements.error} onRetry={() => movements.refetch()} />
+        </div>
       ) : movements.data.length === 0 ? (
-        <p className="rounded-lg border border-line bg-paper p-5 text-small text-ink-500">
+        <p className="p-4 text-small text-ink-500 md:px-5">
           Belum ada perubahan stok dalam batas riwayat paket kamu.
         </p>
       ) : (
-        <ul className="overflow-hidden rounded-lg border border-line bg-paper">
+        <ul className="flex flex-col divide-y divide-line px-4 md:px-5">
           {movements.data.map((m) => (
             <MovementRow
               key={m.id}
@@ -372,7 +406,7 @@ function MovementsSection({
 
 function MovementRow({ movement, source }: { movement: StockMovement; source: string }) {
   return (
-    <li className="flex items-center justify-between gap-4 border-b border-line px-5 py-3 last:border-b-0">
+    <li className="flex items-center justify-between gap-4 py-3">
       <div className="min-w-0">
         <p className="text-small font-medium">
           {STOCK_MOVEMENT_LABELS[movement.reason]}

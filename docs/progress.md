@@ -108,7 +108,7 @@ Pengaturan Supabase yang belum diubah: Site URL masih `http://localhost:3000` (a
 Keputusan kecil di jalur demo:
 - **Data demo dibuat lewat service app** (`createProduct`, alur izin simulator, `linkListing`, `adjustStock`, pesanan simulator yang lewat `receiveWebhook`), bukan insert langsung, supaya aturan "stok hanya lewat service inventory" tetap terjaga dan stok toko simulator selalu sama dengan UIST.
 - **Seed mengosongkan data akun demo setiap kali dijalankan** (koneksi, toko simulator, produk, kategori). Tujuh produk ditautkan, jadi paket Gratis masih punya sisa 3 untuk diperagakan: GULA-AREN-500 (saran di Tokopedia), KAOS-HTM-XL (saran di Shopee), TOTE-KNVS-NTR (barang Shopee tanpa SKU).
-- **Riwayat seed tidak dimundurkan tanggalnya.** Mengubah `created_at` ledger melanggar aturan ledger yang hanya ditambah, jadi semua riwayat demo bertanggal saat seed dijalankan.
+- **Riwayat seed tidak dimundurkan tanggalnya.** Sudah diganti saat rombak UI: riwayat demo sekarang mundur 14 hari.
 - **Tidak ada listing gagal di data demo.** Status gagal hanya muncul kalau push benar-benar gagal, dan seed tidak memalsukannya. Tombol "Coba lagi" belum bisa diperagakan dengan data demo.
 - **Ringkasan listing di daftar produk diambil dengan satu query tambahan** di `products.repository.ts`, lalu digabung di service. Modul products tidak mengimpor service marketplace karena marketplace sudah mengimpor products.
 - **Tanggal filter Riwayat Stok dibaca sebagai hari WIB** (`Asia/Jakarta`).
@@ -122,6 +122,20 @@ Keputusan kecil di jalur demo:
 - **`Sheet` memfokuskan kolom isian pertama setelah dibuka.** `showModal()` memfokuskan tombol Tutup karena prop `autoFocus` React tidak menjadi atribut HTML, sehingga Enter menutup panel. Panel tautkan, pesanan, dan stok juga dipasang ulang (`key`) setiap dibuka supaya tidak membawa sisa keadaan lama.
 - **Data stok diambil ulang setiap 3 detik** (`LIVE_REFRESH_MS`) di Produk, Detail Produk, Marketplace, Riwayat Stok, dan Simulasi pembeli. TanStack Query berhenti mengambil ulang saat tab tersembunyi.
 - **Halaman awal setelah login dan alamat `/` sementara ke `/produk`**, karena Dasbor belum dibuat. Sudah dikembalikan ke `/dasbor` di 7c.
+
+## Rombak UI setelah 7d (selesai)
+
+Latar belakang: kritik desain impeccable (skor 25/40) dan pemilik proyek merasa warna dan susunannya sama persis dengan app temannya. Arah visual baru dicatat di docs/07 dan layar di docs/08.
+
+Pengecekan: `pnpm lint`, `pnpm typecheck`, 57 test (6 baru: riwayat demo, ringkasan penjualan, dan tanggal mundur), build web, dan detector impeccable lolos. Diuji di browser dengan pengguna uji berisi data sintetis (1440 px dan 375 px, dihapus sesudahnya): Coba lagi di Dasbor, filter tanggal, filter di HP, pratinjau stok keluar. Akun demo sudah diisi ulang dengan `pnpm db:seed` (152 perubahan stok).
+
+Keputusan kecil:
+- **Riwayat demo mundur 14 hari** (`db/demo-history.ts`, angka acak berbenih tetap). Dicatat lewat `applyStockChange` dengan parameter `occurredAt` yang hanya dipakai seed. Ini mengganti keputusan "Riwayat seed tidak dimundurkan tanggalnya". Pesanan hari ini tetap lewat webhook. Stok akhir: kaos M 9 (batas 8), jadi pesanan 2 buah saat demo membuatnya "Menipis".
+- **Paket Gratis menampilkan 7 dari 14 hari.** Upgrade ke Starter membuka sisanya di Riwayat Stok.
+- **Login demo memakai `DEMO_USER_EMAIL` dan `DEMO_USER_PASSWORD` di `apps/api/.env`.** Akun lain tidak diubah seed.
+- **Tiga kartu angka di halaman Produk dihapus**, karena isinya sama dengan Dasbor. Tidak ada tab status di Produk (permintaan pemilik proyek).
+- **Gambar produk belum ada**, diganti kotak inisial berwarna per kategori.
+- **Pesan gagal sinkron** menjadi "Gagal menghubungi marketplace" tanpa "coba lagi nanti", supaya tidak bertentangan dengan tombol "Coba lagi".
 
 ## Keputusan kecil selama Fase 6
 

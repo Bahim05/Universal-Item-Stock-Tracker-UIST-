@@ -10,7 +10,19 @@ const dateTime = new Intl.DateTimeFormat('id-ID', {
 });
 
 const timeOnly = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
+const dateOnly = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
 const number = new Intl.NumberFormat('id-ID');
+
+// Untuk nilai input tanggal (YYYY-MM-DD). Dibaca sebagai tanggal lokal,
+// bukan tengah malam UTC, supaya harinya tidak bergeser.
+export function formatDate(value: string): string {
+  const [year = 0, month = 1, day = 1] = value.split('-').map(Number);
+  return dateOnly.format(new Date(year, month - 1, day));
+}
 
 export function formatDateTime(iso: string): string {
   return dateTime.format(new Date(iso));

@@ -2,7 +2,7 @@ import { LoaderCircle, type LucideIcon } from 'lucide-react';
 import type { ButtonHTMLAttributes } from 'react';
 import { cx } from '../lib/cx';
 
-type Variant = 'primary' | 'dark' | 'outline' | 'ghost' | 'danger';
+type Variant = 'primary' | 'dark' | 'inverse' | 'outline' | 'ghost' | 'danger';
 type Size = 'md' | 'sm';
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -12,12 +12,14 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean;
 };
 
-// Limau hanya untuk aksi utama di satu layar. Aksi lain memakai varian
-// bergaris atau tanpa latar supaya limau tetap menjadi aksen.
+// Pinus terisi hanya untuk aksi utama di satu layar. Aksi lain memakai
+// varian bergaris atau tanpa latar. "inverse" untuk tombol di atas latar
+// pinus tua.
 const variantClasses: Record<Variant, string> = {
-  primary: 'bg-lime-400 text-green-900 hover:bg-lime-500',
+  primary: 'bg-green-700 text-white hover:bg-green-800',
   dark: 'bg-green-900 text-white hover:bg-green-800',
-  outline: 'border border-line-strong bg-paper text-ink-900 hover:bg-ivory-50',
+  inverse: 'bg-white text-green-900 hover:bg-green-100',
+  outline: 'border border-line-strong bg-paper text-ink-900 hover:bg-mist-50',
   ghost: 'text-ink-900 hover:bg-green-100',
   danger: 'border border-danger/40 bg-paper text-danger hover:bg-danger-soft',
 };
@@ -88,7 +90,7 @@ export function IconButton({
       className={cx(
         'inline-flex size-9 shrink-0 items-center justify-center rounded-sm border border-line bg-paper text-ink-600',
         'transition-[background-color,color,transform] duration-150 ease-standard',
-        'hover:bg-ivory-50 hover:text-ink-900 motion-ok:active:scale-[0.95]',
+        'hover:bg-mist-50 hover:text-ink-900 motion-ok:active:scale-[0.95]',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}

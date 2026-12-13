@@ -11,26 +11,43 @@
      warna UIST. Kelas seperti bg-blue-500 tidak akan menghasilkan apa-apa. */
   --color-*: initial;
 
-  --color-green-950: #08221a;
-  --color-green-900: #0e2e23;
-  --color-green-800: #164034;
-  --color-green-700: #1f6b4a;
-  --color-green-100: #e3efe7;
+  /* Hijau pinus kebiruan. 900 untuk sidebar, 700 untuk aksi utama, 500 dan
+     900 untuk dua seri grafik (kontras >= 3:1 di atas putih dan satu sama
+     lain). */
+  --color-green-950: #052725;
+  --color-green-900: #0b3b39;
+  --color-green-800: #12514d;
+  --color-green-700: #0f6e68;
+  --color-green-500: #3f9a92;
+  --color-green-300: #9fd0ca;
+  --color-green-100: #e0f0ee;
 
-  --color-lime-500: #b4e33a;
-  --color-lime-400: #c6f24e;
-  --color-lime-100: #f1fad6;
+  --color-ink-900: #102124;
+  --color-ink-600: #3f5155;
+  --color-ink-500: #56676b;
+  /* Teks redup di atas pinus tua (sidebar). Kontras 6,6:1. */
+  --color-ink-on-dark: #a8c4c1;
 
-  --color-ink-900: #0f1f19;
-  --color-ink-600: #4a524c;
-  --color-ink-500: #656c66;
-  /* Teks redup di atas hijau tua (sidebar). Kontras 7,4:1. */
-  --color-ink-on-dark: #a9bdb3;
-
-  --color-line: #e4e1d7;
-  --color-line-strong: #868d86;
-  --color-ivory-50: #faf8f2;
+  --color-line: #d8e0e2;
+  /* Tepi kontrol isian: 3,5:1 di atas putih. */
+  --color-line-strong: #7f8b8e;
+  --color-mist-50: #f3f6f7;
   --color-paper: #ffffff;
+  /* Latar area utama: abu muda bergradasi ke abu kehijauan. */
+  --color-shell-top: #f6f8f9;
+  --color-shell-mid: #e9eef0;
+  --color-shell-bottom: #dceae8;
+
+  /* Kotak inisial produk, dibedakan per kategori. */
+  --color-tile-1: #e0f0ee;
+  --color-tile-1-ink: #0f6e68;
+  --color-tile-2: #e8edf8;
+  --color-tile-2-ink: #3a5785;
+  --color-tile-3: #f6ecdd;
+  --color-tile-3-ink: #82531a;
+  --color-tile-4: #efe9f6;
+  --color-tile-4-ink: #5f4a86;
+
   --color-white: #ffffff;
   --color-transparent: transparent;
   --color-current: currentColor;
@@ -75,9 +92,9 @@
   --radius-xl: 24px;
 
   /* Bayangan memakai warna tinta, bukan hitam murni, supaya menyatu
-     dengan latar putih gading. */
-  --shadow-card: 0 1px 2px rgb(15 31 25 / 0.06), 0 8px 24px rgb(15 31 25 / 0.06);
-  --shadow-overlay: 0 16px 48px rgb(15 31 25 / 0.16);
+     dengan latar abu. */
+  --shadow-card: 0 1px 2px rgb(16 33 36 / 0.05), 0 10px 28px rgb(16 33 36 / 0.07);
+  --shadow-overlay: 0 16px 48px rgb(16 33 36 / 0.18);
 
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
@@ -127,7 +144,7 @@
   }
   @keyframes row-flash {
     from {
-      background-color: var(--color-lime-100);
+      background-color: var(--color-green-100);
     }
   }
 }

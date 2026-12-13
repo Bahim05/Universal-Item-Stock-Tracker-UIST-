@@ -12,7 +12,7 @@
 
 @layer base {
   html {
-    background-color: var(--color-ivory-50);
+    background-color: var(--color-shell-mid);
     color: var(--color-ink-900);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -20,14 +20,22 @@
   }
 
   body {
+    min-height: 100dvh;
+    background: linear-gradient(
+        165deg,
+        var(--color-shell-top) 0%,
+        var(--color-shell-mid) 50%,
+        var(--color-shell-bottom) 100%
+      )
+      fixed;
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
   }
 
   /* Bagian browser yang tidak kita gambar tetap mengikuti palet. */
   ::selection {
-    background-color: var(--color-lime-400);
-    color: var(--color-green-900);
+    background-color: var(--color-green-300);
+    color: var(--color-green-950);
   }
 
   :focus-visible {

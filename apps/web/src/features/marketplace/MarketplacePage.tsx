@@ -137,7 +137,7 @@ function ShopCard({
     <section
       aria-label={name}
       className={cx(
-        'flex flex-col gap-5 rounded-lg border bg-paper p-5 transition-colors duration-150',
+        'flex flex-col gap-5 rounded-xl border bg-paper p-5 shadow-card transition-colors duration-150',
         selected ? 'border-green-700' : 'border-line',
       )}
     >
@@ -217,7 +217,7 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
   }
 
   // Barang yang stoknya baru berubah (misalnya karena pesanan masuk atau
-  // stok UIST didorong ke toko) disorot limau sebentar.
+  // stok UIST didorong ke toko) disorot sebentar.
   const flashRows = useMemo(
     () => items.data?.map((i) => [itemKey(i), `${i.stock}|${i.linkedProductId ?? ''}`] as const),
     [items.data],
@@ -250,46 +250,14 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
       key: 'actions',
       header: 'Aksi',
       align: 'right',
-      cell: (i) => <ItemActions item={i} onLink={() => openLink(i)} />,
+      cell: (i) => <ItemActions item={i} shop={shop} onLink={() => openLink(i)} />,
     },
   ];
 
   return (
-    <section aria-labelledby="items-title" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="items-title" className="text-title font-semibold">
-          Barang di {connection.shopName}
-        </h2>
-        {connections.length > 1 && (
-          // Tombol segmen untuk berpindah toko (pola PhoneDashboard(1)).
-          <div
-            role="tablist"
-            aria-label="Pilih toko"
-            className="flex gap-1 rounded-full bg-paper p-1 shadow-card"
-          >
-            {connections.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                role="tab"
-                aria-selected={c.id === connection.id}
-                onClick={() => onSelect(c.marketplace)}
-                className={cx(
-                  'h-9 rounded-full px-4 text-small font-medium transition-colors duration-150',
-                  c.id === connection.id
-                    ? 'bg-green-900 text-white'
-                    : 'text-ink-600 hover:text-ink-900',
-                )}
-              >
-                {MARKETPLACE_LABELS[c.marketplace]}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
+    <section aria-labelledby="items-title">
       {items.isPending ? (
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-64 w-full rounded-xl" />
       ) : items.isError ? (
         <LoadError error={items.error} onRetry={() => items.refetch()} />
       ) : (
@@ -297,8 +265,44 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
           rows={items.data}
           columns={columns}
           getKey={itemKey}
-          caption={`Barang di ${connection.shopName}`}
+          caption={`Barang di ${shop}`}
           flashKeys={flashKeys}
+          toolbar={
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 id="items-title" className="text-title font-semibold">
+                  Barang di {shop}
+                </h2>
+                <p className="text-small text-ink-500">{connection.shopName}</p>
+              </div>
+              {connections.length > 1 && (
+                // Tombol segmen untuk berpindah toko (pola PhoneDashboard(1)).
+                <div
+                  role="tablist"
+                  aria-label="Pilih toko"
+                  className="flex gap-1 rounded-full bg-mist-50 p-1"
+                >
+                  {connections.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={c.id === connection.id}
+                      onClick={() => onSelect(c.marketplace)}
+                      className={cx(
+                        'h-9 rounded-full px-4 text-small font-medium transition-colors duration-150',
+                        c.id === connection.id
+                          ? 'bg-green-900 text-white'
+                          : 'text-ink-600 hover:text-ink-900',
+                      )}
+                    >
+                      {MARKETPLACE_LABELS[c.marketplace]}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          }
           renderCard={(i) => (
             <div className="flex flex-col gap-3">
               <div className="flex items-start justify-between gap-3">
@@ -306,13 +310,13 @@ function ShopItemsSection({ connection, connections, onSelect }: SectionProps) {
                   <p className="text-body font-medium">{itemLabel(i)}</p>
                   <p className="text-caption text-ink-500">SKU {i.sku ?? 'kosong'}</p>
                 </div>
-                <div className="text-right">
+                <div className="shrink-0 text-right">
                   <StockNumber value={i.stock} className="text-title" />
-                  <p className="text-caption text-ink-500">di {shop}</p>
+                  <p className="text-caption whitespace-nowrap text-ink-500">di {shop}</p>
                 </div>
               </div>
               <LinkStatus item={i} productById={productById} />
-              <ItemActions item={i} onLink={() => openLink(i)} />
+              <ItemActions item={i} shop={shop} onLink={() => openLink(i)} />
             </div>
           )}
           empty={<p className="p-6 text-small text-ink-500">Toko ini belum punya barang.</p>}
@@ -367,11 +371,18 @@ function LinkStatus({
 
 // Pesanan tidak dibuat dari sini: penjual tidak memesan barangnya sendiri.
 // Untuk demo, pesanan dibuat dari halaman Simulasi pembeli (/simulasi).
-function ItemActions({ item, onLink }: { item: ShopItem; onLink: () => void }) {
+// Barang dengan saran SKU memakai tombol utama, karena tautannya sudah jelas.
+function ItemActions({ item, shop, onLink }: { item: ShopItem; shop: string; onLink: () => void }) {
   if (item.linkedProductId) return null;
   return (
     <div className="flex justify-end">
-      <Button size="sm" variant="outline" icon={Link2} onClick={onLink}>
+      <Button
+        size="sm"
+        variant={item.suggestedProductId ? 'primary' : 'outline'}
+        icon={Link2}
+        aria-label={`Tautkan ${itemLabel(item)} di ${shop}`}
+        onClick={onLink}
+      >
         Tautkan
       </Button>
     </div>

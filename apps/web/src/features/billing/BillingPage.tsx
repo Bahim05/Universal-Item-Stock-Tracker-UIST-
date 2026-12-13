@@ -18,6 +18,9 @@ const FEATURED_PLAN: PlanCode = 'starter';
 
 const SIMULATION_NOTE = 'Simulasi upgrade, belum ada pembayaran';
 
+// Marketplace yang dilayani simulator: Shopee dan Tokopedia.
+const SIMULATED_SHOPS = 2;
+
 const formatPrice = (price: number) => (price === 0 ? 'Rp0' : `Rp${formatNumber(price)}`);
 const limitText = (max: number | null) => (max === null ? 'Tak terbatas' : formatNumber(max));
 
@@ -120,7 +123,7 @@ export function BillingPage() {
 
       {billing.data ? <CurrentPlan summary={billing.data} /> : <Skeleton className="h-40" />}
 
-      <p className="flex items-start gap-2 rounded-md bg-ivory-50 px-4 py-3 text-small text-ink-600 ring-1 ring-line">
+      <p className="flex items-start gap-2 rounded-md bg-mist-50 px-4 py-3 text-small text-ink-600 ring-1 ring-line">
         <Info size={16} aria-hidden className="mt-0.5 shrink-0 text-ink-500" />
         Ganti paket di prototype ini hanya simulasi. Paket langsung berganti tanpa pembayaran, dan
         bisa diganti kembali kapan saja.
@@ -204,15 +207,30 @@ function CurrentPlan({ summary }: { summary: BillingSummary }) {
       </div>
       <div className="flex flex-col gap-4">
         <UsageBar label="Produk tertaut" used={usage.linkedProducts} max={plan.maxLinkedProducts} />
-        <UsageBar label="Toko terhubung" used={usage.connections} max={plan.maxConnections} />
+        <UsageBar
+          label="Toko terhubung"
+          used={usage.connections}
+          max={plan.maxConnections}
+          available={SIMULATED_SHOPS}
+        />
       </div>
     </section>
   );
 }
 
-function UsageBar({ label, used, max }: { label: string; used: number; max: number | null }) {
+type UsageBarProps = {
+  label: string;
+  used: number;
+  max: number | null;
+  // Jumlah yang memang bisa dipakai saat ini, kalau lebih kecil dari batas
+  // paket. Kalau semuanya sudah terpakai, tidak perlu mengajak upgrade.
+  available?: number;
+};
+
+function UsageBar({ label, used, max, available }: UsageBarProps) {
+  const allUsed = available !== undefined && used >= available;
   const ratio = max === null || max === 0 ? 0 : Math.min(used / max, 1);
-  const full = max !== null && used >= max;
+  const full = !allUsed && max !== null && used >= max;
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3 text-small">
@@ -233,6 +251,11 @@ function UsageBar({ label, used, max }: { label: string; used: number; max: numb
             style={{ width: `${ratio * 100}%` }}
           />
         </div>
+      )}
+      {allUsed && (
+        <p className="text-caption text-ink-500">
+          Semua marketplace yang tersedia sudah terhubung.
+        </p>
       )}
       {/* Kuota penuh bukan error, jadi memakai warna peringatan, bukan merah. */}
       {full && (
@@ -271,14 +294,14 @@ function PlanCard({ plan, current, busy, disabled, onChoose }: PlanCardProps) {
             <span
               className={cx(
                 'rounded-full px-2.5 py-0.5 text-caption font-medium',
-                featured ? 'bg-lime-400 text-green-900' : 'bg-green-100 text-green-700',
+                featured ? 'bg-green-300 text-green-950' : 'bg-green-100 text-green-700',
               )}
             >
               Paket aktif
             </span>
           ) : (
             featured && (
-              <span className="rounded-full bg-lime-400 px-2.5 py-0.5 text-caption font-medium text-green-900">
+              <span className="rounded-full bg-green-300 px-2.5 py-0.5 text-caption font-medium text-green-950">
                 Disarankan
               </span>
             )
@@ -301,7 +324,7 @@ function PlanCard({ plan, current, busy, disabled, onChoose }: PlanCardProps) {
             <Check
               size={16}
               aria-hidden
-              className={cx('mt-0.5 shrink-0', featured ? 'text-lime-400' : 'text-green-700')}
+              className={cx('mt-0.5 shrink-0', featured ? 'text-green-300' : 'text-green-700')}
             />
             <span>
               {feature.text}
@@ -315,13 +338,13 @@ function PlanCard({ plan, current, busy, disabled, onChoose }: PlanCardProps) {
 
       <div className="flex flex-col gap-2">
         {isCurrent ? (
-          <Button variant={featured ? 'primary' : 'outline'} disabled className="w-full">
+          <Button variant={featured ? 'inverse' : 'outline'} disabled className="w-full">
             Paket aktif
           </Button>
         ) : (
           <>
             <Button
-              variant={featured ? 'primary' : isUpgrade ? 'dark' : 'outline'}
+              variant={featured ? 'inverse' : isUpgrade ? 'primary' : 'outline'}
               className="w-full"
               loading={busy}
               disabled={disabled}

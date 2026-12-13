@@ -221,7 +221,7 @@ function ItemRow({
             if (e.key === 'Enter') placeOrder();
           }}
           disabled={item.stock <= 0}
-          className="h-9 w-14 rounded-sm border border-line-strong bg-paper px-2 text-center font-num text-small tabular-nums focus:border-green-700 focus:ring-3 focus:ring-green-700/15 focus:outline-none disabled:bg-ivory-50"
+          className="h-9 w-14 rounded-sm border border-line-strong bg-paper px-2 text-center font-num text-small tabular-nums focus:border-green-700 focus:ring-3 focus:ring-green-700/15 focus:outline-none disabled:bg-mist-50"
         />
         <Button
           size="sm"

@@ -82,7 +82,7 @@ export function SimulatorConsentPage() {
           stok UIST.
         </p>
       </div>
-      <ul className="flex flex-col gap-3 rounded-md bg-ivory-50 p-4">
+      <ul className="flex flex-col gap-3 rounded-md bg-mist-50 p-4">
         {permissions.map((p) => (
           <li key={p} className="flex items-start gap-3 text-small">
             <Check size={18} aria-hidden className="mt-px shrink-0 text-success" />

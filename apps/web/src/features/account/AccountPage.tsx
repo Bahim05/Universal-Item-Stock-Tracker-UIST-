@@ -58,6 +58,8 @@ function ProfileForm({ me }: { me: Me }) {
   const queryClient = useQueryClient();
   const showToast = useToast();
   const [errors, setErrors] = useState<FieldErrors>({});
+  // Tombol Simpan baru aktif kalau ada yang diubah.
+  const [dirty, setDirty] = useState(false);
 
   const save = useMutation({
     mutationFn: (input: { fullName: string; businessName: string }) =>
@@ -91,6 +93,10 @@ function ProfileForm({ me }: { me: Me }) {
         if (target instanceof HTMLInputElement) {
           setErrors((current) => withoutField(current, target.name));
         }
+        const data = new FormData(e.currentTarget);
+        setDirty(
+          data.get('fullName') !== me.fullName || data.get('businessName') !== me.businessName,
+        );
       }}
       className="flex flex-col gap-5 rounded-lg border border-line bg-paper p-5 shadow-card"
     >
@@ -118,7 +124,7 @@ function ProfileForm({ me }: { me: Me }) {
         hint="Dipakai sebagai nama toko saat menghubungkan toko marketplace berikutnya."
       />
       <div>
-        <Button type="submit" loading={save.isPending}>
+        <Button type="submit" loading={save.isPending} disabled={!dirty}>
           Simpan
         </Button>
       </div>

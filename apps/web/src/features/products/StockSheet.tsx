@@ -39,6 +39,7 @@ export function StockSheet({
   const showToast = useToast();
   const adjust = useAdjustStock(product.id);
   const [direction, setDirection] = useState(initialDirection);
+  const [quantity, setQuantity] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -46,6 +47,7 @@ export function StockSheet({
   useEffect(() => {
     if (!formKey) return;
     setDirection(initialDirection);
+    setQuantity('');
     setErrors({});
     setServerError(null);
   }, [formKey, initialDirection]);
@@ -77,6 +79,14 @@ export function StockSheet({
       setServerError(error instanceof Error ? error.message : 'Gagal menyimpan. Coba lagi.');
     }
   }
+
+  // Pratinjau stok sesudah perubahan, supaya salah ketik terlihat sebelum
+  // disimpan.
+  const amount = Number(quantity);
+  const preview =
+    quantity.trim() !== '' && Number.isInteger(amount) && amount > 0
+      ? product.stockOnHand + (direction === 'in' ? amount : -amount)
+      : null;
 
   const options: { value: StockDirection; label: string; icon: typeof ArrowDownToLine }[] = [
     { value: 'in', label: 'Stok masuk', icon: ArrowDownToLine },
@@ -115,7 +125,7 @@ export function StockSheet({
       >
         {serverError && <Alert tone="error">{serverError}</Alert>}
         {/* Tombol segmen: pilihan arah perubahan stok. */}
-        <fieldset className="grid grid-cols-2 gap-1 rounded-full bg-ivory-50 p-1">
+        <fieldset className="grid grid-cols-2 gap-1 rounded-full bg-mist-50 p-1">
           <legend className="sr-only">Jenis perubahan</legend>
           {options.map((option) => {
             const active = direction === option.value;
@@ -147,11 +157,34 @@ export function StockSheet({
           type="number"
           inputMode="numeric"
           min={1}
-          placeholder="0"
+          placeholder="Contoh: 5"
+          value={quantity}
+          onChange={(e) => setQuantity(e.target.value)}
           error={errors.quantity}
           className="font-num text-title tabular-nums"
           autoFocus
         />
+        <p aria-live="polite" className="text-body empty:hidden">
+          {preview !== null && (
+            <span className="flex items-baseline gap-2 rounded-lg bg-mist-50 px-4 py-3">
+              Stok
+              <span className="font-num text-ink-500 tabular-nums">
+                {formatNumber(product.stockOnHand)}
+              </span>
+              <span aria-hidden>→</span>
+              <span className="sr-only">menjadi</span>
+              <span
+                className={cx(
+                  'font-num text-heading font-semibold tabular-nums',
+                  preview < 0 && 'text-danger',
+                )}
+              >
+                {formatNumber(preview)}
+              </span>
+              {preview < 0 && <span className="text-small text-danger">minus</span>}
+            </span>
+          )}
+        </p>
         <TextField
           label="Catatan (opsional)"
           name="note"

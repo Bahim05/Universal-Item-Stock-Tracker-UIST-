@@ -1,6 +1,13 @@
 import { ChevronDown, type LucideIcon } from 'lucide-react';
-import { type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useId } from 'react';
+import {
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  useId,
+  useRef,
+} from 'react';
 import { cx } from '../lib/cx';
+import { formatDate } from '../lib/format';
 
 // Kelas bersama input dan select. Garis line-strong punya kontras 3,4:1
 // terhadap putih, batas minimal untuk tepi kontrol yang bisa diisi.
@@ -8,7 +15,7 @@ const controlClasses = cx(
   'h-11 w-full rounded-md border bg-paper text-body text-ink-900',
   'placeholder:text-ink-500 transition-[border-color,box-shadow] duration-150 ease-standard',
   'focus:border-green-700 focus:ring-3 focus:ring-green-700/15 focus:outline-none',
-  'disabled:cursor-not-allowed disabled:bg-ivory-50 disabled:text-ink-500',
+  'disabled:cursor-not-allowed disabled:bg-mist-50 disabled:text-ink-500',
 );
 
 type FieldShellProps = {
@@ -133,5 +140,64 @@ export function SelectField({
         />
       </div>
     </FieldShell>
+  );
+}
+
+type DateFieldProps = {
+  // Kata pertama label menjadi awalan setelah terisi, misalnya "Dari".
+  label: string;
+  value: string;
+  min?: string;
+  max?: string;
+  onChange: (value: string) => void;
+};
+
+/*
+ * Kolom tanggal yang menampilkan namanya sendiri ("Dari tanggal") dan
+ * tanggal terpilih dalam bahasa Indonesia, bukan format bawaan browser
+ * mm/dd/yyyy. Input date aslinya tetap dipakai, jadi kalender bawaan dan
+ * pengetikan lewat keyboard tetap berfungsi: saat difokus, teks asli tampil.
+ */
+export function DateField({ label, value, min, max, onChange }: DateFieldProps) {
+  const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const prefix = label.split(' ')[0];
+
+  return (
+    <div className="relative">
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      <input
+        ref={inputRef}
+        id={id}
+        type="date"
+        value={value}
+        min={min}
+        max={max}
+        onChange={(e) => onChange(e.target.value)}
+        // Klik di mana saja membuka kalender, bukan hanya ikonnya.
+        onClick={() => {
+          try {
+            inputRef.current?.showPicker();
+          } catch {
+            // Browser lama: kalender tetap bisa dibuka lewat ikonnya.
+          }
+        }}
+        className={cx(
+          controlClasses,
+          'peer border-line-strong px-3.5 text-transparent focus:text-ink-900',
+        )}
+      />
+      <span
+        aria-hidden
+        className={cx(
+          'pointer-events-none absolute inset-y-0 left-3.5 flex items-center whitespace-nowrap peer-focus:hidden',
+          value ? 'text-ink-900' : 'text-ink-500',
+        )}
+      >
+        {value ? `${prefix} ${formatDate(value)}` : label}
+      </span>
+    </div>
   );
 }

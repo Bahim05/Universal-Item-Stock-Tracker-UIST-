@@ -1,23 +1,74 @@
-import { type ListingSummary, MARKETPLACE_LABELS } from '@uist/shared';
-import { Package } from 'lucide-react';
+import { type ListingSummary, MARKETPLACE_LABELS, type Marketplace } from '@uist/shared';
 import { StockNumber, stockLevel } from '../../components/StockNumber';
 import { SyncStatusLabel } from '../../components/SyncStatusLabel';
 import { cx } from '../../lib/cx';
 
 // Potongan tampilan produk yang dipakai di beberapa halaman.
 
-// Gambar produk dari seed menyusul. Sementara itu kotak ikon netral.
-export function ProductThumb({ size = 'md' }: { size?: 'md' | 'lg' }) {
+const tiles = [
+  'bg-tile-1 text-tile-1-ink',
+  'bg-tile-2 text-tile-2-ink',
+  'bg-tile-3 text-tile-3-ink',
+  'bg-tile-4 text-tile-4-ink',
+];
+
+// Warna kotak mengikuti nama kategori, jadi produk sekategori tampak
+// sewarna dan warnanya tetap sama di setiap halaman.
+function tileFor(category: string | undefined) {
+  if (!category) return 'bg-mist-50 text-ink-500';
+  const sum = [...category].reduce((total, ch) => total + ch.charCodeAt(0), 0);
+  return tiles[sum % tiles.length];
+}
+
+// Gambar produk menyusul. Sementara itu kotak berisi inisial nama produk,
+// dua huruf pertama dari dua kata pertama.
+export function ProductThumb({
+  name,
+  category,
+  size = 'md',
+}: {
+  name: string;
+  category: string | undefined;
+  size?: 'md' | 'lg';
+}) {
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0))
+    .join('')
+    .toUpperCase();
   return (
     <span
+      aria-hidden
       className={cx(
-        'flex shrink-0 items-center justify-center rounded-sm bg-green-100 text-green-700',
-        size === 'md' ? 'size-10' : 'size-14',
+        'flex shrink-0 items-center justify-center rounded-md font-semibold',
+        size === 'md' ? 'size-10 text-small' : 'size-14 text-title',
+        tileFor(category),
       )}
     >
-      <Package size={size === 'md' ? 18 : 24} aria-hidden />
+      {initials}
     </span>
   );
+}
+
+// Status sinkron produk di satu marketplace, untuk kolom per toko.
+export function ShopCell({
+  listings,
+  marketplace,
+}: {
+  listings: ListingSummary[];
+  marketplace: Marketplace;
+}) {
+  const listing = listings.find((l) => l.marketplace === marketplace);
+  if (!listing) {
+    return (
+      <span className="text-ink-500">
+        <span aria-hidden>–</span>
+        <span className="sr-only">Belum tertaut</span>
+      </span>
+    );
+  }
+  return <SyncStatusLabel status={listing.syncStatus} />;
 }
 
 export function ShopStatuses({ listings }: { listings: ListingSummary[] }) {

@@ -29,14 +29,16 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 ## Di dalam app (menu samping)
 
 ### Dasbor
-- Halaman awal setelah login (`/dasbor`), datanya dari `GET /api/dashboard`
-- Total produk, jumlah stok menipis, jumlah listing yang gagal sinkron. Kartu gelap untuk Gagal sinkron kalau ada, selain itu Total produk
-- Daftar listing yang gagal sinkron, dengan tombol "Coba lagi"
-- Aktivitas stok terbaru, 8 baris (mengikuti batas history_days paket), dengan tautan ke Riwayat Stok
+- Halaman awal setelah login (`/dasbor`), datanya dari `GET /api/dashboard`, diambil ulang setiap 3 detik
+- Kalau ada listing gagal sinkron, kotak merah paling atas berisi daftarnya dan tombol "Coba lagi"
+- Satu kartu berisi empat angka yang dipisah garis: pesanan hari ini (dibanding kemarin), unit terjual 7 hari, produk perlu restok, listing gagal sinkron
+- Grafik unit terjual per hari per toko, dan porsi per toko, dalam satu kartu
+- Perkiraan stok habis (stok dibagi rata-rata terjual per hari), produk terlaris, dan status toko dalam satu kartu
+- Aktivitas stok terbaru, 6 baris, dengan tautan ke Riwayat Stok
+- Semua angka penjualan mengikuti batas history_days paket
 
 ### Produk
-- Tabel: SKU, nama, kategori, stok, ikon toko yang sudah tertaut
-- Pencarian dan filter kategori
+- Satu kartu: pencarian dan filter kategori, sekat garis, lalu tabel: produk, kategori, status Shopee, status Tokopedia, stok
 - Pilihan "Kelola kategori…" di akhir dropdown filter membuka panel ubah nama dan hapus kategori
 - Tombol "Tambah produk"
 
@@ -53,9 +55,9 @@ Istilah yang dipakai konsisten di app, proposal, dan video: **Produk** (bukan "b
 
 ### Riwayat Stok
 - Semua perubahan stok dari semua produk: waktu, produk, jenis perubahan, sumber (manual atau marketplace), jumlah, stok sesudahnya
-- Filter produk, jenis perubahan, dan tanggal
+- Filter produk, jenis perubahan, "Dari tanggal", dan "Sampai tanggal" berjajar di dalam kartu tabel. Di HP dilipat di balik tombol "Filter"
 - Mengikuti batas history_days paket (`GET /api/movements`)
-- Diambil ulang setiap 10 detik, baris baru disorot limau
+- Diambil ulang setiap 3 detik, baris baru disorot
 
 ### Marketplace
 - Kartu Shopee dan Tokopedia: tombol Hubungkan atau Putuskan

@@ -11,7 +11,7 @@ export function NotFoundPage() {
       </div>
       <Link
         to="/dasbor"
-        className="inline-flex h-11 items-center rounded-full bg-lime-400 px-5 font-medium text-green-900 transition-colors duration-150 hover:bg-lime-500"
+        className="inline-flex h-11 items-center rounded-full bg-green-700 px-5 font-medium text-white transition-colors duration-150 hover:bg-green-800"
       >
         Ke Dasbor
       </Link>

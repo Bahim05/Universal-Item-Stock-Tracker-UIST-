@@ -12,7 +12,7 @@ import {
   WalletCards,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import { cx } from '../lib/cx';
 import { Logo } from './Logo';
 
@@ -100,10 +100,13 @@ function SimulationBadge({ onDark = false }: { onDark?: boolean }) {
         'inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-caption transition-colors duration-150',
         onDark
           ? 'bg-green-800 text-ink-on-dark hover:text-white'
-          : 'bg-ivory-50 text-ink-500 ring-1 ring-line hover:text-ink-900',
+          : 'bg-mist-50 text-ink-500 ring-1 ring-line hover:text-ink-900',
       )}
     >
-      <span aria-hidden className="size-1.5 rounded-full bg-lime-400" />
+      <span
+        aria-hidden
+        className={cx('size-1.5 rounded-full', onDark ? 'bg-green-300' : 'bg-green-700')}
+      />
       Mode simulasi
     </a>
   );
@@ -117,9 +120,9 @@ function quotaText(plan: ShellPlan) {
 
 function Sidebar({ plan, onSignOut }: Omit<AppShellProps, 'children'>) {
   return (
-    // Cincin fokus hijau sedang hampir tak terlihat di atas hijau tua, jadi di
-    // sidebar diganti limau.
-    <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-green-900 text-white md:flex [&_:focus-visible]:outline-lime-400">
+    // Cincin fokus pinus hampir tak terlihat di atas pinus tua, jadi di
+    // sidebar diganti pinus muda.
+    <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-green-900 text-white md:flex [&_:focus-visible]:outline-green-300">
       <div className="flex flex-col items-start gap-3 px-6 pt-6 pb-4">
         <Logo tone="onDark" />
         <SimulationBadge onDark />
@@ -137,10 +140,10 @@ function Sidebar({ plan, onSignOut }: Omit<AppShellProps, 'children'>) {
                     to={item.to}
                     className={({ isActive }) =>
                       cx(
-                        'flex h-11 items-center gap-3 rounded-sm px-3 text-small transition-colors duration-150',
+                        'flex h-11 items-center gap-3 rounded-full px-4 text-small transition-colors duration-150',
                         isActive
-                          ? 'bg-green-800 font-medium text-white'
-                          : 'text-ink-on-dark hover:bg-green-800/60 hover:text-white',
+                          ? 'bg-white font-medium text-green-900'
+                          : 'text-ink-on-dark hover:bg-green-800 hover:text-white',
                       )
                     }
                   >
@@ -149,7 +152,7 @@ function Sidebar({ plan, onSignOut }: Omit<AppShellProps, 'children'>) {
                         <item.icon
                           size={18}
                           aria-hidden
-                          className={isActive ? 'text-lime-400' : undefined}
+                          className={isActive ? 'text-green-700' : undefined}
                         />
                         {item.label}
                       </>
@@ -161,7 +164,7 @@ function Sidebar({ plan, onSignOut }: Omit<AppShellProps, 'children'>) {
           </div>
         ))}
       </nav>
-      {/* Paket aktif dan tombol Upgrade limau di bawah, pola NavBarDesktop(1). */}
+      {/* Paket aktif dan tombol Upgrade di bawah. */}
       <div className="m-3 mb-2 flex flex-col gap-3 rounded-md bg-green-800 p-3">
         {plan ? (
           <div>
@@ -176,7 +179,7 @@ function Sidebar({ plan, onSignOut }: Omit<AppShellProps, 'children'>) {
         )}
         <Link
           to="/paket"
-          className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-lime-400 px-3 text-small font-medium text-green-900 transition-colors duration-150 hover:bg-lime-500"
+          className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-green-100 px-3 text-small font-medium text-green-900 transition-colors duration-150 hover:bg-white"
         >
           Upgrade paket
           <ArrowUpRight size={14} aria-hidden />
@@ -185,7 +188,7 @@ function Sidebar({ plan, onSignOut }: Omit<AppShellProps, 'children'>) {
       <button
         type="button"
         onClick={onSignOut}
-        className="mx-3 mb-3 flex h-10 items-center gap-3 rounded-sm px-3 text-small text-ink-on-dark transition-colors duration-150 hover:bg-green-800/60 hover:text-white"
+        className="mx-3 mb-3 flex h-10 items-center gap-3 rounded-full px-4 text-small text-ink-on-dark transition-colors duration-150 hover:bg-green-800 hover:text-white"
       >
         <LogOut size={18} aria-hidden />
         Keluar
@@ -194,7 +197,13 @@ function Sidebar({ plan, onSignOut }: Omit<AppShellProps, 'children'>) {
   );
 }
 
+// Halaman yang di HP dibuka lewat "Lainnya", supaya menu itu tetap
+// menyala saat halaman-halaman ini terbuka.
+const MORE_PAGES = ['/marketplace', '/paket', '/akun'];
+
 function BottomNav() {
+  const { pathname } = useLocation();
+  const inMore = MORE_PAGES.some((page) => pathname.startsWith(page));
   const [first, second, ...rest] = bottomItems;
   const renderItem = (item: NavItem) => (
     <li key={item.to} className="flex-1">
@@ -203,7 +212,9 @@ function BottomNav() {
         className={({ isActive }) =>
           cx(
             'flex h-16 flex-col items-center justify-center gap-1 text-caption',
-            isActive ? 'font-medium text-green-900' : 'text-ink-500',
+            isActive || (item.to === '/lainnya' && inMore)
+              ? 'font-medium text-green-900'
+              : 'text-ink-500',
           )
         }
       >
@@ -212,7 +223,7 @@ function BottomNav() {
             <span
               className={cx(
                 'flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150',
-                isActive && 'bg-green-100 text-green-700',
+                (isActive || (item.to === '/lainnya' && inMore)) && 'bg-green-100 text-green-700',
               )}
             >
               <item.icon size={20} aria-hidden />
@@ -238,7 +249,7 @@ function BottomNav() {
           <Link
             to="/produk?tambah=1"
             aria-label="Tambah produk"
-            className="flex h-12 w-16 items-center justify-center rounded-full bg-lime-400 text-green-900 shadow-card transition-[background-color,transform] duration-150 hover:bg-lime-500 motion-ok:active:scale-[0.95]"
+            className="flex h-12 w-16 items-center justify-center rounded-full bg-green-700 text-white shadow-card transition-[background-color,transform] duration-150 hover:bg-green-800 motion-ok:active:scale-[0.95]"
           >
             <Plus size={24} aria-hidden strokeWidth={2.25} />
           </Link>

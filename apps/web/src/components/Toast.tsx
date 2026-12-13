@@ -20,7 +20,7 @@ const ToastContext = createContext<ShowToast | null>(null);
 const AUTO_CLOSE_MS = 5000;
 
 const toneStyles: Record<ToastTone, { icon: LucideIcon; iconClass: string }> = {
-  success: { icon: CircleCheck, iconClass: 'text-lime-400' },
+  success: { icon: CircleCheck, iconClass: 'text-green-300' },
   error: { icon: CircleX, iconClass: 'text-danger-on-dark' },
 };
 
@@ -85,7 +85,7 @@ function ToastView({ toast, onDismiss, onRemoved }: ToastViewProps) {
         if (toast.leaving && event.target === event.currentTarget) onRemoved(toast.id);
       }}
       className={cx(
-        'pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-lg bg-green-900 [&_:focus-visible]:outline-lime-400 py-3 pr-2 pl-4 text-small text-white shadow-overlay',
+        'pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-lg bg-green-900 [&_:focus-visible]:outline-green-300 py-3 pr-2 pl-4 text-small text-white shadow-overlay',
         toast.leaving ? 'animate-toast-out' : 'animate-toast-in',
       )}
     >

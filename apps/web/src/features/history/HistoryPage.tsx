@@ -7,11 +7,11 @@ import {
   type StockMovementReason,
   type StockMovementRow,
 } from '@uist/shared';
-import { History } from 'lucide-react';
+import { History, SlidersHorizontal } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '../../components/Button';
-import { SelectField, TextField } from '../../components/Field';
+import { DateField, SelectField } from '../../components/Field';
 import { LoadError } from '../../components/LoadError';
 import { type Column, ResponsiveTable } from '../../components/ResponsiveTable';
 import { Skeleton } from '../../components/Skeleton';
@@ -38,6 +38,7 @@ function toQuery(filters: Filters): string {
 
 export function HistoryPage() {
   const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [filterOpen, setFilterOpen] = useState(false);
   const products = useProducts();
   const billing = useQuery({
     queryKey: ['billing'],
@@ -66,6 +67,83 @@ export function HistoryPage() {
   const hasFilter = Object.values(filters).some(Boolean);
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) =>
     setFilters((f) => ({ ...f, [key]: value }));
+
+  const activeCount = Object.values(filters).filter(Boolean).length;
+  const toolbar = (
+    <div className="flex flex-col gap-3">
+      <Button
+        variant="outline"
+        size="sm"
+        icon={SlidersHorizontal}
+        aria-expanded={filterOpen}
+        onClick={() => setFilterOpen((open) => !open)}
+        className="self-start md:hidden"
+      >
+        Filter{activeCount > 0 && ` (${activeCount})`}
+      </Button>
+      <div
+        className={cx(
+          'gap-3 md:grid md:grid-cols-2 lg:flex lg:items-center',
+          filterOpen ? 'grid' : 'hidden',
+        )}
+      >
+        <div className="lg:min-w-0 lg:flex-[2]">
+          <SelectField
+            label="Produk"
+            hideLabel
+            value={filters.productId}
+            onChange={(e) => set('productId', e.target.value)}
+          >
+            <option value="">Semua produk</option>
+            {(products.data ?? []).map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+        <div className="lg:min-w-0 lg:flex-[1.3]">
+          <SelectField
+            label="Jenis perubahan"
+            hideLabel
+            value={filters.reason}
+            onChange={(e) => set('reason', e.target.value as Filters['reason'])}
+          >
+            <option value="">Semua jenis</option>
+            {STOCK_MOVEMENT_REASONS.map((r) => (
+              <option key={r} value={r}>
+                {STOCK_MOVEMENT_LABELS[r]}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+        <div className="lg:w-48 lg:shrink-0">
+          <DateField
+            label="Dari tanggal"
+            value={filters.from}
+            max={filters.to || undefined}
+            onChange={(value) => set('from', value)}
+          />
+        </div>
+        <div className="lg:w-48 lg:shrink-0">
+          <DateField
+            label="Sampai tanggal"
+            value={filters.to}
+            min={filters.from || undefined}
+            onChange={(value) => set('to', value)}
+          />
+        </div>
+        <Button
+          variant="ghost"
+          disabled={!hasFilter}
+          onClick={() => setFilters(emptyFilters)}
+          className="md:col-span-2 lg:col-span-1"
+        >
+          Hapus filter
+        </Button>
+      </div>
+    </div>
+  );
 
   const columns: Column<StockMovementRow>[] = [
     {
@@ -125,67 +203,20 @@ export function HistoryPage() {
       </header>
 
       {historyDays != null && (
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-ivory-50 px-4 py-3 text-small text-ink-600 ring-1 ring-line">
-          <History size={16} aria-hidden className="text-ink-500" />
-          Paket {billing.data?.plan.name} menampilkan riwayat {historyDays} hari terakhir. Data
-          lebih lama tetap tersimpan.
-          <Link to="/paket" className="font-medium text-green-700 underline">
-            Lihat paket
-          </Link>
+        <p className="flex items-start gap-2 rounded-lg border border-line bg-paper px-4 py-3 text-small text-ink-600">
+          <History size={16} aria-hidden className="mt-0.5 shrink-0 text-ink-500" />
+          <span>
+            Paket {billing.data?.plan.name} menampilkan riwayat {historyDays} hari terakhir. Data
+            lebih lama tetap tersimpan.{' '}
+            <Link to="/paket" className="font-medium text-green-700 underline">
+              Lihat paket
+            </Link>
+          </span>
         </p>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
-        <SelectField
-          label="Produk"
-          value={filters.productId}
-          onChange={(e) => set('productId', e.target.value)}
-        >
-          <option value="">Semua produk</option>
-          {(products.data ?? []).map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField
-          label="Jenis perubahan"
-          value={filters.reason}
-          onChange={(e) => set('reason', e.target.value as Filters['reason'])}
-        >
-          <option value="">Semua jenis</option>
-          {STOCK_MOVEMENT_REASONS.map((r) => (
-            <option key={r} value={r}>
-              {STOCK_MOVEMENT_LABELS[r]}
-            </option>
-          ))}
-        </SelectField>
-        <TextField
-          label="Dari tanggal"
-          type="date"
-          value={filters.from}
-          max={filters.to || undefined}
-          onChange={(e) => set('from', e.target.value)}
-        />
-        <TextField
-          label="Sampai tanggal"
-          type="date"
-          value={filters.to}
-          min={filters.from || undefined}
-          onChange={(e) => set('to', e.target.value)}
-        />
-        <Button
-          variant="ghost"
-          disabled={!hasFilter}
-          onClick={() => setFilters(emptyFilters)}
-          className="sm:col-span-2 lg:col-span-1"
-        >
-          Hapus filter
-        </Button>
-      </div>
-
       {movements.isPending ? (
-        <Skeleton className="h-72 w-full" />
+        <Skeleton className="h-72 w-full rounded-xl" />
       ) : movements.isError ? (
         <LoadError error={movements.error} onRetry={() => movements.refetch()} />
       ) : (
@@ -201,6 +232,12 @@ export function HistoryPage() {
             getKey={(m) => m.id}
             caption="Riwayat stok"
             flashKeys={flashKeys}
+            toolbar={toolbar}
+            footer={
+              movements.data.length >= 200
+                ? 'Menampilkan 200 perubahan terbaru. Pakai filter untuk melihat yang lebih lama.'
+                : undefined
+            }
             renderCard={(m) => <MovementCard movement={m} />}
             empty={
               <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
@@ -216,11 +253,6 @@ export function HistoryPage() {
             }
           />
         </div>
-      )}
-      {movements.data && movements.data.length >= 200 && (
-        <p className="text-small text-ink-500">
-          Menampilkan 200 perubahan terbaru. Pakai filter untuk melihat yang lebih lama.
-        </p>
       )}
     </div>
   );
