@@ -19,7 +19,7 @@ const pushableStock = (stockOnHand: number) => Math.max(stockOnHand, 0);
 function errorMessage(err: unknown) {
   if (err instanceof AppError) return err.message;
   console.error(err);
-  return 'Gagal menghubungi marketplace. Coba lagi nanti';
+  return 'Gagal menghubungi marketplace';
 }
 
 // Mengirim angka ke marketplace. Mengembalikan pesan error, atau null kalau

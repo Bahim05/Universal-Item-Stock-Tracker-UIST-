@@ -2,18 +2,18 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { listings, marketplaceConnections, products } from '../../db/schema';
 
-// Total produk dan jumlah produk menipis dalam satu query. Aturan menipis
-// sama dengan frontend (stockLevel di StockNumber.tsx): stok sama dengan
-// atau di bawah batas.
-export async function countProducts(db: Db, userId: string) {
-  const [row] = await db
+// Stok semua produk milik pengguna, dasar hitungan menipis dan perkiraan
+// stok habis.
+export function listProductStocks(db: Db, userId: string) {
+  return db
     .select({
-      total: sql<number>`count(*)::int`,
-      lowStock: sql<number>`count(*) filter (where ${products.stockOnHand} <= ${products.lowStockThreshold})::int`,
+      id: products.id,
+      name: products.name,
+      stockOnHand: products.stockOnHand,
+      lowStockThreshold: products.lowStockThreshold,
     })
     .from(products)
     .where(eq(products.userId, userId));
-  return { total: row?.total ?? 0, lowStock: row?.lowStock ?? 0 };
 }
 
 // Listing berstatus failed, yang paling baru gagal di atas.
@@ -34,4 +34,21 @@ export function listFailedListings(db: Db, userId: string) {
     .innerJoin(marketplaceConnections, eq(marketplaceConnections.id, listings.connectionId))
     .where(and(eq(listings.userId, userId), eq(listings.syncStatus, 'failed')))
     .orderBy(desc(listings.updatedAt));
+}
+
+// Toko terhubung beserta jumlah listing dan yang gagal.
+export function listShops(db: Db, userId: string) {
+  return db
+    .select({
+      connectionId: marketplaceConnections.id,
+      marketplace: marketplaceConnections.marketplace,
+      shopName: marketplaceConnections.shopName,
+      linkedCount: sql<number>`count(${listings.id})::int`,
+      failedCount: sql<number>`count(*) filter (where ${listings.syncStatus} = 'failed')::int`,
+    })
+    .from(marketplaceConnections)
+    .leftJoin(listings, eq(listings.connectionId, marketplaceConnections.id))
+    .where(eq(marketplaceConnections.userId, userId))
+    .groupBy(marketplaceConnections.id)
+    .orderBy(marketplaceConnections.marketplace);
 }

@@ -21,6 +21,9 @@ export type StockChange = {
   reference?: string | null;
   // null kalau perubahan dilakukan sistem.
   createdBy?: string | null;
+  // Waktu kejadian kalau bukan sekarang. Hanya dipakai seed data demo untuk
+  // membuat riwayat beberapa hari ke belakang.
+  occurredAt?: Date;
 };
 
 // Satu-satunya jalan untuk mengubah stok. Meminta `tx` supaya update stok
@@ -45,6 +48,8 @@ export async function applyStockChange(tx: Tx, change: StockChange) {
     reference: change.reference ?? null,
     balanceAfter: updated.stockOnHand,
     createdBy: change.createdBy ?? null,
+    // undefined berarti memakai default database, yaitu sekarang.
+    createdAt: change.occurredAt,
   });
 }
 
@@ -109,4 +114,11 @@ export async function listMovements(db: Db, userId: string, productId: string) {
   // database, jadi terlihat lagi setelah upgrade.
   const historyDays = await getHistoryDays(db, userId);
   return repo.listMovements(db, userId, productId, { limit: 100, historyDays });
+}
+
+// Pesanan dan pembatalan sejak tanggal `since` (hari WIB), untuk ringkasan
+// penjualan di Dasbor. Tetap dibatasi history_days paket.
+export async function listSalesMovements(db: Db, userId: string, since: string) {
+  const historyDays = await getHistoryDays(db, userId);
+  return repo.listSalesMovements(db, userId, { since, historyDays });
 }

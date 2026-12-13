@@ -7,10 +7,11 @@ import { SIMULATOR_CATALOG } from '../../adapters/simulator/catalog';
 import * as simulator from '../../adapters/simulator/simulator.service';
 import { createDb, type Db } from '../../db/client';
 import { listings, stockMovements } from '../../db/schema';
+import { addDays, wibDate, wibTime } from '../../lib/wib';
 import { dbTestEnv } from '../../test/test-env';
 import { createTestUsers, type TestUser } from '../../test/test-users';
 import { ensureProfile } from '../auth/auth.service';
-import { adjustStock } from '../inventory/inventory.service';
+import { adjustStock, applyStockChange } from '../inventory/inventory.service';
 import * as connections from '../marketplace/connections.service';
 import * as linkService from '../marketplace/listings.service';
 import { createProduct } from '../products/products.service';
@@ -120,5 +121,39 @@ describe.skipIf(!dbTestEnv)('ringkasan dasbor', () => {
     const full = await getDashboard(db, owner.id);
     expect(full.recentMovements).toHaveLength(RECENT_MOVEMENTS_LIMIT);
     expect(full.recentMovements.every((m) => m.productId === product.id)).toBe(true);
+  });
+
+  it('meringkas penjualan per hari, termasuk pesanan bertanggal mundur', async () => {
+    const product = await newProduct(stranger.id, 20, 0);
+    const { redirectUrl } = await simulator.authorize(db, WEB_ORIGIN, stranger.id, 'shopee');
+    const code = new URL(redirectUrl).searchParams.get('code');
+    if (!code) throw new Error('Alamat callback tidak membawa kode');
+    const shop = await connections.connectWithCode(db, adapters, stranger.id, 'shopee', code);
+
+    const yesterday = wibTime(addDays(wibDate(new Date()), -1), 12, 0);
+    const order = (delta: number, reference: string, occurredAt?: Date) =>
+      db.transaction((tx) =>
+        applyStockChange(tx, {
+          userId: stranger.id,
+          productId: product.id,
+          delta,
+          reason: 'marketplace_order',
+          connectionId: shop.id,
+          reference,
+          occurredAt,
+        }),
+      );
+    const backdated = await order(-3, 'KEMARIN', yesterday);
+    await order(-1, 'HARI-INI');
+
+    expect(backdated.createdAt).toEqual(yesterday);
+    const summary = await getDashboard(db, stranger.id);
+    expect(summary.ordersToday).toBe(1);
+    expect(summary.ordersYesterday).toBe(1);
+    expect(summary.unitsSold).toBe(4);
+    expect(summary.salesByDay.slice(-2).map((d) => d.units.shopee)).toEqual([3, 1]);
+    expect(summary.topProducts[0]).toMatchObject({ productId: product.id, units: 4 });
+    expect(summary.shops).toHaveLength(1);
+    expect(summary.shops[0]?.lastOrderAt).not.toBeNull();
   });
 });

@@ -137,3 +137,32 @@ export async function sumOrderDelta(
     );
   return row?.total ?? 0;
 }
+
+// Baris ledger pesanan dan pembatalan sejak hari `since` (WIB), lengkap
+// dengan marketplace sumbernya (null kalau tokonya sudah diputuskan).
+export function listSalesMovements(
+  db: Db,
+  userId: string,
+  options: { since: string; historyDays: number | null },
+) {
+  return db
+    .select({
+      createdAt: stockMovements.createdAt,
+      delta: stockMovements.delta,
+      reason: stockMovements.reason,
+      productId: stockMovements.productId,
+      connectionId: stockMovements.connectionId,
+      reference: stockMovements.reference,
+      marketplace: marketplaceConnections.marketplace,
+    })
+    .from(stockMovements)
+    .leftJoin(marketplaceConnections, eq(marketplaceConnections.id, stockMovements.connectionId))
+    .where(
+      and(
+        eq(stockMovements.userId, userId),
+        inArray(stockMovements.reason, ['marketplace_order', 'order_cancelled']),
+        gte(stockMovements.createdAt, startOfDay(options.since)),
+        withinHistory(options.historyDays),
+      ),
+    );
+}

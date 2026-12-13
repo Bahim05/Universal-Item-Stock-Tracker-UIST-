@@ -4,13 +4,14 @@ import { createAdapterResolver } from '../adapters';
 import type { SimulatedMarketplace } from '../adapters/simulator/catalog';
 import * as simulator from '../adapters/simulator/simulator.service';
 import type { WebhookDelivery } from '../adapters/simulator/webhook';
-import { adjustStock } from '../modules/inventory/inventory.service';
+import { applyStockChange } from '../modules/inventory/inventory.service';
 import { connectWithCode } from '../modules/marketplace/connections.service';
 import { linkListing } from '../modules/marketplace/listings.service';
 import { createCategory } from '../modules/products/categories.service';
 import { createProduct } from '../modules/products/products.service';
 import { receiveWebhook } from '../modules/sync/webhook.service';
 import type { Db } from './client';
+import { buildDemoHistory, type TodayOrder } from './demo-history';
 import { categories, marketplaceConnections, products, simShops } from './schema';
 
 /*
@@ -21,8 +22,8 @@ import { categories, marketplaceConnections, products, simShops } from './schema
  * - toko dihubungkan lewat alur izin simulator,
  * - listing ditautkan lewat linkListing, jadi stok toko simulator ikut
  *   disamakan dengan stok UIST,
- * - riwayat berasal dari stok manual dan pesanan simulasi yang benar-benar
- *   lewat webhook.
+ * - riwayat 14 hari (demo-history.ts) dicatat lewat service inventory
+ *   dengan tanggal mundur, lalu pesanan hari ini benar-benar lewat webhook.
  *
  * Setiap kali seed dijalankan, data akun demo dikosongkan dulu, jadi demo
  * selalu mulai dari keadaan yang sama. Akun lain tidak disentuh.
@@ -34,6 +35,7 @@ type DemoProduct = {
   sku: string;
   name: string;
   category: DemoCategory;
+  // Stok setelah seluruh riwayat demo, yang terlihat saat demo dimulai.
   stock: number;
   lowStockThreshold: number;
 };
@@ -45,35 +47,35 @@ const demoProducts: DemoProduct[] = [
     sku: 'KOPI-ROB-250',
     name: 'Kopi Bubuk Robusta Temanggung 250 g',
     category: 'Kopi',
-    stock: 40,
+    stock: 42,
     lowStockThreshold: 10,
   },
   {
     sku: 'KOPI-ARB-250',
     name: 'Kopi Bubuk Arabika Gayo 250 g',
     category: 'Kopi',
-    stock: 18,
+    stock: 12,
     lowStockThreshold: 10,
   },
   {
     sku: 'KOPI-SUSU-1L',
     name: 'Kopi Susu Gula Aren 1 Liter',
     category: 'Kopi',
-    stock: 9,
+    stock: 7,
     lowStockThreshold: 10,
   },
   {
     sku: 'KAOS-HTM-M',
     name: 'Kaos Polos Katun Combed 30s Hitam M',
     category: 'Kaos',
-    stock: 30,
+    stock: 9,
     lowStockThreshold: 8,
   },
   {
     sku: 'KAOS-HTM-L',
     name: 'Kaos Polos Katun Combed 30s Hitam L',
     category: 'Kaos',
-    stock: 22,
+    stock: 18,
     lowStockThreshold: 8,
   },
   {
@@ -87,7 +89,7 @@ const demoProducts: DemoProduct[] = [
     sku: 'PCH-KRF-250',
     name: 'Standing Pouch Kraft Zipper 250 g isi 50',
     category: 'Kemasan',
-    stock: 60,
+    stock: 55,
     lowStockThreshold: 15,
   },
   {
@@ -135,25 +137,11 @@ const demoListings: { sku: string; shopee?: ItemRef; tokopedia?: ItemRef }[] = [
   { sku: 'CUP-8OZ-50', shopee: item('22014530877'), tokopedia: item('3301827716') },
 ];
 
-// Riwayat awal supaya halaman Riwayat Stok tidak kosong. Urutannya
-// dijalankan apa adanya.
-type HistoryStep =
-  | { kind: 'in' | 'out'; sku: string; quantity: number; note: string }
-  | { kind: 'order'; marketplace: SimulatedMarketplace; sku: string; quantity: number };
-
-const demoHistory: HistoryStep[] = [
-  { kind: 'in', sku: 'KOPI-ROB-250', quantity: 20, note: 'Restok dari roastery' },
-  { kind: 'order', marketplace: 'shopee', sku: 'KAOS-HTM-M', quantity: 2 },
-  { kind: 'order', marketplace: 'tokopedia', sku: 'KOPI-ARB-250', quantity: 1 },
-  { kind: 'out', sku: 'KAOS-HTM-L', quantity: 1, note: 'Barang cacat jahitan' },
-  { kind: 'order', marketplace: 'shopee', sku: 'PCH-KRF-250', quantity: 5 },
-];
-
-// Lokasi produk di toko simulator untuk pesanan riwayat.
-function orderItem(sku: string, marketplace: SimulatedMarketplace): SimulateOrderInput {
-  const ref = demoListings.find((l) => l.sku === sku)?.[marketplace];
-  if (!ref) throw new Error(`Produk ${sku} tidak tertaut di ${marketplace}`);
-  return { ...ref, quantity: 1 };
+// Lokasi produk di toko simulator untuk pesanan hari ini.
+function orderItem(order: TodayOrder): SimulateOrderInput {
+  const ref = demoListings.find((l) => l.sku === order.sku)?.[order.marketplace];
+  if (!ref) throw new Error(`Produk ${order.sku} tidak tertaut di ${order.marketplace}`);
+  return { ...ref, quantity: order.quantity };
 }
 
 // Menghapus semua data milik akun demo. Tabel turunan (listing, ledger,
@@ -165,7 +153,7 @@ async function resetDemoData(db: Db, userId: string) {
   await db.delete(categories).where(eq(categories.userId, userId));
 }
 
-export async function seedDemoData(db: Db, userId: string, webOrigin: string) {
+export async function seedDemoData(db: Db, userId: string, webOrigin: string, now = new Date()) {
   await resetDemoData(db, userId);
   const adapters = createAdapterResolver({ db, webOrigin });
 
@@ -183,7 +171,8 @@ export async function seedDemoData(db: Db, userId: string, webOrigin: string) {
       name: p.name,
       categoryId: categoryIds.get(p.category) ?? null,
       lowStockThreshold: p.lowStockThreshold,
-      initialStock: p.stock,
+      // Stok awal dicatat bersama riwayat, dengan tanggal mundur.
+      initialStock: 0,
     });
     productIds.set(p.sku, created.id);
   }
@@ -203,6 +192,25 @@ export async function seedDemoData(db: Db, userId: string, webOrigin: string) {
     const connection = await connectWithCode(db, adapters, userId, marketplace, code);
     connectionIds.set(marketplace, connection.id);
   }
+
+  // Riwayat dicatat sebelum produk ditautkan, supaya saat ditautkan stok
+  // toko simulator langsung sama dengan stok UIST. Satu transaksi: kalau
+  // gagal di tengah, tidak ada riwayat setengah jadi.
+  const history = buildDemoHistory(demoProducts, now);
+  await db.transaction(async (tx) => {
+    for (const event of history.events) {
+      await applyStockChange(tx, {
+        userId,
+        productId: productId(event.sku),
+        delta: event.delta,
+        reason: event.reason,
+        connectionId: event.marketplace ? connectionIds.get(event.marketplace) : null,
+        reference: event.reference,
+        createdBy: event.marketplace ? null : userId,
+        occurredAt: event.at,
+      });
+    }
+  });
 
   for (const listing of demoListings) {
     for (const marketplace of ['shopee', 'tokopedia'] as const) {
@@ -225,26 +233,14 @@ export async function seedDemoData(db: Db, userId: string, webOrigin: string) {
     status: 200,
     body: await receiveWebhook(db, adapters, marketplace, payload),
   });
-
-  for (const step of demoHistory) {
-    if (step.kind === 'order') {
-      await simulator.placeOrder(db, deliver, userId, step.marketplace, {
-        ...orderItem(step.sku, step.marketplace),
-        quantity: step.quantity,
-      });
-    } else {
-      await adjustStock(db, adapters, userId, productId(step.sku), {
-        type: step.kind,
-        quantity: step.quantity,
-        note: step.note,
-      });
-    }
+  for (const order of history.today) {
+    await simulator.placeOrder(db, deliver, userId, order.marketplace, orderItem(order));
   }
 
   return {
     categories: categoryIds.size,
     products: productIds.size,
     linkedProducts: demoListings.length,
-    historySteps: demoHistory.length,
+    historySteps: history.events.length + history.today.length,
   };
 }
